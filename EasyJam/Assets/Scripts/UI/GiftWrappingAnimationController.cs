@@ -40,6 +40,7 @@ namespace TheLastGift.UI
 
         private RectTransform postcard;
         private Text postcardMessage;
+        private string postcardFullMessage;
 
         private RectTransform tapeStrip;
         private RectTransform tapeRoll;
@@ -104,13 +105,14 @@ namespace TheLastGift.UI
 
         private void BuildBox(Color paperColor)
         {
+            Color kraft = new Color32(178, 131, 84, 255);
             AddImage(previewRoot, "Мягкая тень коробки",
                 new Vector2(0.13f, 0.055f), new Vector2(0.88f, 0.18f),
                 new Color(0.18f, 0.10f, 0.07f, 0.22f), GetEllipseSprite());
 
-            Color side = Color.Lerp(paperColor, new Color(0.24f, 0.12f, 0.08f, 1f), 0.25f);
-            Color front = Color.Lerp(paperColor, Color.white, 0.06f);
-            Color top = Color.Lerp(paperColor, Color.white, 0.18f);
+            Color side = Color.Lerp(kraft, new Color(0.24f, 0.12f, 0.08f, 1f), 0.25f);
+            Color front = Color.Lerp(kraft, Color.white, 0.06f);
+            Color top = Color.Lerp(kraft, Color.white, 0.18f);
 
             AddImage(previewRoot, "Правая грань подарка",
                 new Vector2(0.68f, 0.22f), new Vector2(0.84f, 0.62f), side);
@@ -206,8 +208,9 @@ namespace TheLastGift.UI
             AddText(postcardGroup.transform, "Печать на открытке", "✦", 12,
                 new Color32(159, 52, 48, 255),
                 new Vector2(0.88f, 0.18f), new Vector2(0.94f, 0.25f));
+            postcardFullMessage = cardText ?? string.Empty;
             if (postcardMessage != null)
-                postcardMessage.text = cardText ?? string.Empty;
+                postcardMessage.text = postcardFullMessage;
         }
 
         private IEnumerator PlayOpeningSequence()
@@ -360,7 +363,7 @@ namespace TheLastGift.UI
             postcard.localScale = Vector3.one * 0.74f;
             postcard.localRotation = Quaternion.Euler(0f, 90f, -25f);
 
-            string fullMessage = postcardMessage != null ? postcardMessage.text : string.Empty;
+            string fullMessage = postcardFullMessage;
             if (postcardMessage != null)
                 postcardMessage.text = string.Empty;
 
@@ -495,8 +498,7 @@ namespace TheLastGift.UI
             Vector2 center = (target.anchorMin + target.anchorMax) * 0.5f;
             tapeStrip = AddImage(parent, "Прозрачная полоска скотча",
                 center, center, new Color(1f, 0.97f, 0.82f, 0.92f)).rectTransform;
-            tapeStrip.preserveAspect = false;
-            tapeStrip.rectTransform.sizeDelta = compactLayout
+            tapeStrip.sizeDelta = compactLayout
                 ? new Vector2(118f, 14f) : new Vector2(154f, 17f);
             tapeStrip.rectTransform.pivot = new Vector2(0f, 0.5f);
             tapeStrip.rectTransform.localRotation = Quaternion.Euler(0f, 0f, -5f);
