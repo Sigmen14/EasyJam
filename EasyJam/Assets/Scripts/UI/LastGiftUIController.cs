@@ -1279,7 +1279,7 @@ namespace TheLastGift.UI
             Color labelColor = color.grayscale > 0.72f ? brown : paper;
             Text label = ChildLabel(buttonObject.transform, caption, 13, labelColor,
                 new Vector2(0.02f, 0.02f), new Vector2(0.98f, 0.98f), TextAnchor.MiddleCenter);
-            label.resizeTextMinSize = 14f;
+            label.resizeTextMinSize = 14;
             label.resizeTextMaxSize = label.fontSize;
             label.raycastTarget = false;
             return button;
