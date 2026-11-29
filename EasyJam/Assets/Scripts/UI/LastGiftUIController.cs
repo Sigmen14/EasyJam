@@ -1098,9 +1098,9 @@ namespace TheLastGift.UI
             for (int i = 0; i < ribbons.Length; i++)
             {
                 GiftWrappingRibbon option = ribbons[i];
-                float left = 0.07f + i * 0.112f;
+                float left = 0.07f + i * 0.114f;
                 wrappingRibbonButtons[i] = CreateWrappingOptionButton(wrappingRoot.transform, ribbonNames[i], GetWrappingRibbonColor(option),
-                    new Vector2(left, 0.405f), new Vector2(left + 0.102f, 0.495f),
+                    new Vector2(left, 0.405f), new Vector2(left + 0.108f, 0.495f),
                     selectedRibbon == option, () => { selectedRibbon = option; RefreshWrappingScreen(GiftWrappingAnimationController.AnimationStage.Ribbon); });
             }
 
@@ -1115,9 +1115,9 @@ namespace TheLastGift.UI
             for (int i = 0; i < cards.Length; i++)
             {
                 GiftWrappingCard option = cards[i];
-                float left = 0.07f + i * 0.112f;
+                float left = 0.07f + i * 0.114f;
                 wrappingCardButtons[i] = CreateWrappingOptionButton(wrappingRoot.transform, cardNames[i], new Color32(236, 218, 180, 255),
-                    new Vector2(left, 0.205f), new Vector2(left + 0.102f, 0.295f),
+                    new Vector2(left, 0.205f), new Vector2(left + 0.108f, 0.295f),
                     selectedCard == option, () => { selectedCard = option; RefreshWrappingScreen(GiftWrappingAnimationController.AnimationStage.Postcard); });
             }
 
