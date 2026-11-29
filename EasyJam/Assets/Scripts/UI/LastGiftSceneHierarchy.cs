@@ -30,6 +30,8 @@ namespace TheLastGift.UI
 
         [Header("Редактируемый интерфейс")]
         [SerializeField] private Canvas uiCanvas;
+        [Tooltip("Отдельный Canvas только для статичных редакторских макетов. Не назначать сюда игровой Canvas.")]
+        [SerializeField] private Canvas editorPreviewCanvas;
         [SerializeField] private RectTransform editorPreviewRoot;
         [SerializeField] private RectTransform mainMenuPanel;
         [SerializeField] private RectTransform gameplayPanel;
@@ -55,11 +57,39 @@ namespace TheLastGift.UI
         public RectTransform EditorPreviewRoot => editorPreviewRoot;
         public LastGiftIntroController IntroController => introController;
 
-        /// <summary>Hides only the static edit-time UI mockup after the runtime UI is built.</summary>
+        /// <summary>
+        /// Stops rendering the whole editor-preview Canvas when the live game starts.
+        /// The preview GameObjects stay active in the Hierarchy and remain editable.
+        /// </summary>
         public void HideEditorPreview()
         {
-            if (editorPreviewRoot != null)
-                editorPreviewRoot.gameObject.SetActive(false);
+            if (!Application.isPlaying)
+                return;
+
+            Canvas previewCanvas = editorPreviewCanvas;
+            if (previewCanvas == null && editorPreviewRoot != null)
+                previewCanvas = editorPreviewRoot.GetComponentInParent<Canvas>();
+
+            if (previewCanvas == null)
+            {
+                Debug.LogWarning(
+                    "[LastGiftSceneHierarchy] Не назначен Canvas редакторских превью; " +
+                    "статичные макеты не будут скрыты.",
+                    this);
+                return;
+            }
+
+            // Never disable the live Canvas by mistake.
+            if (previewCanvas == uiCanvas)
+            {
+                Debug.LogError(
+                    "[LastGiftSceneHierarchy] Canvas редакторских превью ссылается на игровой Canvas. " +
+                    "Отключение отменено.",
+                    this);
+                return;
+            }
+
+            previewCanvas.enabled = false;
         }
     }
 }
