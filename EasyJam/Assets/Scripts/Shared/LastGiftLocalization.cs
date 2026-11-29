@@ -63,7 +63,6 @@ namespace TheLastGift.UI
                 : LastGiftLanguage.Russian;
 
             SceneManager.sceneLoaded += HandleSceneLoaded;
-            Canvas.willRenderCanvases += RefreshCachedLabels;
             RefreshLabelCache();
             RefreshCachedLabels();
         }
@@ -74,14 +73,16 @@ namespace TheLastGift.UI
                 return;
 
             SceneManager.sceneLoaded -= HandleSceneLoaded;
-            Canvas.willRenderCanvases -= RefreshCachedLabels;
             instance = null;
         }
 
         private void Update()
         {
             if (Time.unscaledTime >= nextCacheRefresh)
+            {
                 RefreshLabelCache();
+                RefreshCachedLabels();
+            }
         }
 
         private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
