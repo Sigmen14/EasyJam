@@ -53,6 +53,7 @@ namespace TheLastGift.UI
         private int qualityBonusForSession;
         private int lastQualityTask = -1;
         private bool qualityCheckCelebrating;
+        private bool qualityCheckClosing;
         private bool qualityCheckQueuedFromPackingMiniGame;
         private bool qualityCheckCompletedForOrder;
         private int qualityCheckBonusCoins;
@@ -852,8 +853,36 @@ namespace TheLastGift.UI
 
         private void FinishQualityCheckPresentation()
         {
-            if (qualityCheckRoot == null)
+            if (qualityCheckRoot == null || qualityCheckClosing)
                 return;
+
+            qualityCheckClosing = true;
+            int bonus = qualityBonusForSession;
+            Action<int> callback = qualityCheckCallback;
+            qualityCheckCallback = null;
+
+            if (callback == null)
+            {
+                qualityCheckCompletedForOrder = true;
+                qualityCheckBonusCoins = bonus;
+                RestoreGameplayScreenBehindQualityCheck();
+            }
+            else
+            {
+                qualityCheckCompletedForOrder = false;
+                qualityCheckBonusCoins = 0;
+
+                // Let progression build the next screen while the quality modal is
+                // still covering the canvas. Its new root is layered above this one,
+                // so the quality modal can fade away without revealing the camera.
+                GameObject previousRoot = root;
+                callback.Invoke(bonus);
+
+                // A defensive fallback for callbacks that do not advance to another
+                // screen (for example, if the active order disappeared unexpectedly).
+                if (root == previousRoot)
+                    RestoreGameplayScreenBehindQualityCheck();
+            }
 
             LastGiftGlobalUIAnimator animator =
                 qualityCheckRoot.GetComponent<LastGiftGlobalUIAnimator>();
@@ -866,14 +895,25 @@ namespace TheLastGift.UI
             FinishQualityCheckPresentationAfterFade();
         }
 
+        private void RestoreGameplayScreenBehindQualityCheck()
+        {
+            if (root == null)
+                return;
+
+            root.SetActive(true);
+            CanvasGroup gameplayGroup = root.GetComponent<CanvasGroup>();
+            if (gameplayGroup != null)
+            {
+                gameplayGroup.alpha = 1f;
+                gameplayGroup.interactable = true;
+                gameplayGroup.blocksRaycasts = true;
+            }
+        }
+
         private void FinishQualityCheckPresentationAfterFade()
         {
             if (qualityCheckRoot == null)
                 return;
-
-            int bonus = qualityBonusForSession;
-            Action<int> callback = qualityCheckCallback;
-            qualityCheckCallback = null;
 
             qualityCheckRoot.SetActive(false);
             Destroy(qualityCheckRoot);
@@ -885,24 +925,7 @@ namespace TheLastGift.UI
             qualityCelebrationGlow = null;
             qualityAnimator = null;
             qualityCheckCelebrating = false;
-
-            if (callback == null)
-            {
-                qualityCheckCompletedForOrder = true;
-                qualityCheckBonusCoins = bonus;
-
-                if (root != null)
-                {
-                    root.SetActive(true);
-                    LastGiftGlobalUIAnimator.Attach(root).PlayScreenTransition(null);
-                }
-            }
-            else
-            {
-                qualityCheckCompletedForOrder = false;
-                qualityCheckBonusCoins = 0;
-                callback.Invoke(bonus);
-            }
+            qualityCheckClosing = false;
         }
 
         private void ResetQualityCheckForNewOrder()
@@ -912,6 +935,7 @@ namespace TheLastGift.UI
             qualityCheckBonusCoins = 0;
             qualityCheckCallback = null;
             qualityCheckCelebrating = false;
+            qualityCheckClosing = false;
             qualityAnimator = null;
 
             if (qualityCheckRoot != null)
