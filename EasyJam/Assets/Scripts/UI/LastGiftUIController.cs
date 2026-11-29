@@ -2000,7 +2000,12 @@ namespace TheLastGift.UI
                 () => BeginRandomEventDismiss(card, onContinue),
                 new Vector2(0.34f, 0.145f), new Vector2(0.66f, 0.235f));
 
-            CanvasGroup transition = root.AddComponent<CanvasGroup>();
+            // Build() attaches LastGiftGlobalUIAnimator to the screen root, which owns
+            // the root CanvasGroup for the screen cross-fade. Keep this event's local
+            // reveal on the card so the two animations never compete for the same group.
+            CanvasGroup transition = card.GetComponent<CanvasGroup>();
+            if (transition == null)
+                transition = card.gameObject.AddComponent<CanvasGroup>();
             transition.alpha = 0f;
             transition.interactable = false;
             transition.blocksRaycasts = false;
@@ -2012,7 +2017,7 @@ namespace TheLastGift.UI
 
         private IEnumerator AnimateRandomEventIn(RectTransform card, CanvasGroup transition)
         {
-            const float duration = 0.24f;
+            const float duration = 0.16f;
             float elapsed = 0f;
             while (elapsed < duration)
             {
@@ -2041,7 +2046,7 @@ namespace TheLastGift.UI
                 return;
 
             randomEventClosing = true;
-            CanvasGroup transition = root != null ? root.GetComponent<CanvasGroup>() : null;
+            CanvasGroup transition = card != null ? card.GetComponent<CanvasGroup>() : null;
             if (transition != null)
             {
                 transition.interactable = false;
@@ -2054,7 +2059,7 @@ namespace TheLastGift.UI
         private IEnumerator AnimateRandomEventOut(
             RectTransform card, CanvasGroup transition, Action onContinue)
         {
-            const float duration = 0.18f;
+            const float duration = 0.13f;
             float elapsed = 0f;
             while (elapsed < duration)
             {
