@@ -208,6 +208,7 @@ namespace TheLastGift.UI
 
             StopRoutine(ref lineRoutine);
             StopRoutine(ref typingRoutine);
+            SetActorsTalking(false);
 
             bool speakerChanged = !string.Equals(
                 currentSpeaker,
@@ -793,7 +794,7 @@ namespace TheLastGift.UI
             pivot.pivot = new Vector2(0.5f, 1f);
             AddCharacterPart(pivot, "Рукав", Vector2.zero,
                 new Vector2(48f, 126f), coat);
-            AddCharacterPart(pivot, "Ладонь", new Vector2(0f, -117f),
+            AddCharacterPart(pivot, "Ладонь", new Vector2(0f, -54f),
                 new Vector2(31f, 34f), skin, true);
             return pivot;
         }
