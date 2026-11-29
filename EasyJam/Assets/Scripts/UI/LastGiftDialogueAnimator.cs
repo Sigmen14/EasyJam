@@ -31,12 +31,9 @@ namespace TheLastGift.UI
         private Image portraitBackdrop;
         private Image portraitCoat;
         private Image portraitScarf;
-        private Image portraitNeck;
         private Image portraitFace;
         private Image portraitHair;
         private Image portraitBeard;
-        private Image portraitLeftEye;
-        private Image portraitRightEye;
 
         private Sprite whiteSprite;
         private Sprite circleSprite;
@@ -50,11 +47,13 @@ namespace TheLastGift.UI
         private Coroutine typingRoutine;
         private Coroutine lineRoutine;
         private Coroutine entranceRoutine;
+        private Coroutine revealRoutine;
         private Coroutine hideRoutine;
         private Coroutine pulseRoutine;
 
         public bool IsTyping { get; private set; }
         public bool IsVisible { get; private set; }
+        private bool completeAfterTransition;
 
         /// <summary>
         /// Connects the controller-owned UI objects to the shared animation.
@@ -109,7 +108,9 @@ namespace TheLastGift.UI
             StopRoutine(ref entranceRoutine);
             StopRoutine(ref lineRoutine);
             StopRoutine(ref typingRoutine);
+            StopRoutine(ref revealRoutine);
 
+            completeAfterTransition = false;
             IsVisible = true;
             IsTyping = true;
             currentSpeaker = speaker ?? string.Empty;
@@ -138,7 +139,7 @@ namespace TheLastGift.UI
 
             SetHintVisible(true);
             entranceRoutine = StartCoroutine(AnimatePanelIn());
-            StartCoroutine(RevealSpeakerAndPortrait());
+            revealRoutine = StartCoroutine(RevealSpeakerAndPortrait());
             typingRoutine = StartCoroutine(TypeLine());
         }
 
@@ -156,7 +157,9 @@ namespace TheLastGift.UI
 
             StopRoutine(ref lineRoutine);
             StopRoutine(ref typingRoutine);
+            StopRoutine(ref revealRoutine);
 
+            completeAfterTransition = false;
             pendingText = message ?? string.Empty;
             IsTyping = true;
             bool speakerChanged = !string.Equals(
@@ -175,6 +178,14 @@ namespace TheLastGift.UI
         {
             if (!IsTyping)
                 return false;
+
+            if (lineRoutine != null)
+            {
+                // A Space during the speaker cross-fade is remembered and applied
+                // after the new speaker and text have finished transitioning.
+                completeAfterTransition = true;
+                return true;
+            }
 
             StopRoutine(ref typingRoutine);
             bodyLabel.text = pendingText;
@@ -259,7 +270,7 @@ namespace TheLastGift.UI
                 if (portrait != null)
                 {
                     float scale = Mathf.Lerp(0.82f, 1.035f, EaseOutBack(t));
-                    portrait.localScale = Vector3.one * Mathf.Lerp(0.82f, 1f, t);
+                    portrait.localScale = Vector3.one * scale;
                     portrait.localRotation = Quaternion.Euler(0f, 0f, Mathf.Lerp(5f, 0f, t));
                     if (t > 0.72f)
                         portrait.localScale = Vector3.one * Mathf.Lerp(1.035f, 1f, (t - 0.72f) / 0.28f);
@@ -275,6 +286,8 @@ namespace TheLastGift.UI
                 portrait.localScale = Vector3.one;
                 portrait.localRotation = Quaternion.identity;
             }
+
+            revealRoutine = null;
         }
 
         private IEnumerator SwapLine(string speaker, bool speakerChanged)
@@ -309,8 +322,16 @@ namespace TheLastGift.UI
             bodyGroup.alpha = 0f;
             yield return Fade(bodyGroup, 0f, 1f, 0.12f);
 
-            if (IsTyping && bodyLabel != null)
+            if (completeAfterTransition)
+            {
+                bodyLabel.text = pendingText;
+                IsTyping = false;
+                completeAfterTransition = false;
+            }
+            else if (IsTyping && bodyLabel != null)
+            {
                 typingRoutine = StartCoroutine(TypeLine());
+            }
 
             lineRoutine = null;
         }
@@ -370,6 +391,8 @@ namespace TheLastGift.UI
             StopRoutine(ref typingRoutine);
             StopRoutine(ref lineRoutine);
             StopRoutine(ref entranceRoutine);
+            StopRoutine(ref revealRoutine);
+            completeAfterTransition = false;
             SetHintVisible(false);
 
             if (panel == null || !IsVisible)
@@ -471,7 +494,7 @@ namespace TheLastGift.UI
             portraitScarf = AddPortraitImage(portrait, "Рождественский шарф",
                 new Vector2(0.20f, 0.37f), new Vector2(0.80f, 0.51f),
                 whiteSprite, new Color32(164, 52, 48, 255));
-            portraitNeck = AddPortraitImage(portrait, "Шея",
+            AddPortraitImage(portrait, "Шея",
                 new Vector2(0.38f, 0.39f), new Vector2(0.62f, 0.63f),
                 circleSprite, new Color32(230, 177, 139, 255));
             portraitFace = AddPortraitImage(portrait, "Лицо",
@@ -483,10 +506,10 @@ namespace TheLastGift.UI
             portraitBeard = AddPortraitImage(portrait, "Борода",
                 new Vector2(0.31f, 0.40f), new Vector2(0.69f, 0.58f),
                 circleSprite, new Color32(105, 91, 78, 0));
-            portraitLeftEye = AddPortraitImage(portrait, "Левый глаз",
+            AddPortraitImage(portrait, "Левый глаз",
                 new Vector2(0.37f, 0.62f), new Vector2(0.42f, 0.68f),
                 circleSprite, new Color32(55, 42, 37, 255));
-            portraitRightEye = AddPortraitImage(portrait, "Правый глаз",
+            AddPortraitImage(portrait, "Правый глаз",
                 new Vector2(0.58f, 0.62f), new Vector2(0.63f, 0.68f),
                 circleSprite, new Color32(55, 42, 37, 255));
         }
