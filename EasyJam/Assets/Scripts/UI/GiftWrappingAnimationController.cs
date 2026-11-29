@@ -499,73 +499,78 @@ namespace TheLastGift.UI
 
             Transform parent = target.parent;
             Vector2 center = (target.anchorMin + target.anchorMax) * 0.5f;
-            float stripWidth = compactLayout ? 132f : 158f;
-            float stripHeight = compactLayout ? 17f : 20f;
+            float stripWidth = compactLayout ? 72f : 84f;
+            float stripHeight = compactLayout ? 27f : 30f;
 
-            // A darker translucent edge beneath the tape gives the adhesive strip a
-            // readable outline against both light wrapping paper and ribbon colours.
-            tapeBacking = AddImage(parent, "Тонкая золотая окантовка скотча",
-                center, center, new Color(0.60f, 0.38f, 0.16f, 0.48f)).rectTransform;
-            tapeBacking.sizeDelta = new Vector2(stripWidth + 4f, stripHeight + 4f);
-            tapeBacking.pivot = new Vector2(0f, 0.5f);
-            tapeBacking.localRotation = Quaternion.Euler(0f, 0f, -5f);
+            // A short, clear adhesive patch bridges the lid seam. It is centred
+            // on the marked edge and tilted to follow the box's perspective.
+            tapeBacking = AddImage(parent, "Тонкая тень под скотчем",
+                center, center, new Color(0.30f, 0.22f, 0.15f, 0.22f)).rectTransform;
+            tapeBacking.sizeDelta = new Vector2(stripWidth + 3f, stripHeight + 3f);
+            tapeBacking.pivot = new Vector2(0.5f, 0.5f);
+            tapeBacking.localRotation = Quaternion.Euler(0f, 0f, -18f);
             tapeBacking.localScale = new Vector3(0.01f, 1f, 1f);
 
-            tapeStrip = AddImage(parent, "Прозрачная полоска скотча",
-                center, center, new Color(0.98f, 0.91f, 0.68f, 0.90f)).rectTransform;
+            tapeStrip = AddImage(parent, "Прозрачный скотч на стыке крышки",
+                center, center, new Color(0.92f, 0.96f, 0.94f, 0.76f)).rectTransform;
             tapeStrip.sizeDelta = new Vector2(stripWidth, stripHeight);
-            tapeStrip.pivot = new Vector2(0f, 0.5f);
-            tapeStrip.localRotation = Quaternion.Euler(0f, 0f, -5f);
+            tapeStrip.pivot = new Vector2(0.5f, 0.5f);
+            tapeStrip.localRotation = Quaternion.Euler(0f, 0f, -18f);
             tapeStrip.localScale = new Vector3(0.01f, 1f, 1f);
 
-            // Fine reflective edges make it read as glossy adhesive instead of a
-            // plain beige bar. All decoration is non-interactive.
-            AddImage(tapeStrip.transform, "Верхний блик скотча",
-                new Vector2(0.025f, 0.73f), new Vector2(0.975f, 0.88f),
-                new Color(1f, 1f, 0.94f, 0.72f));
-            AddImage(tapeStrip.transform, "Нижняя кромка скотча",
-                new Vector2(0.025f, 0.12f), new Vector2(0.975f, 0.22f),
-                new Color(0.72f, 0.55f, 0.29f, 0.48f));
+            // Thin cool highlights and a soft lower edge make the adhesive
+            // look glossy and transparent, not like a wide beige ribbon.
+            AddImage(tapeStrip.transform, "Светлая кромка скотча",
+                new Vector2(0.05f, 0.78f), new Vector2(0.95f, 0.88f),
+                new Color(1f, 1f, 1f, 0.82f));
+            AddImage(tapeStrip.transform, "Мягкая нижняя кромка скотча",
+                new Vector2(0.05f, 0.12f), new Vector2(0.95f, 0.20f),
+                new Color(0.49f, 0.58f, 0.57f, 0.30f));
+            AddImage(tapeStrip.transform, "Складка скотча на ребре крышки",
+                new Vector2(0.485f, 0.08f), new Vector2(0.515f, 0.92f),
+                new Color(0.56f, 0.62f, 0.60f, 0.28f));
 
             tapeGlint = AddImage(tapeStrip.transform, "Блик на скотче",
-                new Vector2(0.15f, 0.10f), new Vector2(0.31f, 0.90f),
+                new Vector2(0.22f, 0.12f), new Vector2(0.34f, 0.88f),
                 new Color(1f, 1f, 1f, 0f)).rectTransform;
 
-            // A recognisable tape roll: gold outer ring, warm paper core and a
-            // small dark inner opening, placed just beside the adhesive strip.
-            Vector2 rollAnchor = center + new Vector2(0.12f, 0.09f);
+            // The dispenser roll starts at one end of the adhesive patch and
+            // travels across its short length while the tape is laid down.
             tapeRoll = AddImage(parent, "Рулон прозрачного скотча",
-                rollAnchor, rollAnchor, new Color32(214, 159, 73, 255), GetRingSprite()).rectTransform;
-            tapeRoll.sizeDelta = compactLayout ? new Vector2(46f, 46f) : new Vector2(54f, 54f);
+                center, center, new Color32(190, 151, 94, 255), GetRingSprite()).rectTransform;
+            tapeRoll.sizeDelta = compactLayout ? new Vector2(32f, 32f) : new Vector2(36f, 36f);
             tapeRoll.pivot = new Vector2(0.5f, 0.5f);
             AddImage(tapeRoll, "Картонная сердцевина рулона",
                 new Vector2(0.27f, 0.27f), new Vector2(0.73f, 0.73f),
-                new Color32(244, 224, 185, 255), GetEllipseSprite());
+                new Color32(239, 224, 193, 255), GetEllipseSprite());
             AddImage(tapeRoll, "Тёмное отверстие рулона",
                 new Vector2(0.40f, 0.40f), new Vector2(0.60f, 0.60f),
-                new Color32(119, 80, 48, 255), GetEllipseSprite());
+                new Color32(111, 83, 58, 255), GetEllipseSprite());
 
+            tapeRoll.anchoredPosition = new Vector2(stripWidth * 0.5f, stripHeight * 0.16f);
             tapeRoutine = StartCoroutine(TapeApplicationRoutine());
         }
 
         private IEnumerator TapeApplicationRoutine()
         {
-            Vector2 rollRest = Vector2.zero;
-            Vector2 rollEnd = new Vector2(-62f, -34f);
+            float halfWidth = tapeStrip != null ? tapeStrip.sizeDelta.x * 0.5f : 36f;
+            float edgeOffset = tapeStrip != null ? tapeStrip.sizeDelta.y * 0.16f : 4f;
+            Vector2 rollRest = new Vector2(halfWidth, edgeOffset);
+            Vector2 rollEnd = new Vector2(-halfWidth, -edgeOffset);
 
-            yield return Tween(0.42f, t =>
+            yield return Tween(0.46f, t =>
             {
                 float width = Mathf.Lerp(0.01f, 1f, t);
                 tapeBacking.localScale = new Vector3(width, 1f, 1f);
                 tapeStrip.localScale = new Vector3(width, 1f, 1f);
                 tapeRoll.anchoredPosition = Vector2.Lerp(rollRest, rollEnd, t);
-                tapeRoll.localRotation = Quaternion.Euler(0f, 0f, Mathf.Lerp(0f, 320f, t));
+                tapeRoll.localRotation = Quaternion.Euler(0f, 0f, Mathf.Lerp(0f, 360f, t));
             });
 
-            yield return Tween(0.20f, t =>
+            yield return Tween(0.16f, t =>
             {
-                tapeRoll.anchoredPosition = Vector2.Lerp(rollEnd, rollRest, t);
-                tapeRoll.localScale = Vector3.one * Mathf.Lerp(1f, 0.92f, t);
+                tapeRoll.anchoredPosition = Vector2.Lerp(rollEnd, new Vector2(0f, 0f), t);
+                tapeRoll.localScale = Vector3.one * Mathf.Lerp(1f, 0.90f, t);
             });
 
             tapeRoll.gameObject.SetActive(false);
@@ -603,7 +608,7 @@ namespace TheLastGift.UI
                 {
                     RectTransform glintRect = tapeGlint.GetComponent<RectTransform>();
                     glintRect.anchoredPosition = new Vector2(
-                        Mathf.Lerp(-42f, 42f, t), 0f);
+                        Mathf.Lerp(-25f, 25f, t), 0f);
                     glintColor.a = Mathf.Sin(t * Mathf.PI) * 0.82f;
                     tapeGlint.GetComponent<Image>().color = glintColor;
                 });
