@@ -114,7 +114,7 @@ namespace TheLastGift.UI
             prompt = continuePrompt;
             characterActingEnabled = enableCharacterActing;
 
-            if (panel == null || speakerLabel == null || bodyLabel == null || prompt == null)
+            if (panel == null || speakerLabel == null || bodyLabel == null)
             {
                 Debug.LogError("LastGiftDialogueAnimator: required dialogue UI references are missing.", this);
                 enabled = false;
@@ -124,8 +124,9 @@ namespace TheLastGift.UI
             panelGroup = GetOrAddCanvasGroup(panel.gameObject);
             speakerGroup = GetOrAddCanvasGroup(speakerLabel.gameObject);
             bodyGroup = GetOrAddCanvasGroup(bodyLabel.gameObject);
-            promptGroup = GetOrAddCanvasGroup(prompt.gameObject);
-            promptTargetPosition = prompt.anchoredPosition;
+            promptGroup = prompt != null ? GetOrAddCanvasGroup(prompt.gameObject) : null;
+            if (prompt != null)
+                promptTargetPosition = prompt.anchoredPosition;
 
             if (!characterActingEnabled)
             {
@@ -151,8 +152,11 @@ namespace TheLastGift.UI
             panelGroup.blocksRaycasts = false;
             speakerGroup.alpha = 0f;
             bodyGroup.alpha = 1f;
-            promptGroup.alpha = 0f;
-            prompt.gameObject.SetActive(false);
+            if (promptGroup != null)
+            {
+                promptGroup.alpha = 0f;
+                prompt.gameObject.SetActive(false);
+            }
             panel.gameObject.SetActive(false);
         }
 
@@ -273,7 +277,8 @@ namespace TheLastGift.UI
                 StopRoutine(ref pulseRoutine);
                 prompt.anchoredPosition = promptTargetPosition;
                 prompt.localScale = Vector3.one;
-                promptGroup.alpha = 0f;
+                if (promptGroup != null)
+                    promptGroup.alpha = 0f;
                 prompt.gameObject.SetActive(false);
             }
         }
