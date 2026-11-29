@@ -10,6 +10,7 @@ namespace TheLastGift.UI
     /// Screen overlays are rebuilt for each UI root while the controller and timeline survive
     /// scene/screen transitions.
     /// </summary>
+    [DefaultExecutionOrder(-900)]
     [DisallowMultipleComponent]
     public sealed class LastGiftShopAtmosphere : MonoBehaviour
     {
