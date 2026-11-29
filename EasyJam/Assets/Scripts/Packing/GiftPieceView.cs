@@ -53,9 +53,11 @@ namespace TheLastGift.Packing
                 cellRenderers.Add(renderer);
             }
 
-            var giftSprite = Definition.Sprite != null
-                ? Definition.Sprite
-                : GiftIllustrationFactory.CreateFor(Definition);
+            // Prefer the unified Christmas illustration when this item has a known visual.
+            // A custom Sprite on GiftDefinition remains the fallback for future/unknown items.
+            var giftSprite = GiftIllustrationFactory.CreateFor(Definition);
+            if (giftSprite == null)
+                giftSprite = Definition.Sprite;
             if (giftSprite != null)
             {
                 var iconObject = new GameObject("GiftIcon");

@@ -1,0 +1,865 @@
+using System;
+using System.Collections;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace TheLastGift.UI
+{
+    /// <summary>
+    /// Small, event-driven UI animation rig for the wrapping preview and the optional
+    /// tape/finish moments. It never changes wrapping selections or gameplay results.
+    /// </summary>
+    public sealed class GiftWrappingAnimationController : MonoBehaviour
+    {
+        public enum AnimationStage
+        {
+            Opening,
+            Paper,
+            Ribbon,
+            Postcard
+        }
+
+        private RectTransform previewRoot;
+        private CanvasGroup paperGroup;
+        private CanvasGroup ribbonGroup;
+        private CanvasGroup postcardGroup;
+
+        private RectTransform paperSheet;
+        private RectTransform paperLeftFold;
+        private RectTransform paperRightFold;
+        private RectTransform paperFrontFold;
+
+        private RectTransform ribbonHorizontal;
+        private RectTransform ribbonVertical;
+        private RectTransform ribbonCross;
+        private RectTransform bowLeft;
+        private RectTransform bowRight;
+        private RectTransform bowKnot;
+        private RectTransform bowTailLeft;
+        private RectTransform bowTailRight;
+
+        private RectTransform postcard;
+        private Text postcardMessage;
+        private string postcardFullMessage;
+
+        private RectTransform tapeStrip;
+        private RectTransform tapeBacking;
+        private RectTransform tapeRoll;
+        private RectTransform tapeGlint;
+        private Coroutine tapeRoutine;
+        private Coroutine activeRoutine;
+
+        private static Sprite roundedSprite;
+        private static Sprite ellipseSprite;
+        private static Sprite ringSprite;
+
+        public void BuildWrappingPreview(
+            Transform parent,
+            Color paperColor,
+            Color ribbonColor,
+            string cardText,
+            AnimationStage stage,
+            bool playOpeningSequence)
+        {
+            if (parent == null)
+                return;
+
+            previewRoot = CreateRect(
+                parent,
+                "Анимированная сцена подарка",
+                new Vector2(0.69f, 0.32f),
+                new Vector2(0.92f, 0.685f));
+
+            BuildBox(paperColor);
+            BuildPaperLayer(paperColor);
+            BuildRibbonLayer(ribbonColor);
+            BuildPostcardLayer(cardText);
+
+            if (playOpeningSequence)
+            {
+                ResetPaperStage();
+                ResetRibbonStage();
+                ResetPostcardStage();
+                activeRoutine = StartCoroutine(PlayOpeningSequence());
+                return;
+            }
+
+            paperGroup.alpha = 1f;
+            ribbonGroup.alpha = 1f;
+            postcardGroup.alpha = 1f;
+
+            switch (stage)
+            {
+                case AnimationStage.Paper:
+                    ResetPaperStage();
+                    break;
+                case AnimationStage.Ribbon:
+                    ResetRibbonStage();
+                    break;
+                case AnimationStage.Postcard:
+                    ResetPostcardStage();
+                    break;
+            }
+
+            activeRoutine = StartCoroutine(PlayStage(stage));
+        }
+
+        private void BuildBox(Color paperColor)
+        {
+            Color kraft = new Color32(178, 131, 84, 255);
+            AddImage(previewRoot, "Мягкая тень коробки",
+                new Vector2(0.13f, 0.055f), new Vector2(0.88f, 0.18f),
+                new Color(0.18f, 0.10f, 0.07f, 0.22f), GetEllipseSprite());
+
+            Color side = Color.Lerp(kraft, new Color(0.24f, 0.12f, 0.08f, 1f), 0.25f);
+            Color front = Color.Lerp(kraft, Color.white, 0.06f);
+            Color top = Color.Lerp(kraft, Color.white, 0.18f);
+
+            AddImage(previewRoot, "Правая грань подарка",
+                new Vector2(0.68f, 0.22f), new Vector2(0.84f, 0.62f), side);
+            AddImage(previewRoot, "Передняя грань подарка",
+                new Vector2(0.20f, 0.20f), new Vector2(0.72f, 0.61f), front);
+            AddImage(previewRoot, "Верхняя грань подарка",
+                new Vector2(0.16f, 0.57f), new Vector2(0.84f, 0.82f), top);
+
+            AddImage(previewRoot, "Тонкий кант передней грани",
+                new Vector2(0.205f, 0.205f), new Vector2(0.715f, 0.225f),
+                new Color(0.26f, 0.15f, 0.10f, 0.20f));
+            AddText(previewRoot, "Узор на бумаге — звезда 1", "✦", 13,
+                new Color(1f, 0.94f, 0.79f, 0.72f),
+                new Vector2(0.28f, 0.39f), new Vector2(0.38f, 0.49f));
+            AddText(previewRoot, "Узор на бумаге — звезда 2", "✦", 11,
+                new Color(1f, 0.94f, 0.79f, 0.65f),
+                new Vector2(0.56f, 0.30f), new Vector2(0.65f, 0.40f));
+        }
+
+        private void BuildPaperLayer(Color paperColor)
+        {
+            paperGroup = CreateGroup(previewRoot, "Слой упаковочной бумаги");
+
+            Color light = Color.Lerp(paperColor, Color.white, 0.12f);
+            Color fold = Color.Lerp(paperColor, new Color(0.18f, 0.12f, 0.10f, 1f), 0.16f);
+            Color crease = new Color(0.24f, 0.14f, 0.10f, 0.18f);
+
+            paperSheet = AddImage(paperGroup.transform, "Лист бумаги",
+                new Vector2(0.15f, 0.18f), new Vector2(0.85f, 0.83f), light).rectTransform;
+            paperLeftFold = AddImage(paperGroup.transform, "Левый загиб бумаги",
+                new Vector2(0.12f, 0.22f), new Vector2(0.30f, 0.70f), paperColor).rectTransform;
+            paperRightFold = AddImage(paperGroup.transform, "Правый загиб бумаги",
+                new Vector2(0.70f, 0.22f), new Vector2(0.88f, 0.70f), fold).rectTransform;
+            paperFrontFold = AddImage(paperGroup.transform, "Передний клапан бумаги",
+                new Vector2(0.20f, 0.18f), new Vector2(0.80f, 0.39f), light).rectTransform;
+
+            AddImage(paperGroup.transform, "Линия левой складки",
+                new Vector2(0.285f, 0.25f), new Vector2(0.298f, 0.68f), crease);
+            AddImage(paperGroup.transform, "Линия правой складки",
+                new Vector2(0.702f, 0.25f), new Vector2(0.715f, 0.68f), crease);
+            AddImage(paperGroup.transform, "Кромка переднего клапана",
+                new Vector2(0.22f, 0.37f), new Vector2(0.78f, 0.39f), crease);
+        }
+
+        private void BuildRibbonLayer(Color ribbonColor)
+        {
+            ribbonGroup = CreateGroup(previewRoot, "Слой праздничной ленты");
+            Color highlight = Color.Lerp(ribbonColor, Color.white, 0.27f);
+            Color shadow = Color.Lerp(ribbonColor, Color.black, 0.16f);
+
+            ribbonVertical = AddImage(ribbonGroup.transform, "Лента поперёк коробки",
+                new Vector2(0.445f, 0.18f), new Vector2(0.555f, 0.81f), ribbonColor).rectTransform;
+            ribbonHorizontal = AddImage(ribbonGroup.transform, "Лента вдоль коробки",
+                new Vector2(0.17f, 0.44f), new Vector2(0.83f, 0.535f), ribbonColor).rectTransform;
+            ribbonCross = AddImage(ribbonGroup.transform, "Перекрёстная лента",
+                new Vector2(0.19f, 0.60f), new Vector2(0.81f, 0.675f), highlight).rectTransform;
+            ribbonCross.localRotation = Quaternion.Euler(0f, 0f, -7f);
+
+            bowTailLeft = AddImage(ribbonGroup.transform, "Левый хвост банта",
+                new Vector2(0.39f, 0.655f), new Vector2(0.48f, 0.80f), shadow).rectTransform;
+            bowTailRight = AddImage(ribbonGroup.transform, "Правый хвост банта",
+                new Vector2(0.52f, 0.655f), new Vector2(0.61f, 0.80f), shadow).rectTransform;
+            bowTailLeft.localRotation = Quaternion.Euler(0f, 0f, 18f);
+            bowTailRight.localRotation = Quaternion.Euler(0f, 0f, -18f);
+
+            bowLeft = AddImage(ribbonGroup.transform, "Левая петля банта",
+                new Vector2(0.385f, 0.70f), new Vector2(0.515f, 0.835f),
+                highlight, GetRingSprite()).rectTransform;
+            bowRight = AddImage(ribbonGroup.transform, "Правая петля банта",
+                new Vector2(0.485f, 0.70f), new Vector2(0.615f, 0.835f),
+                ribbonColor, GetRingSprite()).rectTransform;
+            bowLeft.localRotation = Quaternion.Euler(0f, 0f, 34f);
+            bowRight.localRotation = Quaternion.Euler(0f, 0f, -34f);
+            bowKnot = AddImage(ribbonGroup.transform, "Узел банта",
+                new Vector2(0.46f, 0.735f), new Vector2(0.54f, 0.815f),
+                new Color(1f, 0.83f, 0.45f, 1f)).rectTransform;
+        }
+
+        private void BuildPostcardLayer(string cardText)
+        {
+            postcardGroup = CreateGroup(previewRoot, "Слой открытки");
+            postcard = AddImage(postcardGroup.transform, "Открытка на ленте",
+                new Vector2(0.63f, 0.17f), new Vector2(0.96f, 0.42f),
+                new Color32(252, 239, 211, 255)).rectTransform;
+            postcard.localRotation = Quaternion.Euler(0f, 0f, -10f);
+
+            AddImage(postcardGroup.transform, "Золотая рамка открытки",
+                new Vector2(0.645f, 0.19f), new Vector2(0.945f, 0.40f),
+                new Color(0.88f, 0.64f, 0.29f, 0.45f));
+            postcardMessage = AddText(postcardGroup.transform, "Послание на открытке",
+                string.Empty, 14, new Color32(82, 52, 36, 255),
+                new Vector2(0.66f, 0.215f), new Vector2(0.93f, 0.38f));
+            AddText(postcardGroup.transform, "Печать на открытке", "✦", 12,
+                new Color32(159, 52, 48, 255),
+                new Vector2(0.88f, 0.18f), new Vector2(0.94f, 0.25f));
+            postcardFullMessage = cardText ?? string.Empty;
+            if (postcardMessage != null)
+                postcardMessage.text = postcardFullMessage;
+        }
+
+        private IEnumerator PlayOpeningSequence()
+        {
+            yield return PaperRoutine();
+            yield return new WaitForSecondsRealtime(0.08f);
+            yield return RibbonRoutine();
+            yield return new WaitForSecondsRealtime(0.08f);
+            yield return PostcardRoutine();
+            activeRoutine = null;
+        }
+
+        private IEnumerator PlayStage(AnimationStage stage)
+        {
+            switch (stage)
+            {
+                case AnimationStage.Paper:
+                    yield return PaperRoutine();
+                    break;
+                case AnimationStage.Ribbon:
+                    yield return RibbonRoutine();
+                    break;
+                case AnimationStage.Postcard:
+                    yield return PostcardRoutine();
+                    break;
+            }
+
+            activeRoutine = null;
+        }
+
+        private void ResetPaperStage()
+        {
+            paperGroup.alpha = 0f;
+            paperSheet.anchoredPosition = new Vector2(0f, 76f);
+            paperSheet.localScale = Vector3.one * 0.84f;
+            paperLeftFold.localRotation = Quaternion.Euler(0f, 0f, 26f);
+            paperRightFold.localRotation = Quaternion.Euler(0f, 0f, -26f);
+            paperFrontFold.localScale = new Vector3(0.82f, 0.7f, 1f);
+        }
+
+        private void ResetRibbonStage()
+        {
+            ribbonGroup.alpha = 0f;
+            ribbonHorizontal.pivot = new Vector2(0f, 0.5f);
+            ribbonVertical.pivot = new Vector2(0.5f, 0f);
+            ribbonCross.pivot = new Vector2(0f, 0.5f);
+            ribbonHorizontal.localScale = new Vector3(0.01f, 1f, 1f);
+            ribbonVertical.localScale = new Vector3(1f, 0.01f, 1f);
+            ribbonCross.localScale = new Vector3(0.01f, 1f, 1f);
+            bowTailLeft.localScale = Vector3.one * 0.05f;
+            bowTailRight.localScale = Vector3.one * 0.05f;
+            bowLeft.localScale = Vector3.one * 0.05f;
+            bowRight.localScale = Vector3.one * 0.05f;
+            bowKnot.localScale = Vector3.one * 0.05f;
+        }
+
+        private void ResetPostcardStage()
+        {
+            postcardGroup.alpha = 0f;
+            postcard.anchoredPosition = new Vector2(40f, 42f);
+            postcard.localScale = Vector3.one * 0.74f;
+            postcard.localRotation = Quaternion.Euler(0f, 90f, -25f);
+            if (postcardMessage != null)
+                postcardMessage.text = string.Empty;
+        }
+
+        private IEnumerator PaperRoutine()
+        {
+            paperGroup.alpha = 0f;
+            paperSheet.anchoredPosition = new Vector2(0f, 76f);
+            paperSheet.localScale = Vector3.one * 0.84f;
+
+            yield return Tween(0.55f, t =>
+            {
+                paperGroup.alpha = t;
+                paperSheet.anchoredPosition = new Vector2(0f, Mathf.Lerp(76f, 0f, t));
+                paperSheet.localScale = Vector3.one * Mathf.Lerp(0.84f, 1f, t);
+            });
+
+            yield return Tween(0.34f, t =>
+            {
+                paperLeftFold.localRotation = Quaternion.Euler(0f, 0f, Mathf.Lerp(26f, 0f, t));
+                paperRightFold.localRotation = Quaternion.Euler(0f, 0f, Mathf.Lerp(-26f, 0f, t));
+                paperFrontFold.localScale = Vector3.Lerp(
+                    new Vector3(0.82f, 0.7f, 1f), Vector3.one, t);
+            });
+
+            yield return Tween(0.22f, t =>
+            {
+                float press = Mathf.Sin(t * Mathf.PI);
+                paperSheet.localScale = Vector3.one * (1f - press * 0.035f);
+                paperFrontFold.localScale = Vector3.one * (1f - press * 0.025f);
+            });
+
+            paperSheet.localScale = Vector3.one;
+            paperFrontFold.localScale = Vector3.one;
+        }
+
+        private IEnumerator RibbonRoutine()
+        {
+            ribbonGroup.alpha = 1f;
+            ribbonHorizontal.localScale = new Vector3(0.01f, 1f, 1f);
+            ribbonVertical.localScale = new Vector3(1f, 0.01f, 1f);
+            ribbonCross.localScale = new Vector3(0.01f, 1f, 1f);
+
+            yield return Tween(0.34f, t =>
+            {
+                ribbonHorizontal.localScale = new Vector3(Mathf.Lerp(0.01f, 1f, t), 1f, 1f);
+            });
+
+            yield return Tween(0.32f, t =>
+            {
+                ribbonVertical.localScale = new Vector3(1f, Mathf.Lerp(0.01f, 1f, t), 1f);
+                ribbonCross.localScale = new Vector3(Mathf.Lerp(0.01f, 1f, t), 1f, 1f);
+            });
+
+            yield return Tween(0.27f, t =>
+            {
+                float scale = Mathf.Lerp(0.08f, 1f, Mathf.Sin(t * Mathf.PI * 0.5f));
+                bowTailLeft.localScale = Vector3.one * scale;
+                bowTailRight.localScale = Vector3.one * scale;
+                bowLeft.localScale = Vector3.one * scale;
+                bowRight.localScale = Vector3.one * scale;
+                bowKnot.localScale = Vector3.one * scale;
+                bowLeft.localRotation = Quaternion.Euler(0f, 0f, Mathf.Lerp(58f, 34f, t));
+                bowRight.localRotation = Quaternion.Euler(0f, 0f, Mathf.Lerp(-58f, -34f, t));
+            });
+
+            yield return Tween(0.52f, t =>
+            {
+                float damping = 1f - t;
+                float sway = Mathf.Sin(t * Mathf.PI * 3f) * 10f * damping;
+                bowLeft.localRotation = Quaternion.Euler(0f, 0f, 34f + sway);
+                bowRight.localRotation = Quaternion.Euler(0f, 0f, -34f - sway);
+                float bounce = Mathf.Sin(t * Mathf.PI * 2f) * 0.045f * damping;
+                bowLeft.localScale = Vector3.one * (1f + bounce);
+                bowRight.localScale = Vector3.one * (1f + bounce);
+            });
+
+            bowLeft.localRotation = Quaternion.Euler(0f, 0f, 34f);
+            bowRight.localRotation = Quaternion.Euler(0f, 0f, -34f);
+            bowLeft.localScale = Vector3.one;
+            bowRight.localScale = Vector3.one;
+        }
+
+        private IEnumerator PostcardRoutine()
+        {
+            postcardGroup.alpha = 1f;
+            postcard.anchoredPosition = new Vector2(40f, 42f);
+            postcard.localScale = Vector3.one * 0.74f;
+            postcard.localRotation = Quaternion.Euler(0f, 90f, -25f);
+
+            string fullMessage = postcardFullMessage;
+            if (postcardMessage != null)
+                postcardMessage.text = string.Empty;
+
+            yield return Tween(0.42f, t =>
+            {
+                postcard.localRotation = Quaternion.Euler(
+                    0f, Mathf.Lerp(90f, 0f, t), Mathf.Lerp(-25f, -10f, t));
+                postcard.anchoredPosition = Vector2.Lerp(new Vector2(40f, 42f), Vector2.zero, t);
+                postcard.localScale = Vector3.one * Mathf.Lerp(0.74f, 1f, t);
+            });
+
+            if (postcardMessage != null && !string.IsNullOrEmpty(fullMessage))
+            {
+                for (int i = 1; i <= fullMessage.Length; i++)
+                {
+                    postcardMessage.text = fullMessage.Substring(0, i);
+                    yield return new WaitForSecondsRealtime(0.025f);
+                }
+            }
+
+            yield return Tween(0.28f, t =>
+            {
+                postcard.localRotation = Quaternion.Euler(
+                    0f, 0f, -10f + Mathf.Sin(t * Mathf.PI * 2f) * 5f * (1f - t));
+            });
+            postcard.localRotation = Quaternion.Euler(0f, 0f, -10f);
+        }
+
+        private static RectTransform CreateRect(
+            Transform parent, string objectName, Vector2 min, Vector2 max)
+        {
+            GameObject item = new GameObject(objectName, typeof(RectTransform));
+            item.transform.SetParent(parent, false);
+            RectTransform rect = item.GetComponent<RectTransform>();
+            rect.anchorMin = min;
+            rect.anchorMax = max;
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
+            return rect;
+        }
+
+        private static CanvasGroup CreateGroup(Transform parent, string objectName)
+        {
+            GameObject item = new GameObject(objectName, typeof(RectTransform), typeof(CanvasGroup));
+            item.transform.SetParent(parent, false);
+            RectTransform rect = item.GetComponent<RectTransform>();
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
+            CanvasGroup group = item.GetComponent<CanvasGroup>();
+            group.interactable = false;
+            group.blocksRaycasts = false;
+            return group;
+        }
+
+        private static Image AddImage(
+            Transform parent, string objectName, Vector2 min, Vector2 max,
+            Color color, Sprite sprite = null)
+        {
+            GameObject item = new GameObject(objectName, typeof(RectTransform), typeof(Image));
+            item.transform.SetParent(parent, false);
+            RectTransform rect = item.GetComponent<RectTransform>();
+            rect.anchorMin = min;
+            rect.anchorMax = max;
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
+
+            Image image = item.GetComponent<Image>();
+            image.sprite = sprite != null ? sprite : GetRoundedSprite();
+            image.color = color;
+            image.raycastTarget = false;
+            image.preserveAspect = false;
+            return image;
+        }
+
+        private static Text AddText(
+            Transform parent, string objectName, string value, int fontSize, Color color,
+            Vector2 min, Vector2 max)
+        {
+            GameObject item = new GameObject(objectName, typeof(RectTransform), typeof(Text));
+            item.transform.SetParent(parent, false);
+            RectTransform rect = item.GetComponent<RectTransform>();
+            rect.anchorMin = min;
+            rect.anchorMax = max;
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
+
+            Text text = item.GetComponent<Text>();
+            text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            text.text = value;
+            text.fontSize = fontSize;
+            text.fontStyle = FontStyle.Bold;
+            text.alignment = TextAnchor.MiddleCenter;
+            text.horizontalOverflow = HorizontalWrapMode.Wrap;
+            text.verticalOverflow = VerticalWrapMode.Truncate;
+            text.resizeTextForBestFit = true;
+            text.resizeTextMinSize = Mathf.Max(8, fontSize - 3);
+            text.resizeTextMaxSize = fontSize;
+            text.color = color;
+            text.raycastTarget = false;
+            return text;
+        }
+
+        private static IEnumerator Tween(float duration, Action<float> update)
+        {
+            float elapsed = 0f;
+            while (elapsed < duration)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                float normalized = Mathf.Clamp01(elapsed / Mathf.Max(0.01f, duration));
+                update?.Invoke(Mathf.SmoothStep(0f, 1f, normalized));
+                yield return null;
+            }
+
+            update?.Invoke(1f);
+        }
+
+        public void PlayTapeApplication(RectTransform target, bool compactLayout)
+        {
+            if (target == null || target.parent == null)
+                return;
+
+            if (tapeRoutine != null)
+                StopCoroutine(tapeRoutine);
+            if (tapeRoll != null)
+                Destroy(tapeRoll.gameObject);
+            if (tapeBacking != null)
+                Destroy(tapeBacking.gameObject);
+            if (tapeStrip != null)
+                Destroy(tapeStrip.gameObject);
+
+            Transform parent = target.parent;
+            Vector2 center = (target.anchorMin + target.anchorMax) * 0.5f;
+            float stripWidth = compactLayout ? 132f : 158f;
+            float stripHeight = compactLayout ? 17f : 20f;
+
+            // A darker translucent edge beneath the tape gives the adhesive strip a
+            // readable outline against both light wrapping paper and ribbon colours.
+            tapeBacking = AddImage(parent, "Тонкая золотая окантовка скотча",
+                center, center, new Color(0.60f, 0.38f, 0.16f, 0.48f)).rectTransform;
+            tapeBacking.sizeDelta = new Vector2(stripWidth + 4f, stripHeight + 4f);
+            tapeBacking.pivot = new Vector2(0f, 0.5f);
+            tapeBacking.localRotation = Quaternion.Euler(0f, 0f, -5f);
+            tapeBacking.localScale = new Vector3(0.01f, 1f, 1f);
+
+            tapeStrip = AddImage(parent, "Прозрачная полоска скотча",
+                center, center, new Color(0.98f, 0.91f, 0.68f, 0.90f)).rectTransform;
+            tapeStrip.sizeDelta = new Vector2(stripWidth, stripHeight);
+            tapeStrip.pivot = new Vector2(0f, 0.5f);
+            tapeStrip.localRotation = Quaternion.Euler(0f, 0f, -5f);
+            tapeStrip.localScale = new Vector3(0.01f, 1f, 1f);
+
+            // Fine reflective edges make it read as glossy adhesive instead of a
+            // plain beige bar. All decoration is non-interactive.
+            AddImage(tapeStrip.transform, "Верхний блик скотча",
+                new Vector2(0.025f, 0.73f), new Vector2(0.975f, 0.88f),
+                new Color(1f, 1f, 0.94f, 0.72f));
+            AddImage(tapeStrip.transform, "Нижняя кромка скотча",
+                new Vector2(0.025f, 0.12f), new Vector2(0.975f, 0.22f),
+                new Color(0.72f, 0.55f, 0.29f, 0.48f));
+
+            tapeGlint = AddImage(tapeStrip.transform, "Блик на скотче",
+                new Vector2(0.15f, 0.10f), new Vector2(0.31f, 0.90f),
+                new Color(1f, 1f, 1f, 0f)).rectTransform;
+
+            // A recognisable tape roll: gold outer ring, warm paper core and a
+            // small dark inner opening, placed just beside the adhesive strip.
+            Vector2 rollAnchor = center + new Vector2(0.12f, 0.09f);
+            tapeRoll = AddImage(parent, "Рулон прозрачного скотча",
+                rollAnchor, rollAnchor, new Color32(214, 159, 73, 255), GetRingSprite()).rectTransform;
+            tapeRoll.sizeDelta = compactLayout ? new Vector2(46f, 46f) : new Vector2(54f, 54f);
+            tapeRoll.pivot = new Vector2(0.5f, 0.5f);
+            AddImage(tapeRoll, "Картонная сердцевина рулона",
+                new Vector2(0.27f, 0.27f), new Vector2(0.73f, 0.73f),
+                new Color32(244, 224, 185, 255), GetEllipseSprite());
+            AddImage(tapeRoll, "Тёмное отверстие рулона",
+                new Vector2(0.40f, 0.40f), new Vector2(0.60f, 0.60f),
+                new Color32(119, 80, 48, 255), GetEllipseSprite());
+
+            tapeRoutine = StartCoroutine(TapeApplicationRoutine());
+        }
+
+        private IEnumerator TapeApplicationRoutine()
+        {
+            Vector2 rollRest = Vector2.zero;
+            Vector2 rollEnd = new Vector2(-62f, -34f);
+
+            yield return Tween(0.42f, t =>
+            {
+                float width = Mathf.Lerp(0.01f, 1f, t);
+                tapeBacking.localScale = new Vector3(width, 1f, 1f);
+                tapeStrip.localScale = new Vector3(width, 1f, 1f);
+                tapeRoll.anchoredPosition = Vector2.Lerp(rollRest, rollEnd, t);
+                tapeRoll.localRotation = Quaternion.Euler(0f, 0f, Mathf.Lerp(0f, 320f, t));
+            });
+
+            yield return Tween(0.20f, t =>
+            {
+                tapeRoll.anchoredPosition = Vector2.Lerp(rollEnd, rollRest, t);
+                tapeRoll.localScale = Vector3.one * Mathf.Lerp(1f, 0.92f, t);
+            });
+
+            tapeRoll.gameObject.SetActive(false);
+            tapeRoutine = null;
+        }
+
+        public void PlayTapePress()
+        {
+            if (tapeStrip == null)
+                return;
+
+            StartCoroutine(TapePressRoutine());
+        }
+
+        private IEnumerator TapePressRoutine()
+        {
+            Vector3 baseScale = tapeStrip.localScale;
+            Vector3 backingScale = tapeBacking != null ? tapeBacking.localScale : baseScale;
+            yield return Tween(0.20f, t =>
+            {
+                float pulse = Mathf.Sin(t * Mathf.PI);
+                float pressed = 1f - pulse * 0.14f;
+                tapeStrip.localScale = new Vector3(baseScale.x, pressed, 1f);
+                if (tapeBacking != null)
+                    tapeBacking.localScale = new Vector3(backingScale.x, pressed, 1f);
+            });
+            tapeStrip.localScale = new Vector3(baseScale.x, 1f, 1f);
+            if (tapeBacking != null)
+                tapeBacking.localScale = new Vector3(backingScale.x, 1f, 1f);
+
+            if (tapeGlint != null)
+            {
+                Color glintColor = tapeGlint.GetComponent<Image>().color;
+                yield return Tween(0.28f, t =>
+                {
+                    RectTransform glintRect = tapeGlint.GetComponent<RectTransform>();
+                    glintRect.anchoredPosition = new Vector2(
+                        Mathf.Lerp(-42f, 42f, t), 0f);
+                    glintColor.a = Mathf.Sin(t * Mathf.PI) * 0.82f;
+                    tapeGlint.GetComponent<Image>().color = glintColor;
+                });
+                glintColor.a = 0f;
+                tapeGlint.GetComponent<Image>().color = glintColor;
+            }
+        }
+
+        public void PlayPostcardAttach(RectTransform target)
+        {
+            if (target == null)
+                return;
+            StartCoroutine(PostcardAttachRoutine(target));
+        }
+
+        private IEnumerator PostcardAttachRoutine(RectTransform target)
+        {
+            Quaternion finalRotation = target.localRotation;
+            Vector3 finalScale = target.localScale;
+            target.localScale = finalScale * 0.82f;
+            target.localRotation = finalRotation * Quaternion.Euler(0f, 0f, -10f);
+
+            yield return Tween(0.32f, t =>
+            {
+                float bounce = Mathf.Sin(t * Mathf.PI) * 0.08f;
+                target.localScale = finalScale * (1f + bounce);
+                target.localRotation = Quaternion.Slerp(
+                    finalRotation * Quaternion.Euler(0f, 0f, -10f),
+                    finalRotation,
+                    t);
+            });
+
+            target.localScale = finalScale;
+            target.localRotation = finalRotation;
+        }
+
+        public void PlayRibbonFinish(RectTransform target)
+        {
+            if (target == null)
+                return;
+            StartCoroutine(RibbonFinishRoutine(target));
+        }
+
+        private IEnumerator RibbonFinishRoutine(RectTransform target)
+        {
+            Vector3 baseScale = target.localScale;
+            yield return Tween(0.22f, t =>
+            {
+                target.localScale = baseScale * (1f + Mathf.Sin(t * Mathf.PI) * 0.10f);
+            });
+            target.localScale = baseScale;
+        }
+
+        public void PlayFinale(Transform qualityRoot, bool compactLayout)
+        {
+            if (qualityRoot == null)
+                return;
+            StartCoroutine(FinaleRoutine(qualityRoot, compactLayout));
+        }
+
+        private IEnumerator FinaleRoutine(Transform qualityRoot, bool compactLayout)
+        {
+            string[] giftParts =
+            {
+                "Коробка готового подарка",
+                "Крышка подарка",
+                "Горизонтальная лента",
+                "Вертикальная лента",
+                "Лепесток банта слева",
+                "Лепесток банта справа",
+                "Узел банта"
+            };
+
+            RectTransform[] transforms = new RectTransform[giftParts.Length];
+            Vector3[] basePositions = new Vector3[giftParts.Length];
+            Vector3[] baseScales = new Vector3[giftParts.Length];
+            for (int i = 0; i < giftParts.Length; i++)
+            {
+                Transform part = qualityRoot.Find(giftParts[i]);
+                if (part == null)
+                    continue;
+                transforms[i] = part as RectTransform;
+                if (transforms[i] == null)
+                    continue;
+                basePositions[i] = transforms[i].anchoredPosition3D;
+                baseScales[i] = transforms[i].localScale;
+            }
+
+            Text[] sparkles = new Text[10];
+            Vector2[] positions = new Vector2[10];
+            Transform glow = qualityRoot.Find("Золотое сияние готового подарка");
+            int sparkleStartIndex = glow != null ? glow.GetSiblingIndex() + 1 : qualityRoot.childCount;
+            float giftCenterX = compactLayout ? 0.5f : 0.705f;
+            float giftCenterY = compactLayout ? 0.45f : 0.46f;
+            for (int i = 0; i < sparkles.Length; i++)
+            {
+                float angle = (i / (float)sparkles.Length) * Mathf.PI * 2f;
+                float radiusX = compactLayout ? 0.25f : 0.145f;
+                float radiusY = compactLayout ? 0.14f : 0.15f;
+                Vector2 anchor = new Vector2(
+                    giftCenterX + Mathf.Cos(angle) * radiusX,
+                    giftCenterY + Mathf.Sin(angle) * radiusY);
+                positions[i] = anchor;
+                sparkles[i] = AddText(
+                    qualityRoot,
+                    "Золотая искорка " + (i + 1),
+                    "✦",
+                    compactLayout ? 21 : 26,
+                    new Color32(238, 178, 67, 0),
+                    anchor - new Vector2(0.025f, 0.035f),
+                    anchor + new Vector2(0.025f, 0.035f));
+                sparkles[i].transform.SetSiblingIndex(
+                    Mathf.Min(qualityRoot.childCount - 1, sparkleStartIndex + i));
+            }
+
+            yield return Tween(0.50f, t =>
+            {
+                for (int i = 0; i < transforms.Length; i++)
+                {
+                    if (transforms[i] == null)
+                        continue;
+                    transforms[i].anchoredPosition3D = basePositions[i]
+                        + new Vector3(0f, Mathf.Lerp(0f, 16f, t), 0f);
+                    transforms[i].localScale = baseScales[i] * Mathf.Lerp(1f, 1.055f, t);
+                }
+
+                for (int i = 0; i < sparkles.Length; i++)
+                {
+                    if (sparkles[i] == null)
+                        continue;
+                    Color c = sparkles[i].color;
+                    c.a = Mathf.Sin(t * Mathf.PI) * 0.95f;
+                    sparkles[i].color = c;
+                    RectTransform rect = sparkles[i].rectTransform;
+                    rect.anchorMin = positions[i] - new Vector2(0.025f, 0.035f);
+                    rect.anchorMax = positions[i] + new Vector2(0.025f, 0.035f);
+                    rect.anchoredPosition = new Vector2(0f, t * 18f);
+                    rect.localScale = Vector3.one * Mathf.Lerp(0.6f, 1.25f, t);
+                }
+            });
+
+            yield return Tween(0.34f, t =>
+            {
+                for (int i = 0; i < transforms.Length; i++)
+                {
+                    if (transforms[i] == null)
+                        continue;
+                    transforms[i].anchoredPosition3D = Vector3.Lerp(
+                        basePositions[i] + new Vector3(0f, 16f, 0f),
+                        basePositions[i] + new Vector3(0f, 8f, 0f), t);
+                    transforms[i].localScale = baseScales[i] * Mathf.Lerp(1.055f, 1.015f, t);
+                }
+            });
+
+            for (int i = 0; i < transforms.Length; i++)
+            {
+                if (transforms[i] == null)
+                    continue;
+                transforms[i].anchoredPosition3D = basePositions[i] + new Vector3(0f, 8f, 0f);
+                transforms[i].localScale = baseScales[i];
+            }
+
+            yield return new WaitForSecondsRealtime(0.25f);
+            for (int i = 0; i < sparkles.Length; i++)
+            {
+                if (sparkles[i] != null)
+                    Destroy(sparkles[i].gameObject);
+            }
+        }
+
+        private static Sprite GetRoundedSprite()
+        {
+            if (roundedSprite != null)
+                return roundedSprite;
+
+            const int size = 64;
+            const int radius = 13;
+            Texture2D texture = NewShapeTexture(size, size, "GiftUI_RoundedShape");
+            Color32[] pixels = new Color32[size * size];
+            for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+            {
+                int nx = Mathf.Clamp(x, radius, size - radius - 1);
+                int ny = Mathf.Clamp(y, radius, size - radius - 1);
+                int dx = x - nx;
+                int dy = y - ny;
+                if (dx * dx + dy * dy <= radius * radius)
+                    pixels[y * size + x] = Color.white;
+            }
+            texture.SetPixels32(pixels);
+            texture.Apply(false, true);
+            roundedSprite = Sprite.Create(texture, new Rect(0f, 0f, size, size),
+                new Vector2(0.5f, 0.5f), 100f);
+            return roundedSprite;
+        }
+
+        private static Sprite GetEllipseSprite()
+        {
+            if (ellipseSprite != null)
+                return ellipseSprite;
+
+            const int size = 64;
+            Texture2D texture = NewShapeTexture(size, size, "GiftUI_EllipseShape");
+            Color32[] pixels = new Color32[size * size];
+            float center = (size - 1) * 0.5f;
+            float radius = size * 0.48f;
+            for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+            {
+                float dx = (x - center) / radius;
+                float dy = (y - center) / radius;
+                if (dx * dx + dy * dy <= 1f)
+                    pixels[y * size + x] = Color.white;
+            }
+            texture.SetPixels32(pixels);
+            texture.Apply(false, true);
+            ellipseSprite = Sprite.Create(texture, new Rect(0f, 0f, size, size),
+                new Vector2(0.5f, 0.5f), 100f);
+            return ellipseSprite;
+        }
+
+        private static Sprite GetRingSprite()
+        {
+            if (ringSprite != null)
+                return ringSprite;
+
+            const int size = 64;
+            Texture2D texture = NewShapeTexture(size, size, "GiftUI_RibbonLoop");
+            Color32[] pixels = new Color32[size * size];
+            float center = (size - 1) * 0.5f;
+            float outer = size * 0.47f;
+            for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+            {
+                float dx = (x - center) / outer;
+                float dy = (y - center) / outer;
+                float distance = dx * dx + dy * dy;
+                if (distance <= 1f && distance >= 0.53f)
+                    pixels[y * size + x] = Color.white;
+            }
+            texture.SetPixels32(pixels);
+            texture.Apply(false, true);
+            ringSprite = Sprite.Create(texture, new Rect(0f, 0f, size, size),
+                new Vector2(0.5f, 0.5f), 100f);
+            return ringSprite;
+        }
+
+        private static Texture2D NewShapeTexture(int width, int height, string objectName)
+        {
+            Texture2D texture = new Texture2D(width, height, TextureFormat.RGBA32, false);
+            texture.name = objectName;
+            texture.filterMode = FilterMode.Bilinear;
+            texture.wrapMode = TextureWrapMode.Clamp;
+            texture.hideFlags = HideFlags.HideAndDontSave;
+            texture.SetPixels32(new Color32[width * height]);
+            return texture;
+        }
+    }
+}

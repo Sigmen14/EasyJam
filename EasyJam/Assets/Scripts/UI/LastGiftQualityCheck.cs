@@ -36,6 +36,7 @@ namespace TheLastGift.UI
         private Image qualityTimerBackground;
         private Image qualityTimerFill;
         private Image qualityCelebrationGlow;
+        private GiftWrappingAnimationController qualityAnimator;
         private Text qualityTaskHint;
         private Text qualityTaskDescription;
         private Text qualityTaskStatus;
@@ -156,6 +157,7 @@ namespace TheLastGift.UI
             qualityMistakeCount = 0;
             qualityBonusForSession = 0;
             qualityCheckCelebrating = false;
+            qualityAnimator = null;
             qualityTaskSequence.Clear();
             qualityCompactLayout = Screen.width < Screen.height
                 || (float)Screen.width / Mathf.Max(1f, Screen.height) < 1.35f;
@@ -175,6 +177,17 @@ namespace TheLastGift.UI
             BuildQualityScreenLayout();
             ShowCurrentQualityTask();
             RefreshQualityTimer();
+        }
+
+        private GiftWrappingAnimationController GetQualityAnimator()
+        {
+            if (qualityCheckRoot == null)
+                return null;
+
+            if (qualityAnimator == null)
+                qualityAnimator = qualityCheckRoot.GetComponent<GiftWrappingAnimationController>()
+                    ?? qualityCheckRoot.AddComponent<GiftWrappingAnimationController>();
+            return qualityAnimator;
         }
 
         /// <summary>Builds a responsive, separated layout for wide and portrait screens.</summary>
@@ -364,7 +377,7 @@ namespace TheLastGift.UI
                     qualityTaskHandle = CreateQualityDragItem("Лента для подарка", "ЛЕНТА",
                         GiftQualityTask.Ribbon,
                         qualityCompactLayout ? new Vector2(0.22f, 0.43f) : new Vector2(0.525f, 0.46f),
-                        qualityCompactLayout ? new Vector2(54f, 180f) : new Vector2(58f, 250f),
+                        qualityCompactLayout ? new Vector2(138f, 104f) : new Vector2(162f, 122f),
                         GetWrappingRibbonColor(selectedRibbon));
                     qualityTaskItem = qualityTaskHandle.transform as RectTransform;
                     break;
@@ -410,6 +423,7 @@ namespace TheLastGift.UI
                     qualityTaskItem = qualityTaskTarget;
                     ChildLabel(qualityTaskTarget, "СКОТЧ", 18, brown,
                         Vector2.zero, Vector2.one, TextAnchor.MiddleCenter).raycastTarget = false;
+                    GetQualityAnimator()?.PlayTapeApplication(qualityTaskTarget, qualityCompactLayout);
                     break;
                 }
             }
@@ -428,23 +442,118 @@ namespace TheLastGift.UI
             rect.anchorMin = anchor;
             rect.anchorMax = anchor;
             float canvasScale = canvas != null ? Mathf.Max(0.1f, canvas.scaleFactor) : 1f;
-            float minimumTouchSize = 52f / canvasScale;
+            float minimumTouchSize = 64f / canvasScale;
             size.x = Mathf.Max(size.x, minimumTouchSize);
             size.y = Mathf.Max(size.y, minimumTouchSize);
             rect.sizeDelta = size;
             rect.anchoredPosition = Vector2.zero;
 
             Image image = item.GetComponent<Image>();
-            image.color = color;
+            // Keep the hit surface transparent; the visible ribbon/card is drawn by
+            // child graphics so the player sees an object instead of a plain skin-tone bar.
+            image.color = task == GiftQualityTask.Ribbon
+                ? new Color(1f, 1f, 1f, 0.015f)
+                : color;
             image.raycastTarget = true;
 
-            Color captionColor = task == GiftQualityTask.Postcard ? brown : paper;
-            ChildLabel(item.transform, caption, 20, captionColor,
-                Vector2.zero, Vector2.one, TextAnchor.MiddleCenter).raycastTarget = false;
+            if (task == GiftQualityTask.Ribbon)
+            {
+                BuildDraggableRibbonIllustration(item.transform, color);
+            }
+            else if (task == GiftQualityTask.Postcard)
+            {
+                BuildDraggablePostcardIllustration(item.transform, GetWrappingCardText(selectedCard));
+            }
+            else
+            {
+                ChildLabel(item.transform, caption, 18, paper,
+                    Vector2.zero, Vector2.one, TextAnchor.MiddleCenter).raycastTarget = false;
+            }
 
             LastGiftQualityDragHandle handle = item.GetComponent<LastGiftQualityDragHandle>();
             handle.Initialize(this, task, false);
             return handle;
+        }
+
+        private void BuildDraggableRibbonIllustration(Transform parent, Color ribbonColor)
+        {
+            Color outline = new Color(0.22f, 0.12f, 0.09f, 0.95f);
+            Color highlight = Color.Lerp(ribbonColor, Color.white, 0.36f);
+            Color shadow = Color.Lerp(ribbonColor, Color.black, 0.25f);
+
+            RectTransform leftTail = Panel(parent, "Хвост ленты слева",
+                new Vector2(0.16f, 0.08f), new Vector2(0.45f, 0.58f), shadow);
+            leftTail.localRotation = Quaternion.Euler(0f, 0f, 24f);
+            AddQualityShapeOutline(leftTail, outline, new Vector2(1.6f, -1.6f));
+
+            RectTransform rightTail = Panel(parent, "Хвост ленты справа",
+                new Vector2(0.55f, 0.08f), new Vector2(0.84f, 0.58f), ribbonColor);
+            rightTail.localRotation = Quaternion.Euler(0f, 0f, -24f);
+            AddQualityShapeOutline(rightTail, outline, new Vector2(1.6f, -1.6f));
+
+            RectTransform band = Panel(parent, "Лента поперёк банта",
+                new Vector2(0.10f, 0.40f), new Vector2(0.90f, 0.58f), ribbonColor);
+            AddQualityShapeOutline(band, outline, new Vector2(1.5f, -1.5f));
+
+            RectTransform leftLoop = Panel(parent, "Петля банта слева",
+                new Vector2(0.20f, 0.53f), new Vector2(0.51f, 0.91f), highlight);
+            leftLoop.localRotation = Quaternion.Euler(0f, 0f, 28f);
+            AddQualityShapeOutline(leftLoop, outline, new Vector2(1.6f, -1.6f));
+
+            RectTransform rightLoop = Panel(parent, "Петля банта справа",
+                new Vector2(0.49f, 0.53f), new Vector2(0.80f, 0.91f), ribbonColor);
+            rightLoop.localRotation = Quaternion.Euler(0f, 0f, -28f);
+            AddQualityShapeOutline(rightLoop, outline, new Vector2(1.6f, -1.6f));
+
+            RectTransform knot = Panel(parent, "Узел банта",
+                new Vector2(0.43f, 0.56f), new Vector2(0.57f, 0.75f),
+                new Color32(246, 202, 111, 255));
+            AddQualityShapeOutline(knot, outline, new Vector2(1.8f, -1.8f));
+
+            Text caption = ChildLabel(parent, "ЛЕНТА", 12, paper,
+                new Vector2(0.32f, 0.01f), new Vector2(0.68f, 0.20f), TextAnchor.MiddleCenter);
+            caption.raycastTarget = false;
+        }
+
+        private void BuildDraggablePostcardIllustration(Transform parent, string message)
+        {
+            Image background = parent.GetComponent<Image>();
+            background.color = new Color32(251, 239, 213, 255);
+
+            Outline border = parent.gameObject.AddComponent<Outline>();
+            border.effectColor = new Color32(185, 132, 65, 255);
+            border.effectDistance = new Vector2(3f, -3f);
+            border.useGraphicAlpha = false;
+
+            Panel(parent, "Золотая полоса открытки сверху",
+                new Vector2(0.08f, 0.84f), new Vector2(0.92f, 0.89f),
+                new Color32(218, 166, 74, 255));
+            Panel(parent, "Золотая полоса открытки снизу",
+                new Vector2(0.08f, 0.11f), new Vector2(0.92f, 0.16f),
+                new Color32(218, 166, 74, 255));
+
+            Text greeting = ChildLabel(parent, string.IsNullOrWhiteSpace(message) ? "С теплом!" : message,
+                14, brown, new Vector2(0.10f, 0.29f), new Vector2(0.90f, 0.78f),
+                TextAnchor.MiddleCenter);
+            greeting.resizeTextForBestFit = true;
+            greeting.resizeTextMinSize = 10;
+            greeting.resizeTextMaxSize = 14;
+            greeting.raycastTarget = false;
+
+            Text seal = ChildLabel(parent, "✦", 15, red,
+                new Vector2(0.78f, 0.15f), new Vector2(0.92f, 0.34f),
+                TextAnchor.MiddleCenter);
+            seal.raycastTarget = false;
+        }
+
+        private static void AddQualityShapeOutline(RectTransform shape, Color color, Vector2 distance)
+        {
+            if (shape == null)
+                return;
+            Outline outline = shape.gameObject.AddComponent<Outline>();
+            outline.effectColor = color;
+            outline.effectDistance = distance;
+            outline.useGraphicAlpha = false;
         }
 
         private void LateUpdate()
@@ -566,6 +675,8 @@ namespace TheLastGift.UI
             if (completedTask == GiftQualityTask.Postcard)
             {
                 // Keep the postcard snapped to the gift as a permanent finishing detail.
+                if (qualityTaskItem != null)
+                    GetQualityAnimator()?.PlayPostcardAttach(qualityTaskItem);
                 if (qualityTaskTarget != null)
                     Destroy(qualityTaskTarget.gameObject);
                 qualityTaskTarget = null;
@@ -574,12 +685,16 @@ namespace TheLastGift.UI
             else if (completedTask == GiftQualityTask.Seal)
             {
                 // The highlighted tape area becomes part of the finished package.
+                GetQualityAnimator()?.PlayTapePress();
                 qualityTaskTarget = null;
                 qualityTaskItem = null;
             }
-            else if (qualityTaskItem != null)
+            else
             {
-                qualityTaskItem.gameObject.SetActive(false);
+                if (qualityTaskTarget != null)
+                    GetQualityAnimator()?.PlayRibbonFinish(qualityTaskTarget);
+                if (qualityTaskItem != null)
+                    qualityTaskItem.gameObject.SetActive(false);
             }
 
             qualityTaskHandle = null;
@@ -656,6 +771,7 @@ namespace TheLastGift.UI
                 FinishQualityCheckPresentation,
                 qualityCompactLayout ? new Vector2(0.31f, 0.22f) : new Vector2(0.34f, 0.245f),
                 qualityCompactLayout ? new Vector2(0.69f, 0.30f) : new Vector2(0.66f, 0.325f));
+            GetQualityAnimator()?.PlayFinale(qualityCheckRoot.transform, qualityCompactLayout);
         }
 
         private void FinishQualityCheckPresentation()
@@ -675,6 +791,7 @@ namespace TheLastGift.UI
             qualityTaskHandle = null;
             qualityTimerFill = null;
             qualityCelebrationGlow = null;
+            qualityAnimator = null;
             qualityCheckCelebrating = false;
 
             if (callback == null)
@@ -697,6 +814,7 @@ namespace TheLastGift.UI
             qualityCheckBonusCoins = 0;
             qualityCheckCallback = null;
             qualityCheckCelebrating = false;
+            qualityAnimator = null;
 
             if (qualityCheckRoot != null)
             {

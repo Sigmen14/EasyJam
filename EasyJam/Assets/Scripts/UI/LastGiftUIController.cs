@@ -6,6 +6,7 @@ using UnityEngine.UI;
 using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using TheLastGift.Audio;
+using TheLastGift.Packing;
 
 namespace TheLastGift.UI
 {
@@ -73,9 +74,6 @@ namespace TheLastGift.UI
         private Text activeUrgencyLabel;
         private readonly List<OrderQueueEntry> displayedQueueEntries = new List<OrderQueueEntry>();
         private readonly List<Text> displayedQueueWaitLabels = new List<Text>();
-        private Sprite scarfSprite;
-        private Texture2D scarfTexture;
-
         private static readonly string[] SortingEventGiftNames =
         {
             "МИШКА", "ПОДАРОК", "ЛЕДЕНЕЦ", "СНЕЖНЫЙ ШАР"
@@ -157,11 +155,6 @@ namespace TheLastGift.UI
 
         private CustomerOrderData currentOrder;
 
-        private Sprite teddySprite;
-        private Sprite giftBoxSprite;
-        private Sprite candyCaneSprite;
-        private Sprite snowGlobeSprite;
-        private Texture2D giftAtlas;
         private Texture2D customerPortraitAtlas;
         private readonly Sprite[] customerPortraits = new Sprite[9];
 
@@ -182,8 +175,6 @@ namespace TheLastGift.UI
             font = customFont != null
                 ? customFont
                 : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            LoadGiftSprites();
-            scarfSprite = CreateScarfSprite();
             LoadCustomerPortraits();
             christmasBackgroundTexture = LastGiftChristmasBackground.CreateTexture();
             christmasBackground = Sprite.Create(
@@ -207,11 +198,6 @@ namespace TheLastGift.UI
                 Destroy(christmasBackground);
             if (christmasBackgroundTexture != null)
                 Destroy(christmasBackgroundTexture);
-            if (scarfSprite != null)
-                Destroy(scarfSprite);
-            if (scarfTexture != null)
-                Destroy(scarfTexture);
-
             for (int i = 0; i < customerPortraits.Length; i++)
             {
                 if (customerPortraits[i] != null)
@@ -252,75 +238,6 @@ namespace TheLastGift.UI
             fallbackCamera.depth = -10f;
             fallbackCamera.enabled = true;
             shopCamera = fallbackCamera;
-        }
-
-        private void LoadGiftSprites()
-        {
-            TextAsset iconData = Resources.Load<TextAsset>("LastGift/GiftIconsBase64");
-            if (iconData == null)
-            {
-                Debug.LogError("Не найден набор картинок подарков: Resources/LastGift/GiftIconsBase64.txt");
-                return;
-            }
-
-            try
-            {
-                byte[] imageBytes = Convert.FromBase64String(iconData.text.Trim());
-                giftAtlas = new Texture2D(2, 2, TextureFormat.RGBA32, false);
-                if (!ImageConversion.LoadImage(giftAtlas, imageBytes, false))
-                {
-                    Debug.LogError("Не удалось загрузить картинки подарков.");
-                    Destroy(giftAtlas);
-                    giftAtlas = null;
-                    return;
-                }
-            }
-            catch (Exception exception)
-            {
-                Debug.LogError("Ошибка чтения картинок подарков: " + exception.Message);
-                return;
-            }
-
-            teddySprite = Sprite.Create(giftAtlas, new Rect(0, 0, 64, 64), new Vector2(0.5f, 0.5f), 96);
-            giftBoxSprite = Sprite.Create(giftAtlas, new Rect(64, 0, 64, 64), new Vector2(0.5f, 0.5f), 96);
-            candyCaneSprite = Sprite.Create(giftAtlas, new Rect(0, 64, 64, 64), new Vector2(0.5f, 0.5f), 96);
-            snowGlobeSprite = Sprite.Create(giftAtlas, new Rect(64, 64, 64, 64), new Vector2(0.5f, 0.5f), 96);
-        }
-
-        private Sprite CreateScarfSprite()
-        {
-            const int size = 64;
-            scarfTexture = new Texture2D(size, size, TextureFormat.RGBA32, false);
-            scarfTexture.name = "Шарф — процедурная иконка";
-            scarfTexture.filterMode = FilterMode.Bilinear;
-            scarfTexture.wrapMode = TextureWrapMode.Clamp;
-            Color32 clear = new Color32(0, 0, 0, 0);
-            Color32 fabric = new Color32(158, 48, 52, 255);
-            Color32 goldStripe = new Color32(232, 184, 96, 255);
-            Color32[] pixels = new Color32[size * size];
-            for (int i = 0; i < pixels.Length; i++) pixels[i] = clear;
-            FillScarfRect(pixels, size, 13, 39, 51, 53, fabric);
-            FillScarfRect(pixels, size, 17, 8, 29, 47, fabric);
-            FillScarfRect(pixels, size, 35, 7, 47, 42, fabric);
-            for (int y = 13; y < 53; y += 10)
-            {
-                FillScarfRect(pixels, size, 17, y, 29, y + 2, goldStripe);
-                if (y < 40) FillScarfRect(pixels, size, 35, y, 47, y + 2, goldStripe);
-            }
-            for (int x = 18; x < 29; x += 3) FillScarfRect(pixels, size, x, 4, x + 1, 8, goldStripe);
-            for (int x = 36; x < 47; x += 3) FillScarfRect(pixels, size, x, 3, x + 1, 7, goldStripe);
-            scarfTexture.SetPixels32(pixels);
-            scarfTexture.Apply(false, false);
-            return Sprite.Create(scarfTexture, new Rect(0, 0, size, size),
-                new Vector2(0.5f, 0.5f), 96f);
-        }
-
-        private static void FillScarfRect(Color32[] pixels, int textureSize,
-            int xMin, int yMin, int xMax, int yMax, Color32 color)
-        {
-            for (int y = Mathf.Max(0, yMin); y < Mathf.Min(textureSize, yMax); y++)
-                for (int x = Mathf.Max(0, xMin); x < Mathf.Min(textureSize, xMax); x++)
-                    pixels[y * textureSize + x] = color;
         }
 
         private void LoadCustomerPortraits()
@@ -989,10 +906,10 @@ namespace TheLastGift.UI
             selectedCard = GiftWrappingCard.MerryChristmas;
             wrappingSubmitted = false;
             root.SetActive(false);
-            CreateWrappingScreen();
+            CreateWrappingScreen(GiftWrappingAnimationController.AnimationStage.Opening, true);
         }
 
-        private void CreateWrappingScreen()
+        private void CreateWrappingScreen(GiftWrappingAnimationController.AnimationStage stage, bool playOpeningSequence)
         {
             if (wrappingRoot != null)
                 Destroy(wrappingRoot);
@@ -1037,7 +954,7 @@ namespace TheLastGift.UI
                 float left = 0.07f + i * 0.112f;
                 CreateWrappingOptionButton(wrappingRoot.transform, paperNames[i], GetWrappingPaperColor(option),
                     new Vector2(left, 0.605f), new Vector2(left + 0.102f, 0.695f),
-                    selectedPaper == option, () => { selectedPaper = option; RefreshWrappingScreen(); });
+                    selectedPaper == option, () => { selectedPaper = option; RefreshWrappingScreen(GiftWrappingAnimationController.AnimationStage.Paper); });
             }
 
             FestiveHeader(wrappingRoot.transform, "Заголовок выбора ленты", "ЛЕНТА И СТИЛЬ",
@@ -1053,7 +970,7 @@ namespace TheLastGift.UI
                 float left = 0.07f + i * 0.112f;
                 CreateWrappingOptionButton(wrappingRoot.transform, ribbonNames[i], GetWrappingRibbonColor(option),
                     new Vector2(left, 0.405f), new Vector2(left + 0.102f, 0.495f),
-                    selectedRibbon == option, () => { selectedRibbon = option; RefreshWrappingScreen(); });
+                    selectedRibbon == option, () => { selectedRibbon = option; RefreshWrappingScreen(GiftWrappingAnimationController.AnimationStage.Ribbon); });
             }
 
             FestiveHeader(wrappingRoot.transform, "Заголовок выбора открытки", "ПРАЗДНИЧНАЯ ОТКРЫТКА",
@@ -1070,14 +987,14 @@ namespace TheLastGift.UI
                 float left = 0.07f + i * 0.112f;
                 CreateWrappingOptionButton(wrappingRoot.transform, cardNames[i], new Color32(236, 218, 180, 255),
                     new Vector2(left, 0.205f), new Vector2(left + 0.102f, 0.295f),
-                    selectedCard == option, () => { selectedCard = option; RefreshWrappingScreen(); });
+                    selectedCard == option, () => { selectedCard = option; RefreshWrappingScreen(GiftWrappingAnimationController.AnimationStage.Postcard); });
             }
 
             FestivePanel(wrappingRoot.transform, "Праздничная рамка предпросмотра",
                 new Vector2(0.665f, 0.285f), new Vector2(0.94f, 0.765f), cream);
             FestiveHeader(wrappingRoot.transform, "Заголовок предпросмотра", "ТВОЙ ПОДАРОК",
                 new Vector2(0.68f, 0.70f), new Vector2(0.925f, 0.755f), green, 15, false);
-            DrawWrappingPreview();
+            DrawWrappingPreview(stage, playOpeningSequence);
 
             ButtonAtOnParent(wrappingRoot.transform, "НАЗАД", wood, BackToGameplay,
                 new Vector2(0.07f, 0.075f), new Vector2(0.24f, 0.155f));
@@ -1085,11 +1002,11 @@ namespace TheLastGift.UI
                 new Vector2(0.66f, 0.075f), new Vector2(0.94f, 0.165f));
         }
 
-        private void RefreshWrappingScreen()
+        private void RefreshWrappingScreen(GiftWrappingAnimationController.AnimationStage stage)
         {
             if (wrappingSubmitted)
                 return;
-            CreateWrappingScreen();
+            CreateWrappingScreen(stage, false);
         }
 
         private void BackToGameplay()
@@ -1118,35 +1035,19 @@ namespace TheLastGift.UI
                 OrderSuccess(25);
         }
 
-        private void DrawWrappingPreview()
+        private void DrawWrappingPreview(
+            GiftWrappingAnimationController.AnimationStage stage,
+            bool playOpeningSequence)
         {
-            Color ribbonColor = GetWrappingRibbonColor(selectedRibbon);
-            float ribbonWidth = selectedRibbon == GiftWrappingRibbon.BigRed || selectedRibbon == GiftWrappingRibbon.BigGold
-                ? 0.09f
-                : selectedRibbon == GiftWrappingRibbon.ClassicGreen ? 0.055f : 0.028f;
-
-            Panel(wrappingRoot.transform, "Коробка предпросмотра",
-                new Vector2(0.755f, 0.415f), new Vector2(0.87f, 0.675f), GetWrappingPaperColor(selectedPaper));
-            Panel(wrappingRoot.transform, "Вертикальная лента",
-                new Vector2(0.81f - ribbonWidth * 0.5f, 0.415f),
-                new Vector2(0.81f + ribbonWidth * 0.5f, 0.675f), ribbonColor);
-            Panel(wrappingRoot.transform, "Горизонтальная лента",
-                new Vector2(0.755f, 0.52f - ribbonWidth * 0.5f),
-                new Vector2(0.87f, 0.52f + ribbonWidth * 0.5f), ribbonColor);
-
-            RectTransform bowLeft = Panel(wrappingRoot.transform, "Бант слева",
-                new Vector2(0.785f, 0.65f), new Vector2(0.81f, 0.715f), ribbonColor);
-            bowLeft.localRotation = Quaternion.Euler(0f, 0f, 38f);
-            RectTransform bowRight = Panel(wrappingRoot.transform, "Бант справа",
-                new Vector2(0.81f, 0.65f), new Vector2(0.835f, 0.715f), ribbonColor);
-            bowRight.localRotation = Quaternion.Euler(0f, 0f, -38f);
-            Panel(wrappingRoot.transform, "Узел банта",
-                new Vector2(0.802f, 0.66f), new Vector2(0.818f, 0.685f), gold);
-
-            FestivePanel(wrappingRoot.transform, "Рамка открытки предпросмотра",
-                new Vector2(0.675f, 0.29f), new Vector2(0.93f, 0.405f), paper);
-            CreateText(wrappingRoot.transform, GetWrappingCardText(selectedCard), 20, brown,
-                new Vector2(0.688f, 0.30f), new Vector2(0.917f, 0.395f), TextAnchor.MiddleCenter, Vector2.zero);
+            GiftWrappingAnimationController animator =
+                wrappingRoot.AddComponent<GiftWrappingAnimationController>();
+            animator.BuildWrappingPreview(
+                wrappingRoot.transform,
+                GetWrappingPaperColor(selectedPaper),
+                GetWrappingRibbonColor(selectedRibbon),
+                GetWrappingCardText(selectedCard),
+                stage,
+                playOpeningSequence);
         }
 
         private void CreateWrappingOptionButton(Transform parent, string caption, Color color,
@@ -1465,14 +1366,14 @@ namespace TheLastGift.UI
             if (currentOrder.Definition != null && currentOrder.Definition.IsStoryFinaleOrder)
             {
                 // A light tile keeps the dark red scarf distinct from its background.
-                AddShelfGift("ШАРФ", scarfSprite, new Vector2(0.795f, 0.425f), new Vector2(0.915f, 0.695f), cream);
+                AddShelfGift("ШАРФ", GetGiftSprite("ШАРФ"), new Vector2(0.795f, 0.425f), new Vector2(0.915f, 0.695f), cream);
             }
             else
             {
-                AddShelfGift("МИШКА", teddySprite, new Vector2(0.755f, 0.535f), new Vector2(0.855f, 0.735f), wood);
-                AddShelfGift("ПОДАРОК", giftBoxSprite, new Vector2(0.865f, 0.535f), new Vector2(0.965f, 0.735f), red);
-                AddShelfGift("ЛЕДЕНЕЦ", candyCaneSprite, new Vector2(0.755f, 0.305f), new Vector2(0.855f, 0.505f), red);
-                AddShelfGift("СНЕЖНЫЙ ШАР", snowGlobeSprite, new Vector2(0.865f, 0.305f), new Vector2(0.965f, 0.505f), green);
+                AddShelfGift("МИШКА", GetGiftSprite("МИШКА"), new Vector2(0.755f, 0.535f), new Vector2(0.855f, 0.735f), wood);
+                AddShelfGift("ПОДАРОК", GetGiftSprite("ПОДАРОК"), new Vector2(0.865f, 0.535f), new Vector2(0.965f, 0.735f), red);
+                AddShelfGift("ЛЕДЕНЕЦ", GetGiftSprite("ЛЕДЕНЕЦ"), new Vector2(0.755f, 0.305f), new Vector2(0.855f, 0.505f), red);
+                AddShelfGift("СНЕЖНЫЙ ШАР", GetGiftSprite("СНЕЖНЫЙ ШАР"), new Vector2(0.865f, 0.305f), new Vector2(0.965f, 0.505f), green);
             }
             if (workshopExtraShelf)
             {
@@ -1777,15 +1678,7 @@ namespace TheLastGift.UI
 
         private Sprite GetGiftSprite(string giftName)
         {
-            switch (giftName)
-            {
-                case "МИШКА": return teddySprite;
-                case "ПОДАРОК": return giftBoxSprite;
-                case "ЛЕДЕНЕЦ": return candyCaneSprite;
-                case "СНЕЖНЫЙ ШАР": return snowGlobeSprite;
-                case "ШАРФ": return scarfSprite;
-                default: return null;
-            }
+            return GiftIllustrationFactory.CreateForName(giftName);
         }
 
         private string GetGiftDisplayName(string giftName)
@@ -1797,6 +1690,12 @@ namespace TheLastGift.UI
                 case "ЛЕДЕНЕЦ": return "леденец";
                 case "СНЕЖНЫЙ ШАР": return "снежный шар";
                 case "ШАРФ": return "шарф";
+                case "КНИГА": return "книга";
+                case "МАШИНКА": return "машинка";
+                case "КРУЖКА": return "кружка";
+                case "КУКЛА": return "кукла";
+                case "СЛАДОСТИ": return "сладости";
+                case "ПОЕЗД": return "поезд";
                 default: return giftName.ToLowerInvariant();
             }
         }
@@ -2289,7 +2188,8 @@ namespace TheLastGift.UI
             };
             Sprite[] giftSprites =
             {
-                teddySprite, giftBoxSprite, candyCaneSprite, snowGlobeSprite
+                GetGiftSprite("МИШКА"), GetGiftSprite("КОРОБКА"),
+                GetGiftSprite("ЛЕДЕНЕЦ"), GetGiftSprite("СНЕЖНЫЙ ШАР")
             };
 
             const float tileWidth = 0.132f;
