@@ -1103,15 +1103,14 @@ namespace TheLastGift.UI
             yield return MotherReactsWithSurprise();
             yield return WaitForCaption("Мама", "Миша? Ты принёс мне подарок?");
 
-            // Move the existing scarf gift from Misha's hands to his mother's hands.
-            Vector3 giftWorldPosition = streetGift.position;
+            // Move the gift from Misha's hands to the space between his mother's hands.
+            // Use the mother's local hand position instead of a fixed screen anchor so the
+            // present stays aligned with her body at every canvas resolution.
+            Vector3 giftStartWorld = streetGift.position;
+            Vector3 giftTargetWorld = streetMother.TransformPoint(new Vector3(0f, -52f, 0f));
             streetGift.SetParent(streetGroup, true);
-            streetGift.position = giftWorldPosition;
-            Vector2 giftStartAnchor = new Vector2(0.79f, 0.42f);
-            Vector2 giftEndAnchor = new Vector2(0.85f, 0.43f);
-            streetGift.anchorMin = streetGift.anchorMax = giftStartAnchor;
-            streetGift.anchoredPosition = Vector2.zero;
-            streetGift.localScale = Vector3.one * 0.42f;
+            streetGift.position = giftStartWorld;
+            streetGift.localScale = Vector3.one * 0.34f;
 
             elapsed = 0f;
             const float handoverDuration = 1.2f;
@@ -1119,13 +1118,17 @@ namespace TheLastGift.UI
             {
                 elapsed += Time.unscaledDeltaTime;
                 float t = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / handoverDuration));
-                streetGift.anchorMin = streetGift.anchorMax = Vector2.Lerp(giftStartAnchor, giftEndAnchor, t);
-                streetGift.anchoredPosition = Vector2.zero;
+                streetGift.position = Vector3.Lerp(giftStartWorld, giftTargetWorld, t);
                 streetGift.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(t * Mathf.PI) * -8f);
                 yield return null;
             }
-            streetGift.anchorMin = streetGift.anchorMax = giftEndAnchor;
-            streetGift.anchoredPosition = Vector2.zero;
+
+            // Parent the present to the mother once it reaches her hands. It will
+            // follow her during the reaction and remain visible until she puts on the scarf.
+            streetGift.SetParent(streetMother, false);
+            streetGift.anchorMin = streetGift.anchorMax = new Vector2(0.5f, 0.5f);
+            streetGift.anchoredPosition = new Vector2(0f, -52f);
+            streetGift.localScale = Vector3.one * 0.53f;
             streetGift.localRotation = Quaternion.identity;
 
             yield return WaitForCaption("Мама", "Какой красивый шарф! Я сейчас его надену...");
