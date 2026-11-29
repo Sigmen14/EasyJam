@@ -254,13 +254,13 @@ namespace TheLastGift.UI
             captionUiGroup.interactable = false;
             captionUiGroup.blocksRaycasts = false;
 
-            // Keep the story panel, name and portrait inside the device safe area.
-            // Its expanded height leaves independent rows for the name and wrapped line.
+            // Use a compact lower-third caption so the animated shop/street remains
+            // visible. Portrait layouts get a little extra height for wrapped text.
             bool portrait = safePixels.height > safePixels.width;
             Vector2 storyMin = new Vector2(0.035f, 0.05f);
             Vector2 storyMax = portrait
-                ? new Vector2(0.965f, 0.325f)
-                : new Vector2(0.965f, 0.305f);
+                ? new Vector2(0.965f, 0.26f)
+                : new Vector2(0.965f, 0.24f);
 
             captionPanel = CreateRect(
                 captionUiRoot,
