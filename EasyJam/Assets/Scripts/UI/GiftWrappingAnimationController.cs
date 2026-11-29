@@ -49,6 +49,11 @@ namespace TheLastGift.UI
         private Coroutine tapeRoutine;
         private Coroutine tapePressRoutine;
         private Coroutine activeRoutine;
+        private AnimationStage activeStage;
+        private bool hasActiveStage;
+        private Color currentPaperColor;
+        private Color currentRibbonColor;
+        private GiftWrappingRibbon currentRibbonStyle;
 
         private static Sprite roundedSprite;
         private static Sprite ellipseSprite;
@@ -70,6 +75,10 @@ namespace TheLastGift.UI
                 "Анимированная сцена подарка",
                 new Vector2(0.69f, 0.32f),
                 new Vector2(0.92f, 0.685f));
+
+            currentPaperColor = paperColor;
+            currentRibbonColor = ribbonColor;
+            currentRibbonStyle = ribbonStyle;
 
             BuildBox(paperColor);
             BuildPaperLayer(paperColor);
@@ -100,6 +109,155 @@ namespace TheLastGift.UI
             if (activeRoutine != null)
                 StopCoroutine(activeRoutine);
             activeRoutine = StartCoroutine(PlayStage(stage));
+        }
+
+        /// <summary>
+        /// Updates the selected materials and plays only the corresponding wrapping
+        /// action without rebuilding the screen or replacing this controller.
+        /// </summary>
+        public void PlaySelectedStage(
+            Color paperColor,
+            Color ribbonColor,
+            GiftWrappingRibbon ribbonStyle,
+            string cardText,
+            AnimationStage stage)
+        {
+            if (previewRoot == null || stage == AnimationStage.Opening)
+                return;
+
+            if (activeRoutine != null)
+            {
+                StopCoroutine(activeRoutine);
+                CompleteActiveStage();
+                activeRoutine = null;
+            }
+
+            currentPaperColor = paperColor;
+            currentRibbonColor = ribbonColor;
+            currentRibbonStyle = ribbonStyle;
+            ApplyPaperColors(paperColor);
+            ApplyRibbonColorsAndStyle(ribbonColor, ribbonStyle);
+            postcardFullMessage = cardText ?? string.Empty;
+
+            if (postcardMessage != null && stage != AnimationStage.Postcard)
+                postcardMessage.text = postcardFullMessage;
+
+            switch (stage)
+            {
+                case AnimationStage.Paper:
+                    ResetPaperStage();
+                    break;
+                case AnimationStage.Ribbon:
+                    ResetRibbonStage();
+                    break;
+                case AnimationStage.Postcard:
+                    ResetPostcardStage();
+                    break;
+            }
+
+            activeStage = stage;
+            hasActiveStage = true;
+            activeRoutine = StartCoroutine(PlayStage(stage));
+        }
+
+        private void CompleteActiveStage()
+        {
+            if (!hasActiveStage)
+                return;
+
+            switch (activeStage)
+            {
+                case AnimationStage.Paper:
+                    paperGroup.alpha = 1f;
+                    paperSheet.anchoredPosition = Vector2.zero;
+                    paperSheet.localScale = Vector3.one;
+                    paperLeftFold.localRotation = Quaternion.identity;
+                    paperRightFold.localRotation = Quaternion.identity;
+                    paperFrontFold.localScale = Vector3.one;
+                    break;
+
+                case AnimationStage.Ribbon:
+                    ribbonGroup.alpha = 1f;
+                    ribbonHorizontal.localScale = Vector3.one;
+                    ribbonVertical.localScale = Vector3.one;
+                    ribbonCross.localScale = Vector3.one;
+                    bowTailLeft.localScale = Vector3.one;
+                    bowTailRight.localScale = Vector3.one;
+                    bowLeft.localScale = Vector3.one;
+                    bowRight.localScale = Vector3.one;
+                    bowKnot.localScale = Vector3.one;
+                    bowLeft.localRotation = Quaternion.Euler(0f, 0f, 34f);
+                    bowRight.localRotation = Quaternion.Euler(0f, 0f, -34f);
+                    break;
+
+                case AnimationStage.Postcard:
+                    postcardGroup.alpha = 1f;
+                    postcard.anchoredPosition = Vector2.zero;
+                    postcard.localScale = Vector3.one;
+                    postcard.localRotation = Quaternion.Euler(0f, 0f, -10f);
+                    if (postcardMessage != null)
+                        postcardMessage.text = postcardFullMessage;
+                    break;
+            }
+
+            hasActiveStage = false;
+        }
+
+        private void ApplyPaperColors(Color paperColor)
+        {
+            Color light = Color.Lerp(paperColor, Color.white, 0.12f);
+            Color fold = Color.Lerp(paperColor, new Color(0.18f, 0.12f, 0.10f, 1f), 0.16f);
+            paperSheet.GetComponent<Image>().color = light;
+            paperLeftFold.GetComponent<Image>().color = paperColor;
+            paperRightFold.GetComponent<Image>().color = fold;
+            paperFrontFold.GetComponent<Image>().color = light;
+        }
+
+        private void ApplyRibbonColorsAndStyle(Color ribbonColor, GiftWrappingRibbon ribbonStyle)
+        {
+            Color highlight = Color.Lerp(ribbonColor, Color.white, 0.27f);
+            Color shadow = Color.Lerp(ribbonColor, Color.black, 0.16f);
+            ribbonVertical.GetComponent<Image>().color = ribbonColor;
+            ribbonHorizontal.GetComponent<Image>().color = ribbonColor;
+            ribbonCross.GetComponent<Image>().color = highlight;
+            bowTailLeft.GetComponent<Image>().color = shadow;
+            bowTailRight.GetComponent<Image>().color = shadow;
+            bowLeft.GetComponent<Image>().color = highlight;
+            bowRight.GetComponent<Image>().color = ribbonColor;
+            ApplyRibbonGeometry(ribbonStyle);
+        }
+
+        private void ApplyRibbonGeometry(GiftWrappingRibbon ribbonStyle)
+        {
+            float width = GetRibbonWidthScale(ribbonStyle);
+            float verticalHalfWidth = 0.055f * width;
+            float horizontalHalfWidth = 0.0475f * width;
+            float crossHalfWidth = 0.0375f * width;
+            float bowLoopHalfWidth = 0.065f * width;
+            float bowTailHalfWidth = 0.045f * width;
+
+            SetAnchors(ribbonVertical, new Vector2(0.5f - verticalHalfWidth, 0.18f),
+                new Vector2(0.5f + verticalHalfWidth, 0.81f));
+            SetAnchors(ribbonHorizontal, new Vector2(0.17f, 0.4875f - horizontalHalfWidth),
+                new Vector2(0.83f, 0.4875f + horizontalHalfWidth));
+            SetAnchors(ribbonCross, new Vector2(0.19f, 0.6375f - crossHalfWidth),
+                new Vector2(0.81f, 0.6375f + crossHalfWidth));
+            SetAnchors(bowTailLeft, new Vector2(0.435f - bowTailHalfWidth, 0.655f),
+                new Vector2(0.435f + bowTailHalfWidth, 0.80f));
+            SetAnchors(bowTailRight, new Vector2(0.565f - bowTailHalfWidth, 0.655f),
+                new Vector2(0.565f + bowTailHalfWidth, 0.80f));
+            SetAnchors(bowLeft, new Vector2(0.45f - bowLoopHalfWidth, 0.70f),
+                new Vector2(0.45f + bowLoopHalfWidth, 0.835f));
+            SetAnchors(bowRight, new Vector2(0.55f - bowLoopHalfWidth, 0.70f),
+                new Vector2(0.55f + bowLoopHalfWidth, 0.835f));
+        }
+
+        private static void SetAnchors(RectTransform rect, Vector2 min, Vector2 max)
+        {
+            rect.anchorMin = min;
+            rect.anchorMax = max;
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
         }
 
         private void BuildBox(Color paperColor)
@@ -201,6 +359,7 @@ namespace TheLastGift.UI
             bowKnot = AddImage(ribbonGroup.transform, "Узел банта",
                 new Vector2(0.46f, 0.735f), new Vector2(0.54f, 0.815f),
                 new Color(1f, 0.83f, 0.45f, 1f)).rectTransform;
+            ApplyRibbonColorsAndStyle(ribbonColor, ribbonStyle);
         }
 
         private static float GetRibbonWidthScale(GiftWrappingRibbon style)
@@ -259,6 +418,7 @@ namespace TheLastGift.UI
             }
 
             activeRoutine = null;
+            hasActiveStage = false;
         }
 
         private void ResetPaperStage()
