@@ -198,7 +198,6 @@ namespace TheLastGift.UI
             {
                 // Language control and common navigation.
                 "ЯЗЫК", "LANGUAGE",
-                "РУССКИЙ", "RUSSIAN",
                 "ENGLISH", "ENGLISH",
                 "НАСТРОЙКИ", "SETTINGS",
                 "НАЗАД В МЕНЮ", "BACK TO MENU",
