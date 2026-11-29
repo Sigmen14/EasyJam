@@ -100,6 +100,11 @@ namespace TheLastGift.UI
             intro.completionCallback = onCompleted;
             intro.counterRoofPrefab = counterRoofPrefab;
             activeIntro = intro;
+
+            // AddComponent invokes Awake immediately, before the serialized prefab
+            // reference can be assigned. Create the roof now that the scene graph
+            // and its Canvas have been built and the prefab reference is available.
+            intro.BuildCounterRoof();
             return true;
         }
 
@@ -525,7 +530,6 @@ namespace TheLastGift.UI
                 new Color32(91, 60, 43, 255));
             AddImage(worldRoot, "Shop snowy awning", new Vector2(0f, 205f), new Vector2(1070f, 22f),
                 new Color32(227, 234, 224, 245));
-            BuildCounterRoof();
 
             for (int i = 0; i < 13; i++)
             {
