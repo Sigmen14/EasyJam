@@ -728,7 +728,7 @@ namespace TheLastGift.UI
                 new Color32(73, 58, 49, 252));
 
             storyPortraitArea = CreateAnchoredRect(introSafeArea, "Story character stage",
-                new Vector2(0f, 0.25f), new Vector2(1f, 0.77f));
+                new Vector2(0f, 0.29f), new Vector2(1f, 0.81f));
             storyPortraitArea.SetAsFirstSibling();
             storySpeakerText = AddAnchoredText(storyPanel, "Story speaker name", string.Empty, 27,
                 new Vector2(0.205f, 0.69f), new Vector2(0.955f, 0.90f),
