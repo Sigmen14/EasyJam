@@ -14,7 +14,7 @@ namespace TheLastGift.UI
     [RequireComponent(typeof(RectTransform))]
     public sealed class LastGiftScreenAnimator : MonoBehaviour
     {
-        private const float ScreenFadeDuration = 0.38f;
+        private const float ScreenFadeDuration = 0.20f;
         private const int SnowflakeCount = 34;
 
         private sealed class Snowflake
@@ -112,7 +112,7 @@ namespace TheLastGift.UI
         private IEnumerator FadeScreenOut(Action onCompleted)
         {
             float startAlpha = screenGroup.alpha;
-            const float duration = 0.24f;
+            const float duration = 0.15f;
             float elapsed = 0f;
             while (elapsed < duration)
             {
@@ -152,7 +152,7 @@ namespace TheLastGift.UI
                 LastGiftButtonHover.Attach(button);
                 LastGiftButtonHover hover = button.GetComponent<LastGiftButtonHover>();
                 if (hover != null)
-                    hover.PlayEntrance(0.35f + i * 0.14f, 0.42f);
+                    hover.PlayEntrance(0.08f + i * 0.065f, 0.24f);
             }
         }
 
@@ -305,7 +305,7 @@ namespace TheLastGift.UI
             titleRect.localScale = titleBaseScale * 0.9f;
             titleRect.anchoredPosition = titleBasePosition + Vector2.down * 5f;
 
-            const float duration = 0.85f;
+            const float duration = 0.42f;
             float elapsed = 0f;
             while (elapsed < duration)
             {
