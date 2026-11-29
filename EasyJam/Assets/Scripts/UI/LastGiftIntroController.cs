@@ -94,8 +94,19 @@ namespace TheLastGift.UI
             if (activeIntro != null)
                 return false;
 
+            LastGiftIntroController intro = FindFirstObjectByType<LastGiftIntroController>(FindObjectsInactive.Include);
+            if (intro != null)
+            {
+                intro.completionCallback = onCompleted;
+                intro.enabled = true;
+                if (!intro.gameObject.activeSelf)
+                    intro.gameObject.SetActive(true);
+                activeIntro = intro;
+                return true;
+            }
+
             GameObject introObject = new GameObject("The Last Gift — Christmas Eve Intro");
-            LastGiftIntroController intro = introObject.AddComponent<LastGiftIntroController>();
+            intro = introObject.AddComponent<LastGiftIntroController>();
             intro.completionCallback = onCompleted;
             activeIntro = intro;
             return true;
@@ -103,6 +114,10 @@ namespace TheLastGift.UI
 
         private void Awake()
         {
+            Transform editorPreview = transform.Find("Редактируемое превью вступления");
+            if (editorPreview != null)
+                editorPreview.gameObject.SetActive(false);
+
             CreateSprites();
             CreateCanvas();
             BuildTownAndShop();

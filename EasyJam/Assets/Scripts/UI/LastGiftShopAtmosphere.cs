@@ -113,6 +113,8 @@ namespace TheLastGift.UI
             }
 
             instance = this;
+            if (transform.parent != null)
+                transform.SetParent(null, true);
             DontDestroyOnLoad(gameObject);
             random = new System.Random(24122026);
             CreateRuntimeSprites();
