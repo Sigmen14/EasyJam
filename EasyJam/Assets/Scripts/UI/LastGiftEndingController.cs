@@ -136,17 +136,11 @@ namespace TheLastGift.UI
             if (!finalCardShown && !skipRequested && waitingForCaption
                 && Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame)
             {
-                // First Space instantly finishes the typewriter (including an
-                // in-progress speaker transition); the next Space advances the line.
-                // This prevents a key press from both revealing and skipping a line.
+                // One Space always advances immediately. Finish any active
+                // typewriter/transition first so it cannot consume extra key presses.
                 if (dialogueAnimator != null && dialogueAnimator.IsTyping)
-                {
                     dialogueAnimator.CompleteTyping();
-                }
-                else
-                {
-                    captionAdvanceRequested = true;
-                }
+                captionAdvanceRequested = true;
             }
 
             // Freeze the scene and snow while a caption is waiting for the player.
@@ -416,7 +410,7 @@ namespace TheLastGift.UI
         {
             RectTransform plaque = CreateCenteredRect(streetGroup,
                 "Деревянная табличка ЗАКРЫТО над дверью",
-                new Vector2(0.615f, 0.685f), new Vector2(174f, 48f));
+                new Vector2(0.615f, 0.645f), new Vector2(174f, 48f));
             AddImage(plaque, "Основа деревянной таблички", whiteSprite,
                 new Color32(74, 43, 31, 255), false);
 
@@ -849,41 +843,14 @@ namespace TheLastGift.UI
             captionText.resizeTextMaxSize = captionText.fontSize;
             captionText.verticalOverflow = VerticalWrapMode.Truncate;
 
-            // The continue hint has its own bottom panel, with a clear gap from dialogue.
-            RectTransform hintPanel = CreateRect(
-                captionUiRoot,
-                "Нижняя подсказка продолжения",
-                new Vector2(0.16f, 0.005f),
-                new Vector2(0.84f, 0.04f));
-            Image hintBacking = hintPanel.gameObject.AddComponent<Image>();
-            hintBacking.sprite = whiteSprite;
-            hintBacking.color = new Color32(29, 42, 42, 232);
-            hintBacking.raycastTarget = false;
-
-            RectTransform hintAccent = CreateRect(
-                hintPanel,
-                "Золотая линия подсказки",
-                new Vector2(0.035f, 0.91f),
-                new Vector2(0.965f, 0.96f));
-            AddImage(hintAccent, "Золотой акцент подсказки", whiteSprite, Gold, true);
-
-            Text hintText = CreateText(
-                hintPanel,
-                "Подсказка клавиши продолжения",
-                "ПРОБЕЛ / КАСАНИЕ — ДАЛЕЕ",
-                21,
-                WarmCream,
-                new Vector2(0.03f, 0.06f),
-                new Vector2(0.97f, 0.86f),
-                TextAnchor.MiddleCenter);
-            hintText.resizeTextMinSize = GetEndingMinimumFontSize();
+            // No on-screen continue hint: dialogue is advanced with Space only.
 
             // Keep the ending presenter on its own UI root. The progression object
             // already owns the campaign dialogue presenter, and the animator disallows
             // multiple instances on the same GameObject.
             dialogueAnimator = captionUiRoot.gameObject.AddComponent<LastGiftDialogueAnimator>();
             dialogueAnimator.Initialize(captionPanel, captionSpeakerText, captionText,
-                hintPanel, captionPortraitArea, false);
+                null, captionPortraitArea, false);
         }
 
         private void CreateSnow()
