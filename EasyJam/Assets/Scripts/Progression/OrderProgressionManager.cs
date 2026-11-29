@@ -59,6 +59,15 @@ public class OrderProgressionManager : MonoBehaviour
     public int TotalCoinsEarned { get; private set; }
     public int TotalTipsEarned { get; private set; }
     public int TotalReputationEarned { get; private set; }
+    public int TotalOrdersAttempted { get; private set; }
+    public int TotalFailedOrderAttempts { get; private set; }
+    public int TotalPoorlyExecutedOrders { get; private set; }
+    public int TotalSatisfiedCustomers { get; private set; }
+    public int TotalDissatisfiedCustomers { get; private set; }
+    public int TotalQualityChecksCompleted { get; private set; }
+    public int TotalQualityChecksPassed { get; private set; }
+    public int TotalQualityScore { get; private set; }
+    public int TotalPerfectQualityChecks { get; private set; }
 
     public OrderDayDefinition CurrentDayData { get; private set; }
 
@@ -343,6 +352,15 @@ public class OrderProgressionManager : MonoBehaviour
         TotalCoinsEarned = 0;
         TotalTipsEarned = 0;
         TotalReputationEarned = 0;
+        TotalOrdersAttempted = 0;
+        TotalFailedOrderAttempts = 0;
+        TotalPoorlyExecutedOrders = 0;
+        TotalSatisfiedCustomers = 0;
+        TotalDissatisfiedCustomers = 0;
+        TotalQualityChecksCompleted = 0;
+        TotalQualityChecksPassed = 0;
+        TotalQualityScore = 0;
+        TotalPerfectQualityChecks = 0;
         awaitingResultContinue = false;
         awaitingDayContinue = false;
         CurrentOrder = null;
@@ -393,6 +411,15 @@ public class OrderProgressionManager : MonoBehaviour
         TotalCoinsEarned = 0;
         TotalTipsEarned = 0;
         TotalReputationEarned = 0;
+        TotalOrdersAttempted = 0;
+        TotalFailedOrderAttempts = 0;
+        TotalPoorlyExecutedOrders = 0;
+        TotalSatisfiedCustomers = 0;
+        TotalDissatisfiedCustomers = 0;
+        TotalQualityChecksCompleted = 0;
+        TotalQualityChecksPassed = 0;
+        TotalQualityScore = 0;
+        TotalPerfectQualityChecks = 0;
         dayIndex = 0;
         orderIndex = 0;
         awaitingResultContinue = false;
@@ -418,6 +445,12 @@ public class OrderProgressionManager : MonoBehaviour
     /// <summary>Completes an order and applies optional wrapping rewards after the gift contents are valid.</summary>
     public void CompleteCurrentOrder(PackingResult result, bool suitableWrapping, bool perfectWrapping)
     {
+        CompleteCurrentOrder(result, suitableWrapping, perfectWrapping, 0);
+    }
+
+    /// <summary>Completes an order and records the existing finishing-check score for the campaign recap.</summary>
+    public void CompleteCurrentOrder(PackingResult result, bool suitableWrapping, bool perfectWrapping, int qualityCheckScore)
+    {
         if (!campaignStarted || CurrentOrder == null || awaitingResultContinue)
             return;
 
@@ -430,6 +463,35 @@ public class OrderProgressionManager : MonoBehaviour
         bool success = result.IsValid && result.AllItemsPlaced
             && result.PlacedCount >= 0 && result.TotalCount >= 0
             && result.PlacedCount == result.TotalCount;
+
+        TotalOrdersAttempted++;
+        if (!success)
+        {
+            TotalFailedOrderAttempts++;
+            // In queue mode a packing mistake can be corrected while the customer waits.
+            // It is still recorded as an unsuccessful attempt, but not as a lost customer.
+            if (!orderQueueEnabled)
+            {
+                TotalDissatisfiedCustomers++;
+                TotalPoorlyExecutedOrders++;
+            }
+        }
+        else
+        {
+            TotalQualityChecksCompleted++;
+            int normalizedQualityScore = Mathf.Max(0, qualityCheckScore);
+            TotalQualityScore += normalizedQualityScore;
+            if (normalizedQualityScore >= 2) TotalQualityChecksPassed++;
+            if (normalizedQualityScore >= 4) TotalPerfectQualityChecks++;
+
+            if (suitableWrapping)
+                TotalSatisfiedCustomers++;
+            else
+                TotalDissatisfiedCustomers++;
+
+            if (!suitableWrapping || normalizedQualityScore < 2)
+                TotalPoorlyExecutedOrders++;
+        }
 
         int baseReward = success ? Mathf.Max(0, CurrentOrder.RewardCoins) : 0;
         int tip = success ? Mathf.Max(0, CurrentOrder.PerfectPackingTip) : 0;
@@ -468,7 +530,8 @@ public class OrderProgressionManager : MonoBehaviour
         // Set this before invoking listeners so repeated clicks cannot award anything twice.
         awaitingResultContinue = true;
         OrderCompleted?.Invoke(new OrderCompletionData(
-            CurrentOrder, result, success, baseReward, tip, wrappingBonus, reputationBonus, earned, urgencyBonus));
+            CurrentOrder, result, success, baseReward, tip, wrappingBonus, reputationBonus,
+            earned, urgencyBonus, success && suitableWrapping, Mathf.Max(0, qualityCheckScore)));
     }
 
     /// <summary>
@@ -645,6 +708,75 @@ public class OrderProgressionManager : MonoBehaviour
         OrderStarted?.Invoke(CurrentOrder, showSecretWish);
     }
 
+    /// <summary>Returns a snapshot of the active campaign without changing progression.</summary>
+    public GameSummaryData CreateCurrentSummary()
+    {
+        return new GameSummaryData(
+            CurrentCoins, TotalOrdersCompleted, TotalCoinsEarned, TotalTipsEarned,
+            TotalReputationEarned, campaign == null || campaign.Days == null ? 0 : campaign.Days.Count,
+            CountCampaignOrders(true), TotalOrdersAttempted, TotalFailedOrderAttempts,
+            TotalPoorlyExecutedOrders, TotalSatisfiedCustomers, TotalDissatisfiedCustomers,
+            TotalQualityChecksCompleted, TotalQualityChecksPassed, TotalQualityScore,
+            TotalPerfectQualityChecks);
+    }
+
+    /// <summary>Counts configured orders, optionally excluding the reserved scarf finale.</summary>
+    public int CountCampaignOrders(bool includeStoryFinale)
+    {
+        if (campaign == null || campaign.Days == null)
+            return 0;
+
+        int count = 0;
+        for (int day = 0; day < campaign.Days.Count; day++)
+        {
+            OrderDayDefinition dayData = campaign.Days[day];
+            if (dayData == null || dayData.Orders == null)
+                continue;
+
+            for (int order = 0; order < dayData.Orders.Count; order++)
+            {
+                GiftOrderDefinition definition = dayData.Orders[order];
+                if (definition != null && (includeStoryFinale || !definition.IsStoryFinaleOrder))
+                    count++;
+            }
+        }
+
+        return count;
+    }
+
+    /// <summary>
+    /// Ends the current run before its remaining orders are offered. The call is idempotent
+    /// and raises the normal DayCompleted and GameCompleted events exactly once.
+    /// </summary>
+    public bool FinishCampaignEarly()
+    {
+        if (!campaignStarted || IsCompleted)
+            return false;
+
+        // Early narrative completion still closes the active day through its normal
+        // event before raising GameCompleted, preserving progression subscribers.
+        if (CurrentDayData != null)
+        {
+            int dayOrdersTotal = CurrentDayData.Orders == null ? 0 : CurrentDayData.Orders.Count;
+            DayCompleted?.Invoke(new DaySummaryData(
+                CurrentDay, dayOrdersTotal, DayOrdersCompleted, DayCoinsEarned, CurrentCoins));
+        }
+
+        IsCompleted = true;
+        awaitingResultContinue = false;
+        awaitingDayContinue = false;
+        CurrentOrder = null;
+        CurrentDayData = null;
+        waitingOrders.Clear();
+        completedQueueOrderIndices.Clear();
+        activeQueueEntry = null;
+        activeQueueOrderIndex = -1;
+        nextQueueOrderIndex = 0;
+        OrderQueueChanged?.Invoke(waitingOrders);
+        GameCompleted?.Invoke(CreateCurrentSummary());
+        return true;
+    }
+
     private void FinishCurrentDay()
     {
         DayCompleted?.Invoke(new DaySummaryData(CurrentDay, CurrentDayData.Orders.Count, DayOrdersCompleted, DayCoinsEarned, CurrentCoins));
@@ -657,9 +789,7 @@ public class OrderProgressionManager : MonoBehaviour
         {
             awaitingDayContinue = false;
             IsCompleted = true;
-            GameCompleted?.Invoke(new GameSummaryData(
-                CurrentCoins, TotalOrdersCompleted, TotalCoinsEarned, TotalTipsEarned,
-                TotalReputationEarned, campaign.Days.Count));
+            GameCompleted?.Invoke(CreateCurrentSummary());
             return;
         }
 
@@ -737,6 +867,8 @@ public sealed class OrderCompletionData
     public int ReputationBonus { get; }
     public int UrgencyBonus { get; }
     public int TotalEarned { get; }
+    public bool CustomerSatisfied { get; }
+    public int QualityCheckScore { get; }
 
     public OrderCompletionData(GiftOrderDefinition order, PackingResult result, bool success, int baseReward,
         int tip, int wrappingBonus, int reputationBonus, int totalEarned)
@@ -746,6 +878,14 @@ public sealed class OrderCompletionData
 
     public OrderCompletionData(GiftOrderDefinition order, PackingResult result, bool success, int baseReward,
         int tip, int wrappingBonus, int reputationBonus, int totalEarned, int urgencyBonus)
+        : this(order, result, success, baseReward, tip, wrappingBonus, reputationBonus,
+            totalEarned, urgencyBonus, false, 0)
+    {
+    }
+
+    public OrderCompletionData(GiftOrderDefinition order, PackingResult result, bool success, int baseReward,
+        int tip, int wrappingBonus, int reputationBonus, int totalEarned, int urgencyBonus,
+        bool customerSatisfied, int qualityCheckScore)
     {
         Order = order;
         PackingResult = result;
@@ -756,6 +896,8 @@ public sealed class OrderCompletionData
         ReputationBonus = reputationBonus;
         UrgencyBonus = urgencyBonus;
         TotalEarned = totalEarned;
+        CustomerSatisfied = customerSatisfied;
+        QualityCheckScore = qualityCheckScore;
     }
 }
 
@@ -785,9 +927,29 @@ public sealed class GameSummaryData
     public int TipsEarned { get; }
     public int ReputationEarned { get; }
     public int DaysPlayed { get; }
+    public int OrdersTotal { get; }
+    public int OrdersAttempted { get; }
+    public int FailedOrderAttempts { get; }
+    public int PoorlyExecutedOrders { get; }
+    public int SatisfiedCustomers { get; }
+    public int DissatisfiedCustomers { get; }
+    public int QualityChecksCompleted { get; }
+    public int QualityChecksPassed { get; }
+    public int TotalQualityScore { get; }
+    public int PerfectQualityChecks { get; }
 
     public GameSummaryData(int finalCoins, int ordersCompleted, int totalCoinsEarned, int tipsEarned,
         int reputationEarned, int daysPlayed)
+        : this(finalCoins, ordersCompleted, totalCoinsEarned, tipsEarned, reputationEarned,
+            daysPlayed, ordersCompleted, ordersCompleted, 0, 0, ordersCompleted, 0, 0, 0, 0, 0)
+    {
+    }
+
+    public GameSummaryData(int finalCoins, int ordersCompleted, int totalCoinsEarned, int tipsEarned,
+        int reputationEarned, int daysPlayed, int ordersTotal, int ordersAttempted,
+        int failedOrderAttempts, int poorlyExecutedOrders, int satisfiedCustomers,
+        int dissatisfiedCustomers, int qualityChecksCompleted, int qualityChecksPassed,
+        int totalQualityScore, int perfectQualityChecks)
     {
         FinalCoins = finalCoins;
         OrdersCompleted = ordersCompleted;
@@ -795,5 +957,15 @@ public sealed class GameSummaryData
         TipsEarned = tipsEarned;
         ReputationEarned = reputationEarned;
         DaysPlayed = daysPlayed;
+        OrdersTotal = ordersTotal;
+        OrdersAttempted = ordersAttempted;
+        FailedOrderAttempts = failedOrderAttempts;
+        PoorlyExecutedOrders = poorlyExecutedOrders;
+        SatisfiedCustomers = satisfiedCustomers;
+        DissatisfiedCustomers = dissatisfiedCustomers;
+        QualityChecksCompleted = qualityChecksCompleted;
+        QualityChecksPassed = qualityChecksPassed;
+        TotalQualityScore = totalQualityScore;
+        PerfectQualityChecks = perfectQualityChecks;
     }
 }
