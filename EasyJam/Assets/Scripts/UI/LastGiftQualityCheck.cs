@@ -408,11 +408,11 @@ namespace TheLastGift.UI
                     qualityTaskHint.text = "ПОПРАВЬ БАНТИК";
                     qualityTaskDescription.text = "Перетащи бантик на пересечение лент сверху крышки.";
                     Vector2 targetMin = qualityCompactLayout
-                        ? new Vector2(0.465f, 0.585f)
-                        : new Vector2(0.675f, 0.625f);
+                        ? new Vector2(0.465f, 0.57f)
+                        : new Vector2(0.675f, 0.60f);
                     Vector2 targetMax = qualityCompactLayout
-                        ? new Vector2(0.535f, 0.645f)
-                        : new Vector2(0.745f, 0.695f);
+                        ? new Vector2(0.535f, 0.64f)
+                        : new Vector2(0.745f, 0.67f);
                     qualityTaskTarget = Panel(qualityCheckRoot.transform, "Место для бантика на крышке",
                         targetMin, targetMax, new Color(1f, 0.86f, 0.45f, 0.18f));
                     qualityTaskTargetImage = qualityTaskTarget.GetComponent<Image>();
@@ -452,11 +452,11 @@ namespace TheLastGift.UI
                     qualityTaskHint.text = "ЗАКЛЕЙ СТЫК КРЫШКИ";
                     qualityTaskDescription.text = "Нажми на отметку, чтобы закрепить скотч на ребре коробки.";
                     Vector2 targetMin = qualityCompactLayout
-                        ? new Vector2(0.465f, 0.515f)
-                        : new Vector2(0.665f, 0.545f);
+                        ? new Vector2(0.465f, 0.50f)
+                        : new Vector2(0.665f, 0.53f);
                     Vector2 targetMax = qualityCompactLayout
-                        ? new Vector2(0.535f, 0.585f)
-                        : new Vector2(0.755f, 0.625f);
+                        ? new Vector2(0.535f, 0.57f)
+                        : new Vector2(0.755f, 0.60f);
                     qualityTaskTarget = Panel(qualityCheckRoot.transform, "Место скотча на стыке крышки",
                         targetMin, targetMax, new Color(1f, 0.86f, 0.48f, 0.20f));
                     qualityTaskTargetImage = qualityTaskTarget.GetComponent<Image>();
@@ -551,9 +551,6 @@ namespace TheLastGift.UI
                 new Color32(246, 202, 111, 255));
             AddQualityShapeOutline(knot, outline, new Vector2(1.8f, -1.8f));
 
-            Text caption = ChildLabel(parent, "ЛЕНТА", 12, paper,
-                new Vector2(0.32f, 0.01f), new Vector2(0.68f, 0.20f), TextAnchor.MiddleCenter);
-            caption.raycastTarget = false;
         }
 
         private void BuildDraggablePostcardIllustration(Transform parent, string message)
