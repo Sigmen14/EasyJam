@@ -296,6 +296,8 @@ namespace TheLastGift.UI
             windowTint = CreateImage(
                 effectsRoot, "Холодный оттенок зимнего неба", whiteSprite, Color.clear,
                 new Vector2(0.16f, 0.29f), new Vector2(0.84f, 0.80f), Vector2.zero);
+            // Tint the street behind the snowfall, so flakes remain crisp and readable.
+            windowTint.transform.SetSiblingIndex(1);
 
             // Distant home windows gradually appear as the street darkens.
             AddHouseLight(new Vector2(0.285f, 0.465f), new Color(1f, 0.73f, 0.39f, 1f));
