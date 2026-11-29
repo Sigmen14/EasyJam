@@ -473,8 +473,13 @@ namespace TheLastGift.UI
                 new Vector2(108f, 80f), 0f).rectTransform;
             tailRect.pivot = new Vector2(0.18f, 0.24f);
 
-            GameObject napBox = new GameObject("Подарочная коробка для редкой дремоты", typeof(RectTransform), typeof(CanvasGroup));
+            Transform existingNapBox = transform.Find("Подарочная коробка для редкой дремоты");
+            GameObject napBox = existingNapBox != null
+                ? existingNapBox.gameObject
+                : new GameObject("Подарочная коробка для редкой дремоты", typeof(RectTransform), typeof(CanvasGroup));
             napBox.transform.SetParent(transform, false);
+            if (napBox.GetComponent<CanvasGroup>() == null)
+                napBox.AddComponent<CanvasGroup>();
             RectTransform napBoxRect = napBox.GetComponent<RectTransform>();
             napBoxRect.anchorMin = new Vector2(0.5f, 0.5f);
             napBoxRect.anchorMax = new Vector2(0.5f, 0.5f);
@@ -522,7 +527,10 @@ namespace TheLastGift.UI
                 new Color32(255, 211, 161, 255), new Vector2(48f, -52f),
                 new Vector2(34f, 22f), 8f);
 
-            headRect = new GameObject("Подвижная голова", typeof(RectTransform)).GetComponent<RectTransform>();
+            Transform existingHead = transform.Find("Подвижная голова");
+            headRect = existingHead != null
+                ? existingHead.GetComponent<RectTransform>()
+                : new GameObject("Подвижная голова", typeof(RectTransform)).GetComponent<RectTransform>();
             headRect.SetParent(transform, false);
             headRect.sizeDelta = new Vector2(112f, 104f);
             headRect.anchoredPosition = new Vector2(25f, 34f);
@@ -610,7 +618,13 @@ namespace TheLastGift.UI
 
         private void AddWhisker(Transform parent, Vector2 position, float angle)
         {
-            AddImage(parent, "Усик", circleSprite,
+            string whiskerName;
+            if (position.x < 0f)
+                whiskerName = position.y > -15f ? "Усик левый верхний" : "Усик левый нижний";
+            else
+                whiskerName = position.y > -15f ? "Усик правый верхний" : "Усик правый нижний";
+
+            AddImage(parent, whiskerName, circleSprite,
                 new Color32(111, 76, 58, 210), position,
                 new Vector2(23f, 2.2f), angle);
         }
@@ -618,16 +632,23 @@ namespace TheLastGift.UI
         private Image AddImage(Transform parent, string objectName, Sprite sprite,
             Color color, Vector2 position, Vector2 size, float angle)
         {
-            GameObject item = new GameObject(objectName, typeof(RectTransform), typeof(Image));
+            Transform existingItem = parent.Find(objectName);
+            GameObject item = existingItem != null
+                ? existingItem.gameObject
+                : new GameObject(objectName, typeof(RectTransform), typeof(Image));
             item.transform.SetParent(parent, false);
             RectTransform rect = item.GetComponent<RectTransform>();
+            if (rect == null)
+                rect = item.AddComponent<RectTransform>();
+            Image image = item.GetComponent<Image>();
+            if (image == null)
+                image = item.AddComponent<Image>();
             rect.anchorMin = new Vector2(0.5f, 0.5f);
             rect.anchorMax = new Vector2(0.5f, 0.5f);
             rect.pivot = new Vector2(0.5f, 0.5f);
             rect.anchoredPosition = position;
             rect.sizeDelta = size;
             rect.localRotation = Quaternion.Euler(0f, 0f, angle);
-            Image image = item.GetComponent<Image>();
             image.sprite = sprite;
             image.color = color;
             image.raycastTarget = false;

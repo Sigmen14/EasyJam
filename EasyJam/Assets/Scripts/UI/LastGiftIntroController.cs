@@ -95,21 +95,36 @@ namespace TheLastGift.UI
             if (activeIntro != null)
                 return false;
 
+            LastGiftIntroController intro = FindFirstObjectByType<LastGiftIntroController>(FindObjectsInactive.Include);
+            if (intro != null)
+            {
+                intro.completionCallback = onCompleted;
+                intro.houseRoofPrefab = houseRoofPrefab;
+                activeIntro = intro;
+                intro.enabled = true;
+                if (!intro.gameObject.activeSelf)
+                    intro.gameObject.SetActive(true);
+                intro.BuildHouseRoof();
+                return true;
+            }
+
             GameObject introObject = new GameObject("The Last Gift — Christmas Eve Intro");
-            LastGiftIntroController intro = introObject.AddComponent<LastGiftIntroController>();
+            intro = introObject.AddComponent<LastGiftIntroController>();
             intro.completionCallback = onCompleted;
             intro.houseRoofPrefab = houseRoofPrefab;
             activeIntro = intro;
 
-            // AddComponent invokes Awake immediately, before the serialized prefab
-            // reference can be assigned. Create the roof now that the scene graph
-            // and its Canvas have been built and the prefab reference is available.
+            // AddComponent invokes Awake immediately, before the prefab reference can be assigned.
             intro.BuildHouseRoof();
             return true;
         }
 
         private void Awake()
         {
+            Transform editorPreview = transform.Find("Редактируемое превью вступления");
+            if (editorPreview != null)
+                editorPreview.gameObject.SetActive(false);
+
             CreateSprites();
             CreateCanvas();
             BuildTownAndShop();

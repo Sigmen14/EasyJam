@@ -60,13 +60,15 @@ namespace TheLastGift.UI
         [Tooltip("Неактивный дочерний объект пролога. Его копия формирует двускатную снежную крышу дома, как в финальной концовке.")]
         private RectTransform prologueHouseRoofPrefab;
 
-        private Canvas canvas;
+        [Header("Редактируемая иерархия основной сцены")]
+        [SerializeField] private LastGiftSceneHierarchy sceneHierarchy;
+        [SerializeField] private Canvas canvas;
         private Font font;
         private Texture2D christmasBackgroundTexture;
         private Sprite christmasBackground;
         private GameObject root;
         private LastGiftScreenAnimator screenAnimator;
-        private LastGiftShopCatController shopCat;
+        [SerializeField] private LastGiftShopCatController shopCat;
         private Text feedback;
         private RectTransform packingRect;
         private Text packingHint;
@@ -212,9 +214,20 @@ namespace TheLastGift.UI
                 new Rect(0f, 0f, christmasBackgroundTexture.width, christmasBackgroundTexture.height),
                 new Vector2(0.5f, 0.5f),
                 100f);
+            if (sceneHierarchy != null)
+            {
+                if (canvas == null)
+                    canvas = sceneHierarchy.UICanvas;
+                if (shopCat == null)
+                    shopCat = sceneHierarchy.ShopCat;
+            }
+
             SetupCanvas();
-            shopCat = new GameObject("Рыжий котик рождественской лавки", typeof(RectTransform))
-                .AddComponent<LastGiftShopCatController>();
+            if (shopCat == null)
+                shopCat = FindFirstObjectByType<LastGiftShopCatController>(FindObjectsInactive.Include);
+            if (shopCat == null)
+                shopCat = new GameObject("Рыжий котик рождественской лавки", typeof(RectTransform))
+                    .AddComponent<LastGiftShopCatController>();
             shopCat.Initialize();
             InitializeDisplaySettings();
             MainMenu();
@@ -349,7 +362,12 @@ namespace TheLastGift.UI
 
         private void SetupCanvas()
         {
-            canvas = GetComponentInChildren<Canvas>();
+            if (canvas == null && sceneHierarchy != null)
+                canvas = sceneHierarchy.UICanvas;
+            if (canvas == null)
+                canvas = GetComponentInChildren<Canvas>(true);
+            if (canvas == null)
+                canvas = FindFirstObjectByType<Canvas>(FindObjectsInactive.Include);
             if (canvas == null)
             {
                 GameObject canvasObject = new GameObject(
@@ -369,6 +387,13 @@ namespace TheLastGift.UI
                 scaler.referenceResolution = new Vector2(1920, 1080);
                 scaler.matchWidthOrHeight = 0.5f;
             }
+
+            CanvasScaler sceneScaler = canvas.GetComponent<CanvasScaler>();
+            if (sceneScaler == null)
+                sceneScaler = canvas.gameObject.AddComponent<CanvasScaler>();
+            sceneScaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            sceneScaler.referenceResolution = new Vector2(1920, 1080);
+            sceneScaler.matchWidthOrHeight = 0.5f;
 
             EventSystem eventSystem = FindFirstObjectByType<EventSystem>();
             if (eventSystem == null)
@@ -408,6 +433,10 @@ namespace TheLastGift.UI
             // Its rig and current idle animation continue running across this rebuild.
             if (shopCat != null)
                 shopCat.SetScreenRoot(root.transform, screenName);
+
+            // The authored hierarchy remains editable in the scene until the live menu replaces its preview.
+            if (screenName == "Главное меню" && sceneHierarchy != null)
+                sceneHierarchy.HideEditorPreview();
 
             RectTransform rootRect = root.GetComponent<RectTransform>();
             rootRect.anchorMin = Vector2.zero;
