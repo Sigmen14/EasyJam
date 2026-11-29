@@ -646,28 +646,7 @@ namespace TheLastGift.UI
             AddImage(boyRoot, "Letter wax seal", new Vector2(54f, -13f), new Vector2(11f, 11f),
                 new Color32(165, 48, 45, 255), softCircleSprite);
 
-            //             // Rounded knit cap: one domed silhouette, a narrow cuff and an attached pompom.
-            AddPolygon(boyRoot, "Boy winter hat crown",
-                new Vector2(0f, 170f), new Vector2(76f, 43f),
-                new[]
-                {
-                    new Vector2(-0.50f, -0.46f),
-                    new Vector2( 0.50f, -0.46f),
-                    new Vector2( 0.48f, -0.12f),
-                    new Vector2( 0.38f,  0.18f),
-                    new Vector2( 0.20f,  0.41f),
-                    new Vector2( 0.00f,  0.50f),
-                    new Vector2(-0.20f,  0.41f),
-                    new Vector2(-0.38f,  0.18f),
-                    new Vector2(-0.48f, -0.12f)
-                },
-                new Color32(164, 54, 49, 255));
-            AddImage(boyRoot, "Boy winter hat cuff",
-                new Vector2(0f, 151f), new Vector2(78f, 9f),
-                new Color32(231, 215, 188, 255));
-            AddImage(boyRoot, "Boy hat pompom",
-                new Vector2(0f, 190f), new Vector2(13f, 13f),
-                new Color32(248, 240, 222, 255), softCircleSprite);
+            // 
         }
 
         private void BuildSnowfall()
