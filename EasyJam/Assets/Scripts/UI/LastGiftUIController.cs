@@ -1973,7 +1973,18 @@ namespace TheLastGift.UI
             randomEventClosing = false;
             Build("Рождественское событие");
 
-            RectTransform card = FestivePanel(root.transform, "Карточка случайного события",
+            // Animate the complete card (frame, surface and controls) independently
+            // from the screen-level CanvasGroup managed by LastGiftGlobalUIAnimator.
+            GameObject cardRootObject = new GameObject(
+                "Контейнер анимации случайного события", typeof(RectTransform));
+            RectTransform cardRoot = cardRootObject.GetComponent<RectTransform>();
+            cardRoot.SetParent(root.transform, false);
+            cardRoot.anchorMin = Vector2.zero;
+            cardRoot.anchorMax = Vector2.one;
+            cardRoot.offsetMin = Vector2.zero;
+            cardRoot.offsetMax = Vector2.zero;
+
+            RectTransform card = FestivePanel(cardRoot, "Карточка случайного события",
                 new Vector2(0.085f, 0.12f), new Vector2(0.915f, 0.91f), paper);
 
             FestiveHeader(card, "Заголовок случайного события", title,
@@ -1996,22 +2007,19 @@ namespace TheLastGift.UI
                 new Vector2(0.20f, 0.205f), new Vector2(0.80f, 0.265f),
                 TextAnchor.MiddleCenter);
 
-            ButtonAt("ПРОДОЛЖИТЬ", green,
-                () => BeginRandomEventDismiss(card, onContinue),
+            ButtonAtOnParent(cardRoot, "ПРОДОЛЖИТЬ", green,
+                () => BeginRandomEventDismiss(cardRoot, onContinue),
                 new Vector2(0.34f, 0.145f), new Vector2(0.66f, 0.235f));
 
-            // Build() attaches LastGiftGlobalUIAnimator to the screen root, which owns
-            // the root CanvasGroup for the screen cross-fade. Keep this event's local
-            // reveal on the card so the two animations never compete for the same group.
-            CanvasGroup transition = card.GetComponent<CanvasGroup>();
+            CanvasGroup transition = cardRoot.GetComponent<CanvasGroup>();
             if (transition == null)
-                transition = card.gameObject.AddComponent<CanvasGroup>();
+                transition = cardRoot.gameObject.AddComponent<CanvasGroup>();
             transition.alpha = 0f;
             transition.interactable = false;
             transition.blocksRaycasts = false;
-            card.localScale = Vector3.one * 0.92f;
+            cardRoot.localScale = Vector3.one * 0.92f;
 
-            StartCoroutine(AnimateRandomEventIn(card, transition));
+            StartCoroutine(AnimateRandomEventIn(cardRoot, transition));
             LastGiftAudioManager.PlayChristmasEventChime();
         }
 
