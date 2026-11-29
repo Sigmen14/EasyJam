@@ -46,7 +46,10 @@ namespace TheLastGift.UI
         private RectTransform safeAreaRoot;
         private RectTransform captionUiRoot;
         private RectTransform captionPanel;
+        private RectTransform captionPortraitArea;
+        private Text captionSpeakerText;
         private Text captionText;
+        private LastGiftDialogueAnimator dialogueAnimator;
         private GameObject skipButton;
         private CanvasGroup finalCardGroup;
         private CanvasGroup quoteGroup;
@@ -97,7 +100,9 @@ namespace TheLastGift.UI
                 && Keyboard.current != null
                 && Keyboard.current.spaceKey.wasPressedThisFrame)
             {
-                captionAdvanceRequested = true;
+                // A first Space reveals the full line; a second Space acknowledges it.
+                if (dialogueAnimator == null || !dialogueAnimator.CompleteTyping())
+                    captionAdvanceRequested = true;
             }
 
             // Freeze the scene and snow while a caption is waiting for the player.
@@ -132,7 +137,7 @@ namespace TheLastGift.UI
             yield return Fade(overlayGroup, 0f, 1f, 1.0f);
 
             if (!skipRequested)
-                yield return WaitForCaption("Хозяин лавки бережно протягивает мальчику красиво упакованный шарф для мамы.");
+                yield return WaitForCaption("Хозяин лавки", "Хозяин лавки бережно протягивает мальчику красиво упакованный шарф для мамы.");
 
             if (!skipRequested)
             {
@@ -141,17 +146,17 @@ namespace TheLastGift.UI
             }
 
             if (!skipRequested)
-                yield return WaitForCaption("«Спасибо! Мама будет очень рада», — тихо говорит мальчик.");
+                yield return WaitForCaption("Миша", "«Спасибо! Мама будет очень рада», — тихо говорит мальчик.");
 
             if (!skipRequested)
             {
-                yield return WaitForCaption("С подарком в руках он выходит в рождественскую ночь.");
+                yield return WaitForCaption("Рассказчик", "С подарком в руках он выходит в рождественскую ночь.");
                 yield return CrossToStreet();
             }
 
             if (!skipRequested)
             {
-                yield return WaitForCaption("Он спешит встретить маму-медсестру после её ночной рождественской смены.");
+                yield return WaitForCaption("Рассказчик", "Он спешит встретить маму-медсестру после её ночной рождественской смены.");
                 yield return WalkIntoNight();
             }
 
@@ -243,15 +248,13 @@ namespace TheLastGift.UI
             captionUiGroup.interactable = false;
             captionUiGroup.blocksRaycasts = false;
 
-            // Keep story dialogue in a dedicated bottom panel, below the scene.
-            // The opaque backing prevents any letters from showing through house gaps.
+            // Keep the story panel, name and portrait inside the device safe area.
+            // Its expanded height leaves independent rows for the name and wrapped line.
             bool portrait = safePixels.height > safePixels.width;
-            Vector2 storyMin = portrait
-                ? new Vector2(0.035f, 0.045f)
-                : new Vector2(0.035f, 0.045f);
+            Vector2 storyMin = new Vector2(0.035f, 0.05f);
             Vector2 storyMax = portrait
-                ? new Vector2(0.965f, 0.205f)
-                : new Vector2(0.965f, 0.19f);
+                ? new Vector2(0.965f, 0.325f)
+                : new Vector2(0.965f, 0.305f);
 
             captionPanel = CreateRect(
                 captionUiRoot,
@@ -263,8 +266,7 @@ namespace TheLastGift.UI
             backing.color = new Color32(29, 42, 42, 255);
             backing.raycastTarget = false;
 
-            // Clip the caption to its panel so long lines cannot bleed through
-            // the shop illustration, window gaps, or other scene details.
+            // Clip the portrait, name and story line to the backing panel.
             captionPanel.gameObject.AddComponent<RectMask2D>();
 
             RectTransform storyAccent = CreateRect(
@@ -274,16 +276,32 @@ namespace TheLastGift.UI
                 new Vector2(0.975f, 0.99f));
             AddImage(storyAccent, "Золотая линия сюжетного текста", whiteSprite, Gold, true);
 
+            captionPortraitArea = CreateRect(
+                captionPanel,
+                "Область портрета говорящего",
+                new Vector2(0.035f, 0.13f),
+                new Vector2(0.175f, 0.88f));
+
+            captionSpeakerText = CreateText(
+                captionPanel,
+                "Имя говорящего",
+                string.Empty,
+                25,
+                Gold,
+                new Vector2(0.205f, 0.67f),
+                new Vector2(0.97f, 0.91f),
+                TextAnchor.MiddleLeft);
+            captionSpeakerText.fontStyle = FontStyle.Bold;
+
             captionText = CreateText(
                 captionPanel,
                 "Текст сюжетной реплики",
                 string.Empty,
                 27,
                 WarmCream,
-                new Vector2(0.02f, 0.02f),
-                new Vector2(0.98f, 0.98f),
-                TextAnchor.MiddleCenter);
-            // Keep the original dialogue font size; the panel is sized to fit the wrapped lines.
+                new Vector2(0.205f, 0.22f),
+                new Vector2(0.97f, 0.64f),
+                TextAnchor.MiddleLeft);
             captionText.resizeTextForBestFit = false;
             captionText.resizeTextMinSize = captionText.fontSize;
             captionText.resizeTextMaxSize = captionText.fontSize;
@@ -317,6 +335,10 @@ namespace TheLastGift.UI
                 new Vector2(0.97f, 0.86f),
                 TextAnchor.MiddleCenter);
             hintText.resizeTextMinSize = GetEndingMinimumFontSize();
+
+            dialogueAnimator = gameObject.AddComponent<LastGiftDialogueAnimator>();
+            dialogueAnimator.Initialize(captionPanel, captionSpeakerText, captionText,
+                hintPanel, captionPortraitArea);
         }
 
         private void CreateSnow()
@@ -444,6 +466,9 @@ namespace TheLastGift.UI
             if (skipButton != null)
                 skipButton.SetActive(false);
 
+            if (dialogueAnimator != null && dialogueAnimator.IsVisible)
+                yield return dialogueAnimator.HideAndWait(skipRequested ? 0.18f : 0.30f);
+
             if (captionUiRoot != null)
             {
                 CanvasGroup captionCanvas = captionUiRoot.GetComponent<CanvasGroup>();
@@ -530,18 +555,29 @@ namespace TheLastGift.UI
                 captionText.text = message;
         }
 
-        private IEnumerator WaitForCaption(string message)
+        private IEnumerator WaitForCaption(string speaker, string message)
         {
             if (skipRequested || finalCardShown)
                 yield break;
 
             captionAdvanceRequested = false;
             LastGiftAudioManager.PlaySfx(LastGiftSoundEffect.DialogueAdvance);
-            SetCaption(message);
+            if (dialogueAnimator != null)
+            {
+                if (dialogueAnimator.IsVisible)
+                    dialogueAnimator.SetLine(speaker, message);
+                else
+                    dialogueAnimator.Show(speaker, message);
+            }
+            else
+            {
+                SetCaption(message);
+            }
+
             waitingForCaption = true;
 
-            // The coroutine, scene animation and snow remain paused until a fresh
-            // Space press acknowledges this exact line, or the skip button is used.
+            // The scene and snow remain paused until the typewriter is complete and
+            // a fresh Space acknowledges this line, or the dedicated skip button is used.
             while (!captionAdvanceRequested && !skipRequested && !finalCardShown)
                 yield return null;
 
