@@ -331,9 +331,7 @@ namespace TheLastGift.UI
             BuildStreetLamp(worldRoot, -570f, -290f);
             BuildShop();
 
-            AddText(worldRoot, "Opening date", "24 ДЕКАБРЯ  ·  РОЖДЕСТВЕНСКИЙ ВЕЧЕР", 20,
-                new Vector2(0f, 490f), new Vector2(650f, 45f), new Color32(250, 225, 185, 225),
-                TextAnchor.MiddleCenter, FontStyle.Bold);
+            // Keep the skyline clean: no floating date label behind the shop silhouettes.
         }
 
         private void BuildBackgroundBuildings()
