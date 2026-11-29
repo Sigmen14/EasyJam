@@ -286,6 +286,7 @@ namespace TheLastGift.UI
             Canvas canvas = canvasObject.GetComponent<Canvas>();
             introCanvas = canvas;
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.overrideSorting = true;
             canvas.sortingOrder = 1000;
 
             CanvasScaler scaler = canvasObject.GetComponent<CanvasScaler>();
