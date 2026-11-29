@@ -85,7 +85,7 @@ public sealed class LastGiftStoryController : MonoBehaviour
         {
             int next = index + 1;
             if (next < lines.Length) ShowLine(lines, next, onFinished);
-            else onFinished?.Invoke();
+            else ui.HideStoryDialogue(onFinished);
         });
     }
 }
