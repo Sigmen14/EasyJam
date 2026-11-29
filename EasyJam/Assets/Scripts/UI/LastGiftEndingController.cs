@@ -333,84 +333,28 @@ namespace TheLastGift.UI
             overlayGroup.interactable = true;
             overlayGroup.blocksRaycasts = true;
 
-            interiorGroup = CreateLayer(overlayRoot.transform, "Пустая холодная лавка");
-            interiorTexture = CreateBadShopTexture();
+            // Reuse the exact Christmas shop artwork already used by the main game.
+            // This keeps the location immediately recognizable and avoids the dark,
+            // hand-built shelf/counter shapes that looked like unrelated horizontal bars.
+            interiorGroup = CreateLayer(overlayRoot.transform, "Рождественская лавка — плохая концовка");
+            interiorTexture = LastGiftChristmasBackground.CreateTexture();
             interiorSprite = Sprite.Create(interiorTexture,
                 new Rect(0f, 0f, interiorTexture.width, interiorTexture.height),
                 new Vector2(0.5f, 0.5f), 100f);
-            AddImage(interiorGroup, "Пустой интерьер магазина", interiorSprite, Color.white, true);
+            AddImage(interiorGroup, "Знакомый интерьер рождественской лавки", interiorSprite, Color.white, true);
             LastGiftShopAtmosphere.AttachToScreen(interiorGroup);
-            // The cat remains part of the closing scene, but shares its subdued mood.
             ui.SetShopCatEndingPresentation(false, interiorGroup);
 
-            // Empty shelves and the bare counter make the failed day visible before
-            // the first line of dialogue. The scarf remains behind the display glass.
-            AddShape(interiorGroup, "Пустая верхняя полка", new Vector2(0.42f, 0.72f),
-                new Vector2(900f, 24f), new Color32(75, 58, 52, 255));
-            AddShape(interiorGroup, "Пустая средняя полка", new Vector2(0.42f, 0.56f),
-                new Vector2(900f, 22f), new Color32(75, 58, 52, 255));
-            AddShape(interiorGroup, "Пустая нижняя полка", new Vector2(0.42f, 0.40f),
-                new Vector2(900f, 22f), new Color32(75, 58, 52, 255));
-            AddShape(interiorGroup, "Пустая стойка магазина", new Vector2(0.5f, 0.17f),
-                new Vector2(1120f, 76f), new Color32(70, 50, 42, 255));
-            AddShape(interiorGroup, "Потёртый край стойки", new Vector2(0.5f, 0.207f),
-                new Vector2(1120f, 7f), new Color32(100, 74, 56, 255));
-
-            AddShape(interiorGroup, "Тёмный корпус кассы", new Vector2(0.23f, 0.285f),
-                new Vector2(155f, 90f), new Color32(44, 43, 43, 255));
-            AddShape(interiorGroup, "Погасший экран кассы", new Vector2(0.23f, 0.34f),
-                new Vector2(102f, 36f), new Color32(25, 38, 42, 255));
-            AddShape(interiorGroup, "Пустой ящик кассы", new Vector2(0.23f, 0.235f),
-                new Vector2(126f, 20f), new Color32(35, 32, 31, 255));
-            RectTransform discardedBox = AddShape(interiorGroup, "Забытая пустая коробка",
-                new Vector2(0.43f, 0.255f), new Vector2(88f, 46f),
-                new Color32(91, 77, 67, 255));
-            discardedBox.localRotation = Quaternion.Euler(0f, 0f, -13f);
-            RectTransform crumpledWrapping = AddShape(interiorGroup, "Скомканная бумага у стойки",
-                new Vector2(0.53f, 0.245f), new Vector2(66f, 24f),
-                new Color32(112, 103, 91, 210));
-            crumpledWrapping.localRotation = Quaternion.Euler(0f, 0f, 17f);
-
-            // The scarf is deliberately unfinished: it is not a wrapped gift Misha can take.
-            badDisplayScarf = CreateCenteredRect(interiorGroup, "Незаконченный шарф за стеклом",
-                new Vector2(0.79f, 0.55f), new Vector2(168f, 34f));
-            AddImage(badDisplayScarf, "Незаконченная красная вязка", whiteSprite,
-                new Color32(135, 49, 53, 255), true);
-            AddShape(badDisplayScarf, "Золотая бахрома шарфа", new Vector2(0.94f, 0.5f),
-                new Vector2(9f, 42f), new Color32(190, 151, 92, 255));
-            RectTransform looseYarn = CreateCenteredRect(interiorGroup, "Клубок недовязанной пряжи",
-                new Vector2(0.90f, 0.50f), new Vector2(34f, 34f));
-            AddImage(looseYarn, "Красный клубок шерсти", circleSprite,
-                new Color32(151, 48, 47, 255), true);
-            AddShape(interiorGroup, "Спица рядом с шарфом", new Vector2(0.72f, 0.49f),
-                new Vector2(54f, 3f), new Color32(190, 177, 151, 255));
-            AddShape(interiorGroup, "Стекло витрины", new Vector2(0.80f, 0.54f),
-                new Vector2(286f, 112f), new Color(0.56f, 0.69f, 0.78f, 0.12f));
-            CreateText(interiorGroup, "Бирка незаконченного шарфа", "НЕ ГОТОВ",
-                22, WarmCream, new Vector2(0.69f, 0.405f), new Vector2(0.91f, 0.455f),
+            // A simple unobtrusive caption identifies the location; no extra shelf
+            // bars, dark counters, fake door panels or floating labels are added.
+            badShopStatusText = CreateText(interiorGroup, "Место действия плохой концовки",
+                "РОЖДЕСТВЕНСКАЯ ЛАВКА  •  24 ДЕКАБРЯ", 26, WarmCream,
+                new Vector2(0.12f, 0.91f), new Vector2(0.88f, 0.98f),
                 TextAnchor.MiddleCenter);
-
-            badShopDoor = CreateCenteredRect(interiorGroup, "Дверь закрывающейся лавки",
-                new Vector2(0.925f, 0.34f), new Vector2(72f, 174f));
-            badShopDoor.pivot = new Vector2(0.08f, 0.5f);
-            AddShape(badShopDoor, "Деревянное полотно двери", new Vector2(0.5f, 0.5f),
-                new Vector2(72f, 174f), new Color32(47, 54, 57, 255));
-            AddShape(badShopDoor, "Тусклая дверная ручка", new Vector2(0.78f, 0.5f),
-                new Vector2(8f, 8f), new Color32(126, 112, 90, 255));
-
-            badGarlandLights.Clear();
-            for (int i = 0; i < 10; i++)
-            {
-                float x = 0.24f + i * 0.067f;
-                RectTransform bulb = CreateCenteredRect(interiorGroup, "Погасшая гирлянда " + (i + 1),
-                    new Vector2(x, 0.86f), new Vector2(20f, 20f));
-                Image light = AddImage(bulb, "Холодная лампочка гирлянды " + (i + 1),
-                    circleSprite, new Color(1f, 0.68f, 0.32f, 0.7f), true);
-                badGarlandLights.Add(light);
-            }
+            badShopStatusText.fontStyle = FontStyle.Bold;
 
             shopkeeper = CreateCharacter(interiorGroup, "Усталый хозяин лавки",
-                new Vector2(0.67f, 0.35f), 0.88f, true);
+                new Vector2(0.68f, 0.34f), 0.88f, true);
             AddActorPart(shopkeeper, "Усталое выражение хозяина",
                 new Vector2(0f, 94f), new Vector2(20f, 4f), new Color32(110, 53, 48, 255));
             RectTransform ownerFrown = shopkeeper.Find("Усталое выражение хозяина") as RectTransform;
@@ -418,7 +362,7 @@ namespace TheLastGift.UI
                 ownerFrown.localRotation = Quaternion.Euler(0f, 0f, -7f);
 
             shopBoy = CreateCharacter(interiorGroup, "Миша без подарка",
-                new Vector2(0.13f, 0.34f), 0.84f, false);
+                new Vector2(0.15f, 0.34f), 0.84f, false);
             SetCharacterSmile(shopBoy, false);
             shopBoy.gameObject.SetActive(false);
             AddActorPart(shopBoy, "Грустная линия рта",
@@ -427,89 +371,48 @@ namespace TheLastGift.UI
             if (sadMouth != null)
                 sadMouth.gameObject.SetActive(false);
 
-            badShopAmbient = AddImage(interiorGroup, "Холодная тень пустой лавки",
-                whiteSprite, new Color(0.07f, 0.12f, 0.20f, 0.30f), true);
+            // The bad ending is subdued, but the picture must remain clearly visible.
+            badShopAmbient = AddImage(interiorGroup, "Лёгкое вечернее затемнение",
+                whiteSprite, new Color(0.025f, 0.04f, 0.07f, 0.035f), true);
             Stretch(badShopAmbient.rectTransform);
-            badShopStatusText = CreateText(interiorGroup, "Статус рождественской лавки",
-                "ЛАВКА ЗАКРЫВАЕТСЯ", 28, WarmCream,
-                new Vector2(0.12f, 0.905f), new Vector2(0.88f, 0.975f),
-                TextAnchor.MiddleCenter);
-            badShopStatusText.fontStyle = FontStyle.Bold;
 
-            streetGroup = CreateLayer(overlayRoot.transform, "Одинокая зимняя улица");
+            streetGroup = CreateLayer(overlayRoot.transform, "Заснеженная улица у лавки");
             CanvasGroup streetCanvas = streetGroup.gameObject.AddComponent<CanvasGroup>();
             streetCanvas.alpha = 0f;
             streetTexture = CreateStreetTexture();
             streetSprite = Sprite.Create(streetTexture,
                 new Rect(0f, 0f, streetTexture.width, streetTexture.height),
                 new Vector2(0.5f, 0.5f), 100f);
-            Image streetImage = AddImage(streetGroup, "Холодная улица после закрытия", streetSprite, Color.white, true);
+            Image streetImage = AddImage(streetGroup, "Рождественская улица с фасадом лавки",
+                streetSprite, Color.white, true);
             streetBackground = streetImage.rectTransform;
-            streetBackground.localScale = Vector3.one * 1.10f;
-            AddImage(streetGroup, "Сине-серый холодный оттенок улицы", whiteSprite,
-                new Color(0.40f, 0.52f, 0.68f, 0.30f), true);
+            streetBackground.localScale = Vector3.one * 1.06f;
 
-            AddShape(streetGroup, "Силуэт закрытой лавки",
-                new Vector2(0.53f, 0.55f), new Vector2(600f, 390f),
-                new Color32(31, 40, 54, 242));
-            AddShape(streetGroup, "Тёмная витрина за Мишей",
-                new Vector2(0.41f, 0.56f), new Vector2(190f, 125f),
-                new Color32(20, 32, 45, 255));
-            CreateText(streetGroup, "Надпись на закрытой лавке", "ЗАКРЫТО",
-                25, WarmCream, new Vector2(0.29f, 0.69f), new Vector2(0.54f, 0.77f),
+            // The store is visible in the street artwork; the sign makes its closure
+            // legible without covering the facade with a dark rectangle.
+            CreateText(streetGroup, "Вывеска закрытой лавки", "ЗАКРЫТО",
+                24, WarmCream, new Vector2(0.31f, 0.61f), new Vector2(0.48f, 0.69f),
                 TextAnchor.MiddleCenter);
             RectTransform shopGlow = CreateCenteredRect(streetGroup, "Последний свет в окне лавки",
-                new Vector2(0.41f, 0.57f), new Vector2(280f, 190f));
-            badStreetShopGlow = AddImage(shopGlow, "Затухающий свет витрины",
-                circleSprite, new Color(1f, 0.62f, 0.28f, 0.58f), true);
+                new Vector2(0.40f, 0.53f), new Vector2(210f, 155f));
+            badStreetShopGlow = AddImage(shopGlow, "Тёплый свет окна",
+                circleSprite, new Color(1f, 0.66f, 0.32f, 0.24f), true);
 
-            streetBoy = CreateCharacter(streetGroup, "Миша уходит без подарка",
-                new Vector2(0.49f, 0.30f), 0.62f, false);
+            streetBoy = CreateCharacter(streetGroup, "Миша уходит по заснеженной улице",
+                new Vector2(0.55f, 0.30f), 0.62f, false);
             SetCharacterSmile(streetBoy, false);
-            AddActorPart(streetBoy, "Печальная улыбка Миши",
+            AddActorPart(streetBoy, "Печальная линия рта",
                 new Vector2(0f, 94f), new Vector2(18f, 4f), new Color32(107, 54, 50, 255));
+
+            badGarlandLights.Clear();
+            badDisplayScarf = null;
+            badShopDoor = null;
 
             CreateSnow();
             BuildCaption();
             skipButton = CreateSkipButton();
             safeAreaRoot.transform.SetAsLastSibling();
             skipButton.transform.SetAsLastSibling();
-        }
-
-        private Texture2D CreateBadShopTexture()
-        {
-            const int width = 960;
-            const int height = 540;
-            Color32[] pixels = new Color32[width * height];
-            Color top = new Color32(25, 34, 45, 255);
-            Color bottom = new Color32(66, 57, 54, 255);
-            for (int y = 0; y < height; y++)
-            {
-                Color32 row = Color.Lerp(bottom, top, y / (float)(height - 1));
-                int offset = y * width;
-                for (int x = 0; x < width; x++)
-                    pixels[offset + x] = row;
-            }
-
-            FillRect(pixels, width, height, 0, 0, width, 105, new Color32(52, 47, 45, 255));
-            FillRect(pixels, width, height, 58, 174, 900, 414, new Color32(45, 42, 42, 255));
-            for (int y = 190; y < 410; y += 86)
-                FillRect(pixels, width, height, 58, y, 904, y + 11, new Color32(81, 64, 54, 255));
-
-            // Dusty glass, a dark doorway and a register that has stopped ringing.
-            FillRect(pixels, width, height, 685, 164, 886, 360, new Color32(30, 43, 54, 255));
-            FillRect(pixels, width, height, 704, 183, 867, 340, new Color32(44, 53, 60, 255));
-            FillRect(pixels, width, height, 112, 104, 283, 206, new Color32(36, 40, 43, 255));
-            FillRect(pixels, width, height, 137, 155, 257, 192, new Color32(20, 31, 37, 255));
-            FillRect(pixels, width, height, 0, 0, width, 12, new Color32(18, 26, 34, 255));
-
-            Texture2D texture = new Texture2D(width, height, TextureFormat.RGBA32, false);
-            texture.name = "Пустая рождественская лавка";
-            texture.filterMode = FilterMode.Bilinear;
-            texture.wrapMode = TextureWrapMode.Clamp;
-            texture.SetPixels32(pixels);
-            texture.Apply(false, true);
-            return texture;
         }
 
         private RectTransform CreateMotherCharacter(Transform parent, Vector2 anchor)
@@ -741,7 +644,7 @@ namespace TheLastGift.UI
                 if (badShopAmbient != null)
                 {
                     Color tint = badShopAmbient.color;
-                    tint.a = Mathf.Lerp(0.30f, 0.78f, t);
+                    tint.a = Mathf.Lerp(0.035f, 0.18f, t);
                     badShopAmbient.color = tint;
                 }
                 yield return null;
@@ -770,7 +673,7 @@ namespace TheLastGift.UI
                 if (badStreetShopGlow != null)
                 {
                     Color glow = badStreetShopGlow.color;
-                    glow.a = Mathf.Lerp(0.58f, 0f, t);
+                    glow.a = Mathf.Lerp(0.24f, 0f, t);
                     badStreetShopGlow.color = glow;
                 }
                 yield return null;
