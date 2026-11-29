@@ -29,6 +29,10 @@ namespace TheLastGift.UI
 
             if (rectTransform != null)
                 startingPosition = rectTransform.anchoredPosition;
+
+            // The player has started interacting; only now begin the task countdown.
+            if (owner != null)
+                owner.BeginQualityTaskAttempt(this);
         }
 
         public void OnDrag(PointerEventData eventData)
