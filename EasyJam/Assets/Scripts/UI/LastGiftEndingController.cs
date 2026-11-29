@@ -1103,6 +1103,15 @@ namespace TheLastGift.UI
             yield return MotherReactsWithSurprise();
             yield return WaitForCaption("Мама", "Миша? Ты принёс мне подарок?");
 
+            RectTransform motherLeftHand = streetMother.Find("Левая рука") as RectTransform;
+            RectTransform motherRightHand = streetMother.Find("Правая рука") as RectTransform;
+            Vector2 motherLeftHandStart = motherLeftHand == null
+                ? new Vector2(-74f, -49f) : motherLeftHand.anchoredPosition;
+            Vector2 motherRightHandStart = motherRightHand == null
+                ? new Vector2(74f, -49f) : motherRightHand.anchoredPosition;
+            Vector2 motherLeftHandTarget = new Vector2(-42f, -52f);
+            Vector2 motherRightHandTarget = new Vector2(42f, -52f);
+
             // Move the gift from Misha's hands to the space between his mother's hands.
             // Use the mother's local hand position instead of a fixed screen anchor so the
             // present stays aligned with her body at every canvas resolution.
@@ -1120,16 +1129,24 @@ namespace TheLastGift.UI
                 float t = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / handoverDuration));
                 streetGift.position = Vector3.Lerp(giftStartWorld, giftTargetWorld, t);
                 streetGift.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(t * Mathf.PI) * -8f);
+                if (motherLeftHand != null)
+                    motherLeftHand.anchoredPosition = Vector2.Lerp(motherLeftHandStart, motherLeftHandTarget, t);
+                if (motherRightHand != null)
+                    motherRightHand.anchoredPosition = Vector2.Lerp(motherRightHandStart, motherRightHandTarget, t);
                 yield return null;
             }
 
-            // Parent the present to the mother once it reaches her hands. It will
-            // follow her during the reaction and remain visible until she puts on the scarf.
+            // Parent the present to the mother once it reaches her hands. Her hands
+            // close around the box and render in front of it while she holds it.
             streetGift.SetParent(streetMother, false);
             streetGift.anchorMin = streetGift.anchorMax = new Vector2(0.5f, 0.5f);
             streetGift.anchoredPosition = new Vector2(0f, -52f);
             streetGift.localScale = Vector3.one * 0.53f;
             streetGift.localRotation = Quaternion.identity;
+            if (motherLeftHand != null)
+                motherLeftHand.SetAsLastSibling();
+            if (motherRightHand != null)
+                motherRightHand.SetAsLastSibling();
 
             yield return WaitForCaption("Мама", "Какой красивый шарф! Я сейчас его надену...");
             SetCharacterSmile(streetMother, true);
@@ -1142,12 +1159,18 @@ namespace TheLastGift.UI
 
             RectTransform boyLeftHand = streetBoy.Find("Левая рука") as RectTransform;
             RectTransform boyRightHand = streetBoy.Find("Правая рука") as RectTransform;
-            RectTransform motherLeftHand = streetMother.Find("Левая рука") as RectTransform;
-            RectTransform motherRightHand = streetMother.Find("Правая рука") as RectTransform;
+            if (motherLeftHand != null)
+            {
+                motherLeftHand.anchoredPosition = motherLeftHandStart;
+                motherLeftHand.localRotation = Quaternion.Euler(0f, 0f, -28f);
+            }
+            if (motherRightHand != null)
+            {
+                motherRightHand.anchoredPosition = motherRightHandStart;
+                motherRightHand.localRotation = Quaternion.Euler(0f, 0f, 28f);
+            }
             if (boyLeftHand != null) boyLeftHand.localRotation = Quaternion.Euler(0f, 0f, 32f);
             if (boyRightHand != null) boyRightHand.localRotation = Quaternion.Euler(0f, 0f, -32f);
-            if (motherLeftHand != null) motherLeftHand.localRotation = Quaternion.Euler(0f, 0f, -28f);
-            if (motherRightHand != null) motherRightHand.localRotation = Quaternion.Euler(0f, 0f, 28f);
 
             elapsed = 0f;
             const float hugDuration = 2.0f;
