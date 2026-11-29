@@ -193,6 +193,9 @@ namespace TheLastGift.UI
                 new Vector2(0.5f, 0.5f),
                 100f);
             AddImage(interiorGroup, "Знакомый интерьер лавки", interiorSprite, Color.white, true);
+            // The ending uses its own procedural shop background; attach the same persistent
+            // atmosphere here so the final mood is visible during the story sequence too.
+            LastGiftShopAtmosphere.AttachToScreen(interiorGroup);
 
             AddShape(interiorGroup, "Стойка из тёплого дерева",
                 new Vector2(0.5f, 0.155f), new Vector2(1120f, 78f), Wood);

@@ -15,6 +15,12 @@ namespace TheLastGift.UI
     {
         private const int SnowflakeCount = 26;
         private const int GarlandBulbCount = 17;
+        private static readonly Color[] GarlandPalette =
+        {
+            new Color(0.94f, 0.20f, 0.17f, 1f),
+            new Color(1f, 0.72f, 0.25f, 1f),
+            new Color(0.20f, 0.76f, 0.39f, 1f)
+        };
 
         private static LastGiftShopAtmosphere instance;
 
@@ -364,20 +370,13 @@ namespace TheLastGift.UI
 
         private void BuildGarland()
         {
-            Color[] colors =
-            {
-                new Color(0.94f, 0.20f, 0.17f, 1f),
-                new Color(1f, 0.72f, 0.25f, 1f),
-                new Color(0.20f, 0.76f, 0.39f, 1f)
-            };
-
             for (int i = 0; i < GarlandBulbCount; i++)
             {
                 float t = i / (float)(GarlandBulbCount - 1);
                 Vector2 position = new Vector2(
                     Mathf.Lerp(0.075f, 0.925f, t),
                     0.885f - Mathf.Sin(t * Mathf.PI) * 0.032f);
-                Color bulbColor = colors[i % colors.Length];
+                Color bulbColor = GarlandPalette[i % GarlandPalette.Length];
 
                 Image glow = CreateAnchoredImage(
                     effectsRoot, "Ореол рождественской лампочки", glowSprite,
@@ -523,10 +522,21 @@ namespace TheLastGift.UI
                 float power = Mathf.Clamp01(
                     (0.35f + progress * 0.42f + goodEnding * 0.28f)
                     * (1f - badEnding * 0.92f) * pulse);
-                Color coreColor = bulb.BaseColor;
+                Color animatedColor = bulb.BaseColor;
+                if (i % 3 == 0)
+                {
+                    float colorPhase = Mathf.Repeat(Time.unscaledTime * 0.16f + bulb.Phase, 3f);
+                    int paletteIndex = Mathf.FloorToInt(colorPhase);
+                    float colorBlend = colorPhase - paletteIndex;
+                    Color from = GarlandPalette[paletteIndex];
+                    Color to = GarlandPalette[(paletteIndex + 1) % GarlandPalette.Length];
+                    animatedColor = Color.Lerp(from, to, colorBlend);
+                }
+
+                Color coreColor = animatedColor;
                 coreColor.a = 0.22f + power * 0.78f;
                 bulb.Core.color = coreColor;
-                Color glowColor = bulb.BaseColor;
+                Color glowColor = animatedColor;
                 glowColor.a = power * 0.42f;
                 bulb.Glow.color = glowColor;
             }
