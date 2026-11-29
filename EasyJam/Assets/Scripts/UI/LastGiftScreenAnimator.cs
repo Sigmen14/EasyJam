@@ -47,6 +47,7 @@ namespace TheLastGift.UI
         private Vector3 titleBaseScale = Vector3.one;
         private bool titleFloating;
         private bool transitionRunning;
+        private Coroutine screenRoutine;
         private Sprite softCircleSprite;
         private Texture2D softCircleTexture;
 
@@ -64,8 +65,17 @@ namespace TheLastGift.UI
 
         public void PlayEntrance()
         {
-            if (isActiveAndEnabled)
-                StartCoroutine(FadeScreenIn());
+            if (!isActiveAndEnabled)
+                return;
+
+            transitionRunning = false;
+            if (screenRoutine != null)
+                StopCoroutine(screenRoutine);
+
+            screenGroup.alpha = 0f;
+            screenGroup.interactable = false;
+            screenGroup.blocksRaycasts = false;
+            screenRoutine = StartCoroutine(FadeScreenIn());
         }
 
         private IEnumerator FadeScreenIn()
@@ -82,6 +92,7 @@ namespace TheLastGift.UI
             screenGroup.alpha = 1f;
             screenGroup.interactable = true;
             screenGroup.blocksRaycasts = true;
+            screenRoutine = null;
         }
 
         /// <summary>Fades the current screen before invoking its existing navigation callback.</summary>
@@ -93,7 +104,9 @@ namespace TheLastGift.UI
             transitionRunning = true;
             screenGroup.interactable = false;
             screenGroup.blocksRaycasts = false;
-            StartCoroutine(FadeScreenOut(onCompleted));
+            if (screenRoutine != null)
+                StopCoroutine(screenRoutine);
+            screenRoutine = StartCoroutine(FadeScreenOut(onCompleted));
         }
 
         private IEnumerator FadeScreenOut(Action onCompleted)
@@ -110,6 +123,7 @@ namespace TheLastGift.UI
             }
 
             screenGroup.alpha = 0f;
+            screenRoutine = null;
             onCompleted?.Invoke();
         }
 
