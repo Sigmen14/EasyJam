@@ -97,22 +97,47 @@ namespace TheLastGift.UI
                 outgoingRoot = null;
 
             CanvasGroup incomingGroup = GetScreenGroup();
+            CanvasGroup outgoingGroup = null;
+            bool hasVisibleOutgoing = outgoingRoot != null && outgoingRoot.activeInHierarchy;
+            if (hasVisibleOutgoing)
+            {
+                outgoingGroup = GetOrAddCanvasGroup(outgoingRoot);
+                hasVisibleOutgoing = outgoingGroup.alpha > 0.02f;
+            }
+
+            // Never fade the only opaque screen away. If the previous screen is hidden
+            // (for example, gameplay was covered by a quality-check modal), reveal the
+            // new screen immediately instead of exposing the camera's brown clear color.
+            if (!hasVisibleOutgoing)
+            {
+                incomingGroup.alpha = 1f;
+                incomingGroup.interactable = true;
+                incomingGroup.blocksRaycasts = true;
+
+                if (outgoingRoot != null)
+                {
+                    if (destroyOutgoing)
+                        Destroy(outgoingRoot);
+                    else if (deactivateOutgoing)
+                        outgoingRoot.SetActive(false);
+                }
+
+                transitionRoutine = null;
+                scanTimer = 0f;
+                return;
+            }
+
             incomingGroup.alpha = 0f;
             incomingGroup.interactable = false;
             incomingGroup.blocksRaycasts = false;
 
-            CanvasGroup outgoingGroup = null;
-            float outgoingStartAlpha = 0f;
-            if (outgoingRoot != null)
-            {
-                outgoingGroup = GetOrAddCanvasGroup(outgoingRoot);
-                outgoingStartAlpha = outgoingGroup.alpha;
-                outgoingGroup.interactable = false;
-                outgoingGroup.blocksRaycasts = false;
-            }
+            // Keep the outgoing screen fully visible underneath the incoming one.
+            // Fading both roots simultaneously lets the camera/background show through.
+            outgoingGroup.interactable = false;
+            outgoingGroup.blocksRaycasts = false;
 
             transitionRoutine = StartCoroutine(CrossFade(
-                outgoingRoot, outgoingGroup, outgoingStartAlpha,
+                outgoingRoot, outgoingGroup,
                 incomingGroup, Mathf.Max(0.08f, duration),
                 destroyOutgoing, deactivateOutgoing));
         }
@@ -133,7 +158,6 @@ namespace TheLastGift.UI
         private IEnumerator CrossFade(
             GameObject outgoingRoot,
             CanvasGroup outgoingGroup,
-            float outgoingStartAlpha,
             CanvasGroup incomingGroup,
             float duration,
             bool destroyOutgoing,
@@ -147,9 +171,6 @@ namespace TheLastGift.UI
                 float eased = Mathf.SmoothStep(0f, 1f, progress);
 
                 incomingGroup.alpha = eased;
-                if (outgoingGroup != null)
-                    outgoingGroup.alpha = Mathf.Lerp(outgoingStartAlpha, 0f, eased);
-
                 yield return null;
             }
 
