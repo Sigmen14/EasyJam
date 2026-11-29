@@ -48,6 +48,7 @@ namespace TheLastGift.UI
         private Texture2D christmasBackgroundTexture;
         private Sprite christmasBackground;
         private GameObject root;
+        private LastGiftScreenAnimator screenAnimator;
         private Text feedback;
         private RectTransform packingRect;
         private Text packingHint;
@@ -363,14 +364,9 @@ namespace TheLastGift.UI
                 storyDialogueAnimator = null;
             }
 
-            if (wrappingRoot != null)
-            {
-                Destroy(wrappingRoot);
-                wrappingRoot = null;
-            }
-
-            if (root != null)
-                Destroy(root);
+            GameObject previousRoot = root;
+            GameObject previousWrappingRoot = wrappingRoot;
+            wrappingRoot = null;
 
             root = new GameObject(screenName, typeof(RectTransform));
             root.transform.SetParent(canvas.transform, false);
@@ -380,6 +376,19 @@ namespace TheLastGift.UI
             rootRect.anchorMax = Vector2.one;
             rootRect.offsetMin = Vector2.zero;
             rootRect.offsetMax = Vector2.zero;
+
+            screenAnimator = null;
+            if (screenName == "Главное меню")
+                screenAnimator = root.AddComponent<LastGiftScreenAnimator>();
+
+            GameObject outgoingRoot = previousWrappingRoot != null
+                ? previousWrappingRoot
+                : previousRoot;
+            if (previousWrappingRoot != null && previousRoot != null
+                && previousRoot != previousWrappingRoot)
+                Destroy(previousRoot);
+
+            LastGiftGlobalUIAnimator.Attach(root).PlayScreenTransition(outgoingRoot);
 
             Image background = ImageAt(
                 root.transform,
@@ -411,19 +420,44 @@ namespace TheLastGift.UI
         {
             LastGiftAudioManager.PlayMusic(LastGiftMusicTheme.MainMenu);
             Build("Главное меню");
-            Card(
+            RectTransform menuCard = Card(
                 "Добро пожаловать в «Последний подарок»",
                 "Добро пожаловать в маленькую рождественскую лавку!\nСобирай подарки по пожеланиям покупателей.\nЗа выполненные заказы получай монеты.\nВыбирай подарки и перетаскивай их в коробку мышью.",
                 true);
 
-            ButtonAt("НАЧАТЬ ИГРУ", green, BeginGameFromMenu,
+            ButtonAt("НАЧАТЬ ИГРУ", green,
+                () => TransitionFromMainMenu(BeginGameFromMenu),
                 new Vector2(0.25f, 0.18f), new Vector2(0.49f, 0.275f));
 
-            ButtonAt("НАСТРОЙКИ", wood, SettingsMenu,
+            ButtonAt("НАСТРОЙКИ", wood,
+                () => TransitionFromMainMenu(SettingsMenu),
                 new Vector2(0.51f, 0.18f), new Vector2(0.75f, 0.275f));
 
-            ButtonAt("ВЫЙТИ", wood, Application.Quit,
+            ButtonAt("ВЫЙТИ", wood,
+                () => TransitionFromMainMenu(Application.Quit),
                 new Vector2(0.41f, 0.085f), new Vector2(0.59f, 0.16f));
+
+            Text menuTitle = null;
+            Text[] menuTexts = menuCard.GetComponentsInChildren<Text>(true);
+            for (int i = 0; i < menuTexts.Length; i++)
+            {
+                if (menuTexts[i].text == "Добро пожаловать в «Последний подарок»")
+                {
+                    menuTitle = menuTexts[i];
+                    break;
+                }
+            }
+
+            if (screenAnimator != null)
+                screenAnimator.PlayMainMenu(menuTitle, root.GetComponentsInChildren<Button>(true));
+        }
+
+        private void TransitionFromMainMenu(Action action)
+        {
+            if (screenAnimator != null)
+                screenAnimator.TransitionOut(action);
+            else
+                action?.Invoke();
         }
 
         private void BeginGameFromMenu()
@@ -917,15 +951,12 @@ namespace TheLastGift.UI
             selectedRibbon = workshopPremiumWrapping ? GiftWrappingRibbon.BigGold : GiftWrappingRibbon.ThinBlue;
             selectedCard = GiftWrappingCard.MerryChristmas;
             wrappingSubmitted = false;
-            root.SetActive(false);
             CreateWrappingScreen(GiftWrappingAnimationController.AnimationStage.Opening, true);
         }
 
         private void CreateWrappingScreen(GiftWrappingAnimationController.AnimationStage stage, bool playOpeningSequence)
         {
-            if (wrappingRoot != null)
-                Destroy(wrappingRoot);
-
+            GameObject previousWrappingRoot = wrappingRoot;
             wrappingRoot = new GameObject("Экран оформления подарка", typeof(RectTransform));
             wrappingRoot.transform.SetParent(canvas.transform, false);
 
@@ -934,6 +965,15 @@ namespace TheLastGift.UI
             screenRect.anchorMax = Vector2.one;
             screenRect.offsetMin = Vector2.zero;
             screenRect.offsetMax = Vector2.zero;
+
+            LastGiftGlobalUIAnimator wrappingAnimator =
+                LastGiftGlobalUIAnimator.Attach(wrappingRoot);
+            if (previousWrappingRoot != null)
+                wrappingAnimator.PlayScreenTransition(previousWrappingRoot);
+            else if (root != null && root.activeSelf)
+                wrappingAnimator.PlayScreenTransition(root, false, true);
+            else
+                wrappingAnimator.PlayScreenTransition(null);
 
             Panel(wrappingRoot.transform, "Затемнение", Vector2.zero, Vector2.one,
                 new Color(0.035f, 0.075f, 0.12f, 0.92f));
@@ -1023,15 +1063,19 @@ namespace TheLastGift.UI
 
         private void BackToGameplay()
         {
-            // Keep the escape route available even if completion could not be processed.
-            if (wrappingRoot != null)
-            {
-                Destroy(wrappingRoot);
-                wrappingRoot = null;
-            }
+            GameObject outgoingWrappingRoot = wrappingRoot;
+            wrappingRoot = null;
 
             if (root != null)
+            {
                 root.SetActive(true);
+                LastGiftGlobalUIAnimator.Attach(root)
+                    .PlayScreenTransition(outgoingWrappingRoot);
+            }
+            else if (outgoingWrappingRoot != null)
+            {
+                Destroy(outgoingWrappingRoot);
+            }
         }
 
         private void FinishGiftWrapping()
@@ -2299,9 +2343,13 @@ namespace TheLastGift.UI
                 new Vector2(0.145f, 0.815f), new Vector2(0.21f, 0.88f), TextAnchor.MiddleCenter);
             ChildLabel(successCard, "✦", 22, gold,
                 new Vector2(0.79f, 0.815f), new Vector2(0.855f, 0.88f), TextAnchor.MiddleCenter);
-            CreateText(successCard, "Эльфам снова можно доверять!", 34, warmCream,
+            Text successHeading = CreateText(successCard, "Эльфам снова можно доверять!", 34, warmCream,
                 new Vector2(0.20f, 0.805f), new Vector2(0.80f, 0.885f),
                 TextAnchor.MiddleCenter, Vector2.zero);
+            LastGiftGlobalUIAnimator successAnimator =
+                successCard.GetComponentInParent<LastGiftGlobalUIAnimator>();
+            if (successAnimator != null)
+                successAnimator.RegisterHeading(successHeading);
 
             // A compact cream inset keeps the result message legible against green.
             Panel(successCard, "Золотая рамка основного текста",
@@ -2522,10 +2570,15 @@ namespace TheLastGift.UI
                     new Vector2(max.x - 0.012f, max.y - 0.012f), TextAnchor.MiddleCenter);
             }
 
-            ChildLabel(parent, title, fontSize, paper,
+            Text heading = ChildLabel(parent, title, fontSize, paper,
                 new Vector2(min.x + sideInset, min.y + 0.015f),
                 new Vector2(max.x - sideInset, max.y - 0.015f),
                 TextAnchor.MiddleCenter);
+            LastGiftGlobalUIAnimator animator =
+                parent.GetComponentInParent<LastGiftGlobalUIAnimator>();
+            if (animator != null)
+                animator.RegisterHeading(heading);
+
             return ribbon;
         }
 
@@ -2648,7 +2701,17 @@ namespace TheLastGift.UI
 
         private Text Label(string value, int size, Color color, Vector2 min, Vector2 max, TextAnchor alignment)
         {
-            return CreateText(root.transform, value, size, color, min, max, alignment, Vector2.zero);
+            Text label = CreateText(root.transform, value, size, color, min, max, alignment, Vector2.zero);
+            if (size >= 24 && value != null && value.Length <= 54
+                && value.IndexOf('\n') < 0 && root != null)
+            {
+                LastGiftGlobalUIAnimator animator =
+                    root.GetComponent<LastGiftGlobalUIAnimator>();
+                if (animator != null)
+                    animator.RegisterHeading(label);
+            }
+
+            return label;
         }
 
         private Text ChildLabel(Transform parent, string value, int size, Color color, Vector2 min, Vector2 max, TextAnchor alignment)

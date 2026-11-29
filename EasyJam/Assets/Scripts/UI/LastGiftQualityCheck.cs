@@ -144,12 +144,9 @@ namespace TheLastGift.UI
                 Destroy(qualityCheckRoot);
             }
 
-            if (wrappingRoot != null)
-            {
-                wrappingRoot.SetActive(false);
-                Destroy(wrappingRoot);
-                wrappingRoot = null;
-            }
+            GameObject outgoingRoot = wrappingRoot != null ? wrappingRoot : root;
+            bool deactivateOutgoingRoot = outgoingRoot != null && outgoingRoot == root;
+            wrappingRoot = null;
 
             qualityCheckCallback = onCompleted;
             qualityTimeRemaining = QualityCheckDuration;
@@ -176,6 +173,11 @@ namespace TheLastGift.UI
             rootRect.anchorMax = Vector2.one;
             rootRect.offsetMin = Vector2.zero;
             rootRect.offsetMax = Vector2.zero;
+
+            LastGiftGlobalUIAnimator.Attach(qualityCheckRoot).PlayScreenTransition(
+                outgoingRoot,
+                !deactivateOutgoingRoot,
+                deactivateOutgoingRoot);
 
             BuildQualityScreenLayout();
             ShowCurrentQualityTask();
@@ -853,6 +855,22 @@ namespace TheLastGift.UI
             if (qualityCheckRoot == null)
                 return;
 
+            LastGiftGlobalUIAnimator animator =
+                qualityCheckRoot.GetComponent<LastGiftGlobalUIAnimator>();
+            if (animator != null)
+            {
+                animator.TransitionOut(FinishQualityCheckPresentationAfterFade);
+                return;
+            }
+
+            FinishQualityCheckPresentationAfterFade();
+        }
+
+        private void FinishQualityCheckPresentationAfterFade()
+        {
+            if (qualityCheckRoot == null)
+                return;
+
             int bonus = qualityBonusForSession;
             Action<int> callback = qualityCheckCallback;
             qualityCheckCallback = null;
@@ -872,6 +890,12 @@ namespace TheLastGift.UI
             {
                 qualityCheckCompletedForOrder = true;
                 qualityCheckBonusCoins = bonus;
+
+                if (root != null)
+                {
+                    root.SetActive(true);
+                    LastGiftGlobalUIAnimator.Attach(root).PlayScreenTransition(null);
+                }
             }
             else
             {
