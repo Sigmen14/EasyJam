@@ -22,7 +22,7 @@ namespace TheLastGift.UI
         private float pressedScale = 0.955f;
 
         [SerializeField, Range(8f, 30f)]
-        private float animationSharpness = 20f;
+        private float animationSharpness = 28f;
 
         private Button button;
         private CanvasGroup canvasGroup;
@@ -32,7 +32,7 @@ namespace TheLastGift.UI
         private bool selected;
         private bool submitPressed;
         private float entranceDelay;
-        private float entranceDuration = 0.38f;
+        private float entranceDuration = 0.23f;
         private float entranceElapsed;
         private float entranceScale = 0.9f;
         private bool entranceStarted;
@@ -186,7 +186,7 @@ namespace TheLastGift.UI
         private IEnumerator SubmitFeedback()
         {
             submitPressed = true;
-            yield return new WaitForSecondsRealtime(0.10f);
+            yield return new WaitForSecondsRealtime(0.07f);
             submitPressed = false;
             submitRoutine = null;
         }
