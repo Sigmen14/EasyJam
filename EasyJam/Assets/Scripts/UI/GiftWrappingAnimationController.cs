@@ -203,7 +203,7 @@ namespace TheLastGift.UI
                 new Vector2(0.645f, 0.19f), new Vector2(0.945f, 0.40f),
                 new Color(0.88f, 0.64f, 0.29f, 0.45f));
             postcardMessage = AddText(postcardGroup.transform, "Послание на открытке",
-                string.Empty, 12, new Color32(82, 52, 36, 255),
+                string.Empty, 14, new Color32(82, 52, 36, 255),
                 new Vector2(0.66f, 0.215f), new Vector2(0.93f, 0.38f));
             AddText(postcardGroup.transform, "Печать на открытке", "✦", 12,
                 new Color32(159, 52, 48, 255),
@@ -654,14 +654,18 @@ namespace TheLastGift.UI
 
             Text[] sparkles = new Text[10];
             Vector2[] positions = new Vector2[10];
+            Transform glow = qualityRoot.Find("Золотое сияние готового подарка");
+            int sparkleStartIndex = glow != null ? glow.GetSiblingIndex() + 1 : qualityRoot.childCount;
+            float giftCenterX = compactLayout ? 0.5f : 0.705f;
+            float giftCenterY = compactLayout ? 0.45f : 0.46f;
             for (int i = 0; i < sparkles.Length; i++)
             {
                 float angle = (i / (float)sparkles.Length) * Mathf.PI * 2f;
-                float radiusX = compactLayout ? 0.23f : 0.17f;
-                float radiusY = compactLayout ? 0.13f : 0.15f;
+                float radiusX = compactLayout ? 0.25f : 0.145f;
+                float radiusY = compactLayout ? 0.14f : 0.15f;
                 Vector2 anchor = new Vector2(
-                    0.5f + Mathf.Cos(angle) * radiusX,
-                    0.46f + Mathf.Sin(angle) * radiusY);
+                    giftCenterX + Mathf.Cos(angle) * radiusX,
+                    giftCenterY + Mathf.Sin(angle) * radiusY);
                 positions[i] = anchor;
                 sparkles[i] = AddText(
                     qualityRoot,
@@ -672,7 +676,7 @@ namespace TheLastGift.UI
                     anchor - new Vector2(0.025f, 0.035f),
                     anchor + new Vector2(0.025f, 0.035f));
                 sparkles[i].transform.SetSiblingIndex(
-                    Mathf.Min(qualityRoot.childCount - 1, 3 + i));
+                    Mathf.Min(qualityRoot.childCount - 1, sparkleStartIndex + i));
             }
 
             yield return Tween(0.50f, t =>
