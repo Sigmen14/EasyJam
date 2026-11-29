@@ -4,6 +4,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using TheLastGift.UI;
 using TheLastGift.Audio;
+using TheLastGift.UI;
 
 namespace TheLastGift.Packing
 {
@@ -488,19 +489,19 @@ namespace TheLastGift.Packing
             GUIUtility.ScaleAroundPivot(new Vector2(titleScale, titleScale), titleRect.center);
             GUI.color = new Color(oldColor.r, oldColor.g, oldColor.b, oldColor.a * titleProgress);
             titleRect.y += titleBob;
-            GUI.Label(titleRect, "ПОСЛЕДНИЙ ПОДАРОК", hudTitleStyle);
+            GUI.Label(titleRect, LastGiftLocalization.Tr("ПОСЛЕДНИЙ ПОДАРОК"), hudTitleStyle);
             GUI.matrix = oldMatrix;
             GUI.color = oldColor;
 
             var cells = CountPlacedCells();
             var placed = CountPlacedPieces();
             GUI.Label(new Rect(panel.x + 12f, panel.y + 35f * fontScale, panel.width - 24f, 38f * fontScale),
-                $"ЯЧЕЙКИ  {cells}/{width * height}     •     ФИГУРЫ  {placed}/{pieces.Count}", hudStyle);
+                LastGiftLocalization.Tr($"ЯЧЕЙКИ  {cells}/{width * height}     •     ФИГУРЫ  {placed}/{pieces.Count}"), hudStyle);
 
             GUI.Label(new Rect(panel.x + 18f, panel.y + 77f * fontScale, panel.width - 36f, 29f * fontScale),
-                "ПОВОРОТ НА 90°:  R  /  ПРОБЕЛ  /  ПРАВАЯ КНОПКА МЫШИ", controlStyle);
+                LastGiftLocalization.Tr("ПОВОРОТ НА 90°:  R  /  ПРОБЕЛ  /  ПРАВАЯ КНОПКА МЫШИ"), controlStyle);
             GUI.Label(new Rect(panel.x + 18f, panel.y + 108f * fontScale, panel.width - 36f, 29f * fontScale),
-                "ВЫНУТЬ ФИГУРУ: ПЕРЕТАЩИ ЗА КРАЙ КОРОБКИ     •     V — ПРОВЕРКА", controlStyle);
+                LastGiftLocalization.Tr("ВЫНУТЬ ФИГУРУ: ПЕРЕТАЩИ ЗА КРАЙ КОРОБКИ     •     V — ПРОВЕРКА"), controlStyle);
         }
 
         private void DrawReturnToShopButton()
@@ -539,7 +540,7 @@ namespace TheLastGift.Packing
                 buttonWidth,
                 buttonHeight);
 
-            if (DrawAnimatedGuiButton("return-to-shop", buttonRect, buttonCaption,
+            if (DrawAnimatedGuiButton("return-to-shop", buttonRect, LastGiftLocalization.Tr(buttonCaption),
                 returnToShopButtonStyle, 0.02f) && !returningToShop)
                 StartCoroutine(ReturnToShopWithFade());
         }
@@ -580,7 +581,7 @@ namespace TheLastGift.Packing
             }
 
             GUI.Label(new Rect(panel.x + 28f, panel.y + 28f * scale, panel.width - 56f, 32f * scale),
-                "ПРАЗДНИЧНЫЙ УСПЕХ", completionKickerStyle);
+                LastGiftLocalization.Tr("ПРАЗДНИЧНЫЙ УСПЕХ"), completionKickerStyle);
             Rect completionTitleRect = new Rect(
                 panel.x + 24f, panel.y + 76f * scale,
                 panel.width - 48f, 58f * scale);
@@ -595,21 +596,21 @@ namespace TheLastGift.Packing
                 oldColor.a * completionProgress);
             completionTitleRect.y += completionHeadingElapsed >= 0.34f
                 ? Mathf.Sin(Time.unscaledTime * 0.78f) * 1.15f : 0f;
-            GUI.Label(completionTitleRect, "ПОЗДРАВЛЯЕМ!", completionTitleStyle);
+            GUI.Label(completionTitleRect, LastGiftLocalization.Tr("ПОЗДРАВЛЯЕМ!"), completionTitleStyle);
             GUI.matrix = oldMatrix;
             GUI.color = oldColor;
             GUI.Label(new Rect(panel.x + 28f, panel.y + 137f * scale, panel.width - 56f, 40f * scale),
-                "КОРОБКА ЗАПОЛНЕНА", completionSubtitleStyle);
+                LastGiftLocalization.Tr("КОРОБКА ЗАПОЛНЕНА"), completionSubtitleStyle);
             GUI.Label(new Rect(panel.x + 42f, panel.y + 183f * scale, panel.width - 84f, 54f * scale),
-                "Все подарки аккуратно уложены.\nНи одной пустой клеточки!", completionBodyStyle);
+                LastGiftLocalization.Tr("Все подарки аккуратно уложены.\nНи одной пустой клеточки!"), completionBodyStyle);
 
             var badge = new Rect(panel.x + panel.width * 0.24f, panel.y + 242f * scale,
                 panel.width * 0.52f, 44f * scale);
-            GUI.Label(badge, $"ИДЕАЛЬНАЯ УПАКОВКА  •  {width * height}/{width * height}", completionKickerStyle);
+            GUI.Label(badge, LastGiftLocalization.Tr($"ИДЕАЛЬНАЯ УПАКОВКА  •  {width * height}/{width * height}"), completionKickerStyle);
 
             var button = new Rect(panel.x + panel.width * 0.18f, panel.y + 296f * scale,
                 panel.width * 0.64f, 44f * scale);
-            if (DrawAnimatedGuiButton("replay", button, "СЫГРАТЬ ЕЩЁ РАЗ",
+            if (DrawAnimatedGuiButton("replay", button, LastGiftLocalization.Tr("СЫГРАТЬ ЕЩЁ РАЗ"),
                 completionButtonStyle, 0.06f))
                 RestartPuzzle();
         }
