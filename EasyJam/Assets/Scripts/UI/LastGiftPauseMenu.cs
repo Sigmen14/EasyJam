@@ -517,15 +517,17 @@ namespace TheLastGift.UI
                 new Vector2(0.56f, 0.285f), new Vector2(0.82f, 0.355f),
                 TextAnchor.MiddleCenter);
 
-            ButtonAtOnParent(parent, "‹", gold, ToggleSettingsLanguage,
+            ButtonAtOnParent(parent, "‹", gold,
+                () => SetSettingsLanguage(LastGiftLanguage.Russian),
                 new Vector2(0.47f, 0.29f), new Vector2(0.55f, 0.35f));
-            ButtonAtOnParent(parent, "›", gold, ToggleSettingsLanguage,
+            ButtonAtOnParent(parent, "›", gold,
+                () => SetSettingsLanguage(LastGiftLanguage.English),
                 new Vector2(0.83f, 0.29f), new Vector2(0.91f, 0.35f));
         }
 
-        private void ToggleSettingsLanguage()
+        private void SetSettingsLanguage(LastGiftLanguage language)
         {
-            LastGiftLocalization.ToggleLanguage();
+            LastGiftLocalization.SetLanguage(language);
             if (languageValueLabel != null)
                 languageValueLabel.text = LastGiftLocalization.CurrentLanguageLabel;
         }
