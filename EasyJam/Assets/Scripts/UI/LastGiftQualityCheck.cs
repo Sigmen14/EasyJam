@@ -299,39 +299,82 @@ namespace TheLastGift.UI
 
             Color giftPaper = GetWrappingPaperColor(selectedPaper);
             Color ribbon = GetWrappingRibbonColor(selectedRibbon);
+            Color side = Color.Lerp(giftPaper, new Color(0.20f, 0.12f, 0.08f, 1f), 0.24f);
+            Color front = Color.Lerp(giftPaper, Color.white, 0.05f);
+            Color top = Color.Lerp(giftPaper, Color.white, 0.18f);
+            Color edge = Color.Lerp(giftPaper, new Color(0.22f, 0.14f, 0.09f, 1f), 0.18f);
+            Color ribbonShadow = Color.Lerp(ribbon, Color.black, 0.18f);
+            Color ribbonHighlight = Color.Lerp(ribbon, Color.white, 0.26f);
 
-            Vector2 boxMin = qualityCompactLayout ? new Vector2(0.35f, 0.315f) : new Vector2(0.60f, 0.305f);
-            Vector2 boxMax = qualityCompactLayout ? new Vector2(0.65f, 0.545f) : new Vector2(0.81f, 0.615f);
-            Vector2 lidMin = qualityCompactLayout ? new Vector2(0.32f, 0.535f) : new Vector2(0.58f, 0.595f);
-            Vector2 lidMax = qualityCompactLayout ? new Vector2(0.68f, 0.605f) : new Vector2(0.83f, 0.685f);
+            Vector2 frontMin = qualityCompactLayout ? new Vector2(0.34f, 0.315f) : new Vector2(0.59f, 0.325f);
+            Vector2 frontMax = qualityCompactLayout ? new Vector2(0.63f, 0.555f) : new Vector2(0.79f, 0.575f);
+            Vector2 sideMin = qualityCompactLayout ? new Vector2(0.61f, 0.335f) : new Vector2(0.775f, 0.345f);
+            Vector2 sideMax = qualityCompactLayout ? new Vector2(0.69f, 0.565f) : new Vector2(0.845f, 0.59f);
+            Vector2 topMin = qualityCompactLayout ? new Vector2(0.32f, 0.545f) : new Vector2(0.57f, 0.56f);
+            Vector2 topMax = qualityCompactLayout ? new Vector2(0.69f, 0.685f) : new Vector2(0.85f, 0.70f);
 
-            Panel(qualityCheckRoot.transform, "Коробка готового подарка", boxMin, boxMax, giftPaper);
-            Panel(qualityCheckRoot.transform, "Крышка подарка", lidMin, lidMax, gold);
+            // The same three-plane construction used by the wrapping preview:
+            // a shaded side, a broad front face and a lighter lid/top plane.
+            Panel(qualityCheckRoot.transform, "Мягкая тень под коробкой",
+                qualityCompactLayout ? new Vector2(0.33f, 0.30f) : new Vector2(0.575f, 0.305f),
+                qualityCompactLayout ? new Vector2(0.70f, 0.35f) : new Vector2(0.86f, 0.355f),
+                new Color(0.18f, 0.10f, 0.07f, 0.20f));
+            Panel(qualityCheckRoot.transform, "Правая объёмная грань подарка",
+                sideMin, sideMax, side);
+            Panel(qualityCheckRoot.transform, "Передняя объёмная грань подарка",
+                frontMin, frontMax, front);
+            Panel(qualityCheckRoot.transform, "Верхняя грань крышки подарка",
+                topMin, topMax, top);
 
-            Vector2 horizontalMin = qualityCompactLayout ? new Vector2(0.35f, 0.415f) : new Vector2(0.60f, 0.445f);
-            Vector2 horizontalMax = qualityCompactLayout ? new Vector2(0.65f, 0.455f) : new Vector2(0.81f, 0.485f);
-            Vector2 verticalMin = qualityCompactLayout ? new Vector2(0.485f, 0.315f) : new Vector2(0.685f, 0.305f);
-            Vector2 verticalMax = qualityCompactLayout ? new Vector2(0.515f, 0.545f) : new Vector2(0.725f, 0.615f);
+            // A slim darker lip makes the lid read as a separate, fitted piece.
+            Panel(qualityCheckRoot.transform, "Передний торец крышки",
+                qualityCompactLayout ? new Vector2(0.34f, 0.535f) : new Vector2(0.59f, 0.55f),
+                qualityCompactLayout ? new Vector2(0.63f, 0.565f) : new Vector2(0.80f, 0.582f),
+                edge);
+            Panel(qualityCheckRoot.transform, "Боковой торец крышки",
+                qualityCompactLayout ? new Vector2(0.62f, 0.55f) : new Vector2(0.785f, 0.565f),
+                qualityCompactLayout ? new Vector2(0.69f, 0.58f) : new Vector2(0.845f, 0.60f),
+                side);
 
-            Panel(qualityCheckRoot.transform, "Горизонтальная лента",
-                horizontalMin, horizontalMax, ribbon);
-            Panel(qualityCheckRoot.transform, "Вертикальная лента",
-                verticalMin, verticalMax, ribbon);
+            // Subtle paper highlights and a couple of printed stars add depth
+            // without competing with the ribbon or the quality-check task.
+            Panel(qualityCheckRoot.transform, "Блик на верхней грани",
+                qualityCompactLayout ? new Vector2(0.34f, 0.665f) : new Vector2(0.59f, 0.68f),
+                qualityCompactLayout ? new Vector2(0.66f, 0.675f) : new Vector2(0.82f, 0.69f),
+                new Color(1f, 1f, 1f, 0.16f));
+            ChildLabel(qualityCheckRoot.transform, "✦", 15,
+                new Color(1f, 0.94f, 0.79f, 0.72f),
+                qualityCompactLayout ? new Vector2(0.36f, 0.37f) : new Vector2(0.61f, 0.38f),
+                qualityCompactLayout ? new Vector2(0.42f, 0.44f) : new Vector2(0.66f, 0.44f),
+                TextAnchor.MiddleCenter);
+            ChildLabel(qualityCheckRoot.transform, "✦", 12,
+                new Color(1f, 0.94f, 0.79f, 0.66f),
+                qualityCompactLayout ? new Vector2(0.56f, 0.46f) : new Vector2(0.74f, 0.47f),
+                qualityCompactLayout ? new Vector2(0.61f, 0.51f) : new Vector2(0.78f, 0.52f),
+                TextAnchor.MiddleCenter);
 
-            Vector2 bowLeftMin = qualityCompactLayout ? new Vector2(0.465f, 0.585f) : new Vector2(0.675f, 0.665f);
-            Vector2 bowLeftMax = qualityCompactLayout ? new Vector2(0.495f, 0.645f) : new Vector2(0.705f, 0.735f);
-            Vector2 bowRightMin = qualityCompactLayout ? new Vector2(0.505f, 0.585f) : new Vector2(0.715f, 0.665f);
-            Vector2 bowRightMax = qualityCompactLayout ? new Vector2(0.535f, 0.645f) : new Vector2(0.745f, 0.735f);
-            RectTransform bowLeft = Panel(qualityCheckRoot.transform, "Лепесток банта слева",
-                bowLeftMin, bowLeftMax, ribbon);
-            bowLeft.localRotation = Quaternion.Euler(0f, 0f, 35f);
-            RectTransform bowRight = Panel(qualityCheckRoot.transform, "Лепесток банта справа",
-                bowRightMin, bowRightMax, ribbon);
-            bowRight.localRotation = Quaternion.Euler(0f, 0f, -35f);
-
-            Vector2 knotMin = qualityCompactLayout ? new Vector2(0.49f, 0.60f) : new Vector2(0.705f, 0.685f);
-            Vector2 knotMax = qualityCompactLayout ? new Vector2(0.51f, 0.63f) : new Vector2(0.725f, 0.715f);
-            Panel(qualityCheckRoot.transform, "Узел банта", knotMin, knotMax, gold);
+            // The ribbon follows the front face and continues over the lid,
+            // so the bow can be placed at the actual crossing on the top.
+            Panel(qualityCheckRoot.transform, "Вертикальная лента на передней грани",
+                qualityCompactLayout ? new Vector2(0.485f, 0.315f) : new Vector2(0.685f, 0.325f),
+                qualityCompactLayout ? new Vector2(0.515f, 0.555f) : new Vector2(0.715f, 0.575f),
+                ribbon);
+            Panel(qualityCheckRoot.transform, "Вертикальная лента на крышке",
+                qualityCompactLayout ? new Vector2(0.485f, 0.565f) : new Vector2(0.685f, 0.58f),
+                qualityCompactLayout ? new Vector2(0.515f, 0.685f) : new Vector2(0.715f, 0.70f),
+                ribbon);
+            Panel(qualityCheckRoot.transform, "Горизонтальная лента на передней грани",
+                qualityCompactLayout ? new Vector2(0.34f, 0.425f) : new Vector2(0.59f, 0.435f),
+                qualityCompactLayout ? new Vector2(0.63f, 0.46f) : new Vector2(0.79f, 0.47f),
+                ribbonShadow);
+            Panel(qualityCheckRoot.transform, "Горизонтальная лента на крышке",
+                qualityCompactLayout ? new Vector2(0.32f, 0.605f) : new Vector2(0.57f, 0.615f),
+                qualityCompactLayout ? new Vector2(0.69f, 0.635f) : new Vector2(0.85f, 0.65f),
+                ribbonHighlight);
+            Panel(qualityCheckRoot.transform, "Блик на вертикальной ленте",
+                qualityCompactLayout ? new Vector2(0.489f, 0.32f) : new Vector2(0.689f, 0.33f),
+                qualityCompactLayout ? new Vector2(0.495f, 0.55f) : new Vector2(0.695f, 0.57f),
+                new Color(1f, 1f, 1f, 0.20f));
 
             Vector2 giftLabelMin = qualityCompactLayout ? new Vector2(0.31f, 0.255f) : new Vector2(0.57f, 0.255f);
             Vector2 giftLabelMax = qualityCompactLayout ? new Vector2(0.69f, 0.295f) : new Vector2(0.84f, 0.295f);
@@ -362,22 +405,22 @@ namespace TheLastGift.UI
             {
                 case GiftQualityTask.Ribbon:
                 {
-                    qualityTaskHint.text = "ПОПРАВЬ ЛЕНТУ";
-                    qualityTaskDescription.text = "Перетащи ленту в золотую отметку на подарке.";
+                    qualityTaskHint.text = "ПОПРАВЬ БАНТИК";
+                    qualityTaskDescription.text = "Перетащи бантик на пересечение лент сверху крышки.";
                     Vector2 targetMin = qualityCompactLayout
-                        ? (qualitySmallScreen ? new Vector2(0.43f, 0.315f) : new Vector2(0.485f, 0.315f))
-                        : (qualitySmallScreen ? new Vector2(0.65f, 0.305f) : new Vector2(0.685f, 0.305f));
+                        ? new Vector2(0.465f, 0.625f)
+                        : new Vector2(0.675f, 0.625f);
                     Vector2 targetMax = qualityCompactLayout
-                        ? (qualitySmallScreen ? new Vector2(0.57f, 0.545f) : new Vector2(0.515f, 0.545f))
-                        : (qualitySmallScreen ? new Vector2(0.76f, 0.615f) : new Vector2(0.725f, 0.615f));
-                    qualityTaskTarget = Panel(qualityCheckRoot.transform, "Цель для ленты",
-                        targetMin, targetMax, new Color(1f, 0.82f, 0.35f, 0.40f));
+                        ? new Vector2(0.535f, 0.695f)
+                        : new Vector2(0.745f, 0.695f);
+                    qualityTaskTarget = Panel(qualityCheckRoot.transform, "Место для бантика на крышке",
+                        targetMin, targetMax, new Color(1f, 0.86f, 0.45f, 0.18f));
                     qualityTaskTargetImage = qualityTaskTarget.GetComponent<Image>();
 
-                    qualityTaskHandle = CreateQualityDragItem("Лента для подарка", "ЛЕНТА",
+                    qualityTaskHandle = CreateQualityDragItem("Бантик для подарка", "БАНТИК",
                         GiftQualityTask.Ribbon,
                         qualityCompactLayout ? new Vector2(0.22f, 0.43f) : new Vector2(0.525f, 0.46f),
-                        qualityCompactLayout ? new Vector2(138f, 104f) : new Vector2(162f, 122f),
+                        qualityCompactLayout ? new Vector2(120f, 92f) : new Vector2(134f, 104f),
                         GetWrappingRibbonColor(selectedRibbon));
                     qualityTaskItem = qualityTaskHandle.transform as RectTransform;
                     break;
@@ -406,23 +449,21 @@ namespace TheLastGift.UI
 
                 case GiftQualityTask.Seal:
                 {
-                    qualityTaskHint.text = "ЗАКЛЕЙ УПАКОВКУ";
-                    qualityTaskDescription.text = "Нажми на золотую отметку или проведи по ней.";
+                    qualityTaskHint.text = "ЗАКЛЕЙ СТЫК КРЫШКИ";
+                    qualityTaskDescription.text = "Нажми на отметку, чтобы закрепить скотч на ребре коробки.";
                     Vector2 targetMin = qualityCompactLayout
-                        ? (qualitySmallScreen ? new Vector2(0.43f, 0.405f) : new Vector2(0.44f, 0.415f))
-                        : new Vector2(0.65f, qualitySmallScreen ? 0.435f : 0.445f);
+                        ? new Vector2(0.465f, 0.535f)
+                        : new Vector2(0.665f, 0.545f);
                     Vector2 targetMax = qualityCompactLayout
-                        ? (qualitySmallScreen ? new Vector2(0.57f, 0.475f) : new Vector2(0.56f, 0.455f))
-                        : new Vector2(0.76f, qualitySmallScreen ? 0.505f : 0.485f);
-                    qualityTaskTarget = Panel(qualityCheckRoot.transform, "Отмеченный участок для скотча",
-                        targetMin, targetMax, new Color(1f, 0.78f, 0.28f, 0.80f));
+                        ? new Vector2(0.535f, 0.615f)
+                        : new Vector2(0.755f, 0.625f);
+                    qualityTaskTarget = Panel(qualityCheckRoot.transform, "Место скотча на стыке крышки",
+                        targetMin, targetMax, new Color(1f, 0.86f, 0.48f, 0.20f));
                     qualityTaskTargetImage = qualityTaskTarget.GetComponent<Image>();
                     qualityTaskTargetImage.raycastTarget = true;
                     qualityTaskHandle = qualityTaskTarget.gameObject.AddComponent<LastGiftQualityDragHandle>();
-                    qualityTaskHandle.Initialize(this, GiftQualityTask.Ribbon, true);
+                    qualityTaskHandle.Initialize(this, GiftQualityTask.Seal, true);
                     qualityTaskItem = qualityTaskTarget;
-                    ChildLabel(qualityTaskTarget, "СКОТЧ", 18, brown,
-                        Vector2.zero, Vector2.one, TextAnchor.MiddleCenter).raycastTarget = false;
                     GetQualityAnimator()?.PlayTapeApplication(qualityTaskTarget, qualityCompactLayout);
                     break;
                 }
@@ -664,13 +705,6 @@ namespace TheLastGift.UI
             qualityTaskStatus.text = "ОТЛИЧНО! Последний штрих на месте.";
             LastGiftAudioManager.PlaySfx(LastGiftSoundEffect.GiftPacked);
 
-            if (qualityTaskTargetImage != null)
-            {
-                Color completeColor = qualityTaskTargetImage.color;
-                completeColor.a = 1f;
-                qualityTaskTargetImage.color = completeColor;
-            }
-
             GiftQualityTask completedTask = qualityTaskSequence[qualityTaskIndex];
             if (completedTask == GiftQualityTask.Postcard)
             {
@@ -684,17 +718,32 @@ namespace TheLastGift.UI
             }
             else if (completedTask == GiftQualityTask.Seal)
             {
-                // The highlighted tape area becomes part of the finished package.
+                // The adhesive remains, while the temporary interaction marker disappears.
                 GetQualityAnimator()?.PlayTapePress();
+                if (qualityTaskTarget != null)
+                    Destroy(qualityTaskTarget.gameObject);
                 qualityTaskTarget = null;
                 qualityTaskItem = null;
             }
             else
             {
+                // Dock the actual draggable bow on the ribbon crossing, rather than
+                // leaving a generic target tile or hiding the bow after the snap.
+                if (qualityTaskItem != null && qualityTaskTarget != null)
+                {
+                    qualityTaskItem.anchorMin = qualityTaskTarget.anchorMin;
+                    qualityTaskItem.anchorMax = qualityTaskTarget.anchorMax;
+                    qualityTaskItem.offsetMin = Vector2.zero;
+                    qualityTaskItem.offsetMax = Vector2.zero;
+                    qualityTaskItem.sizeDelta = Vector2.zero;
+                    qualityTaskItem.anchoredPosition = Vector2.zero;
+                    qualityTaskItem.SetAsLastSibling();
+                    GetQualityAnimator()?.PlayRibbonFinish(qualityTaskItem);
+                }
                 if (qualityTaskTarget != null)
-                    GetQualityAnimator()?.PlayRibbonFinish(qualityTaskTarget);
-                if (qualityTaskItem != null)
-                    qualityTaskItem.gameObject.SetActive(false);
+                    Destroy(qualityTaskTarget.gameObject);
+                qualityTaskTarget = null;
+                qualityTaskItem = null;
             }
 
             qualityTaskHandle = null;
