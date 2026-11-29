@@ -477,6 +477,9 @@ namespace TheLastGift.UI
             portrait.anchorMax = Vector2.one;
             portrait.offsetMin = Vector2.zero;
             portrait.offsetMax = Vector2.zero;
+            AspectRatioFitter portraitAspect = portraitObject.AddComponent<AspectRatioFitter>();
+            portraitAspect.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
+            portraitAspect.aspectRatio = 1f;
             portraitGroup = portraitObject.GetComponent<CanvasGroup>();
             portraitGroup.alpha = 0f;
 
