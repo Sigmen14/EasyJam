@@ -1,7 +1,6 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Reflection;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -222,46 +221,18 @@ namespace TheLastGift.UI
             if (button.transition == Selectable.Transition.None)
                 button.transition = Selectable.Transition.ColorTint;
 
-            // PR #29 adds its own richer hover/press component. Reuse it when
-            // that version is present rather than stacking two scale controllers.
-            Component existingHover = button.GetComponent("LastGiftButtonHover");
+            // PR #29's button controller already owns hover/press scaling.
+            // Reuse it directly so a button never receives two scale animators.
+            LastGiftButtonHover existingHover = button.GetComponent<LastGiftButtonHover>();
             if (existingHover != null)
             {
-                MethodInfo playEntrance = existingHover.GetType().GetMethod(
-                    "PlayEntrance",
-                    BindingFlags.Instance | BindingFlags.Public,
-                    null,
-                    new[] { typeof(float), typeof(float) },
-                    null);
+                CanvasGroup existingGroup = button.GetComponent<CanvasGroup>();
+                bool alreadyRevealing = existingGroup != null
+                    && existingGroup.alpha < 0.98f
+                    && !existingGroup.interactable;
 
-                if (playEntrance != null)
-                {
-                    CanvasGroup existingGroup = button.GetComponent<CanvasGroup>();
-                    bool alreadyRevealing = existingGroup != null
-                        && existingGroup.alpha < 0.98f
-                        && !existingGroup.interactable;
-
-                    if (!alreadyRevealing)
-                        playEntrance.Invoke(existingHover, new object[] { delay, ButtonDuration });
-                    return;
-                }
-
-                // The main branch's earlier hover-only component is superseded by
-                // the shared handler so press feedback and stagger are consistent.
-                Vector3 originalScale = button.transform.localScale;
-                FieldInfo scaleField = existingHover.GetType().GetField(
-                    "baseScale", BindingFlags.Instance | BindingFlags.NonPublic);
-                if (scaleField != null && scaleField.FieldType == typeof(Vector3))
-                    originalScale = (Vector3)scaleField.GetValue(existingHover);
-
-                Behaviour legacyBehaviour = existingHover as Behaviour;
-                if (legacyBehaviour != null)
-                    legacyBehaviour.enabled = false;
-
-                LastGiftGlobalButtonMotion motion = button.GetComponent<LastGiftGlobalButtonMotion>();
-                if (motion == null)
-                    motion = button.gameObject.AddComponent<LastGiftGlobalButtonMotion>();
-                motion.PlayEntrance(originalScale, delay, ButtonDuration);
+                if (!alreadyRevealing)
+                    existingHover.PlayEntrance(delay, ButtonDuration);
                 return;
             }
 

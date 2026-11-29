@@ -2340,9 +2340,13 @@ namespace TheLastGift.UI
                 new Vector2(0.145f, 0.815f), new Vector2(0.21f, 0.88f), TextAnchor.MiddleCenter);
             ChildLabel(successCard, "✦", 22, gold,
                 new Vector2(0.79f, 0.815f), new Vector2(0.855f, 0.88f), TextAnchor.MiddleCenter);
-            CreateText(successCard, "Эльфам снова можно доверять!", 34, warmCream,
+            Text successHeading = CreateText(successCard, "Эльфам снова можно доверять!", 34, warmCream,
                 new Vector2(0.20f, 0.805f), new Vector2(0.80f, 0.885f),
                 TextAnchor.MiddleCenter, Vector2.zero);
+            LastGiftGlobalUIAnimator successAnimator =
+                successCard.GetComponentInParent<LastGiftGlobalUIAnimator>();
+            if (successAnimator != null)
+                successAnimator.RegisterHeading(successHeading);
 
             // A compact cream inset keeps the result message legible against green.
             Panel(successCard, "Золотая рамка основного текста",
