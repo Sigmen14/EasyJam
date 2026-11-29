@@ -719,6 +719,7 @@ namespace TheLastGift.UI
             qualityCheckBonusCoins = 0;
             qualityCheckCallback = null;
             qualityCheckCelebrating = false;
+            qualityAnimator = null;
 
             if (qualityCheckRoot != null)
             {
