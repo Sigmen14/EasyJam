@@ -28,6 +28,13 @@ namespace TheLastGift.UI
         private Text speakerLabel;
         private Text bodyLabel;
 
+        private Image portraitBackdrop;
+        private Image portraitCoat;
+        private Image portraitScarf;
+        private Image portraitFace;
+        private Image portraitHair;
+        private Image portraitBeard;
+
         private sealed class CharacterRig
         {
             public RectTransform Root;
@@ -85,6 +92,7 @@ namespace TheLastGift.UI
         public bool IsTyping { get; private set; }
         public bool IsVisible { get; private set; }
         private bool completeAfterTransition;
+        private bool characterActingEnabled = true;
 
         /// <summary>
         /// Connects the controller-owned UI objects to the shared animation.
@@ -96,6 +104,7 @@ namespace TheLastGift.UI
             Text dialogueLabel,
             RectTransform continuePrompt,
             RectTransform portraitArea,
+            bool enableCharacterActing = true,
             RectTransform existingBoy = null,
             RectTransform existingShopkeeper = null)
         {
@@ -103,6 +112,7 @@ namespace TheLastGift.UI
             speakerLabel = nameLabel;
             bodyLabel = dialogueLabel;
             prompt = continuePrompt;
+            characterActingEnabled = enableCharacterActing;
 
             if (panel == null || speakerLabel == null || bodyLabel == null || prompt == null)
             {
@@ -117,7 +127,12 @@ namespace TheLastGift.UI
             promptGroup = GetOrAddCanvasGroup(prompt.gameObject);
             promptTargetPosition = prompt.anchoredPosition;
 
-            if (existingBoy != null || existingShopkeeper != null)
+            if (!characterActingEnabled)
+            {
+                if (portraitArea != null)
+                    BuildStaticPortrait(portraitArea);
+            }
+            else if (existingBoy != null || existingShopkeeper != null)
             {
                 EnsurePortraitSprites();
                 externalCharacters = true;
@@ -346,19 +361,29 @@ namespace TheLastGift.UI
             if (speakerChanged)
             {
                 yield return Fade(speakerGroup, speakerGroup.alpha, 0f, fadeDuration);
+                if (!characterActingEnabled && portraitGroup != null)
+                    yield return Fade(portraitGroup, portraitGroup.alpha, 0f, fadeDuration);
 
                 currentSpeaker = speaker;
                 speakerLabel.text = currentSpeaker.ToUpperInvariant();
                 ApplyPortraitPalette(currentSpeaker);
-                yield return AnimateCharacterFocus(currentSpeaker, 0.26f);
 
-                if (portrait != null)
+                if (characterActingEnabled)
                 {
-                    portrait.localScale = Vector3.one;
-                    portrait.localRotation = Quaternion.identity;
+                    yield return AnimateCharacterFocus(currentSpeaker, 0.26f);
+                }
+                else if (portrait != null)
+                {
+                    portrait.localScale = Vector3.one * 0.94f;
+                    portrait.localRotation = Quaternion.Euler(0f, 0f, -3f);
                 }
 
                 yield return Fade(speakerGroup, 0f, 1f, 0.18f);
+                if (!characterActingEnabled && portraitGroup != null)
+                {
+                    portraitGroup.alpha = 0f;
+                    yield return RevealPortraitSwap();
+                }
             }
 
             bodyLabel.text = string.Empty;
@@ -378,6 +403,26 @@ namespace TheLastGift.UI
             }
 
             lineRoutine = null;
+        }
+
+        private IEnumerator RevealPortraitSwap()
+        {
+            const float duration = 0.24f;
+            float elapsed = 0f;
+            while (elapsed < duration && portrait != null)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                float t = Smooth01(elapsed / duration);
+                portraitGroup.alpha = t;
+                portrait.localScale = Vector3.one * Mathf.Lerp(0.94f, 1.025f, t);
+                portrait.localRotation = Quaternion.Euler(0f, 0f, Mathf.Lerp(-3f, 0f, t));
+                yield return null;
+            }
+
+            if (portrait != null)
+                portrait.localScale = Vector3.one;
+            if (portraitGroup != null)
+                portraitGroup.alpha = 1f;
         }
 
         private IEnumerator TypeLine()
@@ -1006,6 +1051,154 @@ namespace TheLastGift.UI
                 rig.LeftBrow.localRotation = Quaternion.Euler(0f, 0f, rig.HeadTilt * -0.16f);
             if (rig.RightBrow != null)
                 rig.RightBrow.localRotation = Quaternion.Euler(0f, 0f, rig.HeadTilt * 0.16f);
+        }
+
+        private void BuildStaticPortrait(RectTransform portraitArea)
+        {
+            EnsurePortraitSprites();
+
+            GameObject portraitObject = new GameObject("Портрет говорящего",
+                typeof(RectTransform), typeof(CanvasGroup));
+            portraitObject.transform.SetParent(portraitArea, false);
+            portrait = portraitObject.GetComponent<RectTransform>();
+            portrait.anchorMin = Vector2.zero;
+            portrait.anchorMax = Vector2.one;
+            portrait.offsetMin = Vector2.zero;
+            portrait.offsetMax = Vector2.zero;
+            AspectRatioFitter portraitAspect = portraitObject.AddComponent<AspectRatioFitter>();
+            portraitAspect.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
+            portraitAspect.aspectRatio = 1f;
+            portraitGroup = portraitObject.GetComponent<CanvasGroup>();
+            portraitGroup.alpha = 0f;
+
+            portraitBackdrop = AddPortraitImage(portrait, "Фон портрета",
+                Vector2.zero, Vector2.one, whiteSprite, new Color32(43, 74, 59, 255));
+            AddPortraitImage(portrait, "Золотая внутренняя рамка",
+                new Vector2(0.035f, 0.035f), new Vector2(0.965f, 0.965f),
+                whiteSprite, new Color32(221, 177, 95, 255));
+            AddPortraitImage(portrait, "Подложка портрета",
+                new Vector2(0.065f, 0.065f), new Vector2(0.935f, 0.935f),
+                whiteSprite, new Color32(67, 87, 74, 255));
+
+            portraitCoat = AddPortraitImage(portrait, "Плечи и пальто",
+                new Vector2(0.10f, 0.02f), new Vector2(0.90f, 0.48f),
+                whiteSprite, new Color32(48, 91, 67, 255));
+            portraitScarf = AddPortraitImage(portrait, "Рождественский шарф",
+                new Vector2(0.20f, 0.37f), new Vector2(0.80f, 0.51f),
+                whiteSprite, new Color32(164, 52, 48, 255));
+            AddPortraitImage(portrait, "Шея",
+                new Vector2(0.38f, 0.39f), new Vector2(0.62f, 0.63f),
+                circleSprite, new Color32(230, 177, 139, 255));
+            portraitFace = AddPortraitImage(portrait, "Лицо",
+                new Vector2(0.22f, 0.43f), new Vector2(0.78f, 0.94f),
+                circleSprite, new Color32(236, 184, 145, 255));
+            portraitHair = AddPortraitImage(portrait, "Причёска",
+                new Vector2(0.18f, 0.72f), new Vector2(0.82f, 1.00f),
+                circleSprite, new Color32(86, 59, 46, 255));
+            portraitBeard = AddPortraitImage(portrait, "Борода",
+                new Vector2(0.31f, 0.40f), new Vector2(0.69f, 0.58f),
+                circleSprite, new Color32(105, 91, 78, 0));
+            AddPortraitImage(portrait, "Левый глаз",
+                new Vector2(0.37f, 0.62f), new Vector2(0.42f, 0.68f),
+                circleSprite, new Color32(55, 42, 37, 255));
+            AddPortraitImage(portrait, "Правый глаз",
+                new Vector2(0.58f, 0.62f), new Vector2(0.63f, 0.68f),
+                circleSprite, new Color32(55, 42, 37, 255));
+        }
+
+        private void ApplyPortraitPalette(string speaker)
+        {
+            if (characterActingEnabled)
+            {
+                CharacterRig actor = GetSpeakingCharacter(speaker);
+                if (actor == null)
+                    return;
+
+                string message = (pendingText ?? string.Empty).ToLowerInvariant();
+                bool positive = message.Contains("подар") || message.Contains("шарф")
+                    || message.Contains("успею") || message.Contains("рада")
+                    || message.Contains("спасибо") || message.Contains("скидк");
+                bool worried = message.Contains("мама") || message.Contains("мам")
+                    || message.Contains("холод") || message.Contains("смен")
+                    || message.Contains("не хватает") || message.Contains("не по карману");
+
+                if (actor.IsBoy)
+                {
+                    actor.HeadTilt = positive ? 5f : worried ? -10f : 1f;
+                    actor.LeftGestureAngle = positive ? -25f : worried ? -3f : -12f;
+                    actor.RightGestureAngle = positive ? 25f : worried ? 3f : 12f;
+                    actor.GestureDuration = positive ? 1.55f : worried ? 0.8f : 0.95f;
+                }
+                else
+                {
+                    actor.HeadTilt = 2.5f;
+                    actor.LeftGestureAngle = message.Contains("скидк") || message.Contains("давай") ? -30f : -13f;
+                    actor.RightGestureAngle = message.Contains("скидк") || message.Contains("давай") ? 16f : 13f;
+                    actor.GestureDuration = 1.7f;
+                }
+
+                actor.GestureStartedAt = Time.unscaledTime;
+                return;
+            }
+
+            if (portraitFace == null)
+                return;
+
+            string normalized = (speaker ?? string.Empty).ToLowerInvariant();
+            bool isBoy = normalized.Contains("миша") || normalized.Contains("мальчик");
+            bool isShopkeeper = normalized.Contains("хозяин") || normalized.Contains("лавки");
+
+            if (isBoy)
+            {
+                portraitBackdrop.color = new Color32(72, 102, 91, 255);
+                portraitCoat.color = new Color32(49, 91, 75, 255);
+                portraitScarf.color = new Color32(170, 53, 49, 255);
+                portraitFace.color = new Color32(236, 184, 145, 255);
+                portraitHair.color = new Color32(88, 59, 45, 255);
+                portraitBeard.color = new Color32(105, 91, 78, 0);
+            }
+            else if (isShopkeeper)
+            {
+                portraitBackdrop.color = new Color32(77, 89, 73, 255);
+                portraitCoat.color = new Color32(45, 76, 57, 255);
+                portraitScarf.color = new Color32(220, 205, 174, 255);
+                portraitFace.color = new Color32(222, 169, 132, 255);
+                portraitHair.color = new Color32(168, 164, 148, 255);
+                portraitBeard.color = new Color32(133, 129, 116, 255);
+            }
+            else
+            {
+                portraitBackdrop.color = new Color32(71, 89, 97, 255);
+                portraitCoat.color = new Color32(63, 83, 91, 255);
+                portraitScarf.color = new Color32(210, 170, 92, 255);
+                portraitFace.color = new Color32(236, 184, 145, 255);
+                portraitHair.color = new Color32(104, 79, 57, 255);
+                portraitBeard.color = new Color32(105, 91, 78, 0);
+            }
+        }
+
+        private Image AddPortraitImage(
+            Transform parent,
+            string objectName,
+            Vector2 anchorMin,
+            Vector2 anchorMax,
+            Sprite sprite,
+            Color color)
+        {
+            GameObject imageObject = new GameObject(objectName, typeof(RectTransform), typeof(Image));
+            imageObject.transform.SetParent(parent, false);
+
+            RectTransform rect = imageObject.GetComponent<RectTransform>();
+            rect.anchorMin = anchorMin;
+            rect.anchorMax = anchorMax;
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
+
+            Image image = imageObject.GetComponent<Image>();
+            image.sprite = sprite;
+            image.color = color;
+            image.raycastTarget = false;
+            return image;
         }
 
         private void EnsurePortraitSprites()
