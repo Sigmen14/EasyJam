@@ -88,6 +88,7 @@ public sealed class OrderProgressionUIAdapter : MonoBehaviour
         ApplyWorkshopDecorations();
 
         progression.OrderStarted += HandleOrderStarted;
+        progression.CustomersArrived += HandleCustomersArrived;
         progression.OrderQueueChanged += HandleOrderQueueChanged;
         progression.OrderQueueTimerChanged += HandleOrderQueueTimerChanged;
         progression.OrderCompleted += HandleOrderCompleted;
@@ -100,6 +101,7 @@ public sealed class OrderProgressionUIAdapter : MonoBehaviour
         if (progression != null)
         {
             progression.OrderStarted -= HandleOrderStarted;
+            progression.CustomersArrived -= HandleCustomersArrived;
             progression.OrderQueueChanged -= HandleOrderQueueChanged;
             progression.OrderQueueTimerChanged -= HandleOrderQueueTimerChanged;
             progression.OrderCompleted -= HandleOrderCompleted;
@@ -125,6 +127,8 @@ public sealed class OrderProgressionUIAdapter : MonoBehaviour
         bool restart = progression.IsCompleted;
         if (restart)
             ResetRandomEventState();
+
+        LastGiftShopAtmosphere.BeginCampaign();
 
         if (!storyCampaignActive || story == null)
         {
@@ -163,6 +167,7 @@ public sealed class OrderProgressionUIAdapter : MonoBehaviour
         eventSchedule.Reset();
         boyReturnShown = false;
         endingSequencePending = false;
+        LastGiftShopAtmosphere.ResetCampaign();
 
         if (ui != null)
         {
@@ -183,12 +188,48 @@ public sealed class OrderProgressionUIAdapter : MonoBehaviour
     {
         pendingQualityBonus = 0;
         pendingCustomerReactionTier = CustomerReactionTier.Standard;
-        LastGiftAudioManager.PlaySfx(LastGiftSoundEffect.NewOrder);
+
+        // In the non-queue flow OrderStarted is the real arrival event. In queue
+        // mode arrivals are reported separately when FillWaitingOrderQueue adds them.
+        if (progression != null && !progression.OrderQueueEnabled)
+        {
+            LastGiftShopAtmosphere.NotifyCustomerArrival();
+            LastGiftAudioManager.PlaySfx(LastGiftSoundEffect.NewOrder);
+        }
+
+        UpdateShopAtmosphereProgress();
         ApplyWorkshopDecorations();
         ApplyOrderAssignmentToUI(ui.SetProgressionOrder, order,
             progression.CurrentDay, progression.CurrentOrderNumber,
             progression.CurrentCoins, progression.TotalReputationEarned, showSecretWish);
         ui.SetActiveOrderQueueEntry(progression.ActiveQueueEntry);
+    }
+
+    private void HandleCustomersArrived(int count)
+    {
+        if (count <= 0)
+            return;
+
+        LastGiftShopAtmosphere.NotifyCustomerArrival();
+        LastGiftAudioManager.PlaySfx(LastGiftSoundEffect.NewOrder);
+    }
+
+    private void UpdateShopAtmosphereProgress()
+    {
+        if (progression == null || progression.Campaign == null
+            || progression.Campaign.Days == null)
+            return;
+
+        int totalOrders = 0;
+        for (int i = 0; i < progression.Campaign.Days.Count; i++)
+        {
+            OrderDayDefinition campaignDay = progression.Campaign.Days[i];
+            if (campaignDay != null && campaignDay.Orders != null)
+                totalOrders += campaignDay.Orders.Count;
+        }
+
+        LastGiftShopAtmosphere.SetCampaignProgress(
+            progression.TotalOrdersCompleted, totalOrders);
     }
 
     private void HandleOrderQueueChanged(IReadOnlyList<OrderQueueEntry> entries)
@@ -292,6 +333,8 @@ public sealed class OrderProgressionUIAdapter : MonoBehaviour
             ui.PackingFeedback("Заказ не выполнен. Проверь подарки и попробуй ещё раз.", false);
             return;
         }
+
+        UpdateShopAtmosphereProgress();
 
         int eventBonus = 0;
         if (urgentWrappingBonusActive)
@@ -497,6 +540,7 @@ public sealed class OrderProgressionUIAdapter : MonoBehaviour
 
     private void HandleDayCompleted(DaySummaryData summary)
     {
+        UpdateShopAtmosphereProgress();
         ui.SetProgressionBalance(summary.CurrentBalance, progression.TotalReputationEarned);
         if (!storyCampaignActive || progression.Campaign == null || progression.Campaign.Days.Count > 1)
             ui.DayEnd(summary.OrdersCompleted, summary.CoinsEarned);
@@ -504,6 +548,7 @@ public sealed class OrderProgressionUIAdapter : MonoBehaviour
 
     private void HandleGameCompleted(GameSummaryData summary)
     {
+        UpdateShopAtmosphereProgress();
         ui.SetProgressionBalance(summary.FinalCoins, summary.ReputationEarned);
         ui.FinalScreen(summary);
 

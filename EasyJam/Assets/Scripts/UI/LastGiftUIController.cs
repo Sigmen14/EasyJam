@@ -429,6 +429,8 @@ namespace TheLastGift.UI
             else
                 background.transform.SetAsFirstSibling();
 
+            LastGiftShopAtmosphere.AttachToScreen(root.transform);
+
             // A slim wooden frame keeps the art visible while preserving a
             // clear edge around the customer, packing and gift panels.
             Panel(root.transform, "Рамка — верх", new Vector2(0f, 0.986f), new Vector2(1f, 1f), wood);

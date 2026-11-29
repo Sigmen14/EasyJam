@@ -76,6 +76,7 @@ namespace TheLastGift.UI
                 return;
 
             ui = uiController;
+            LastGiftShopAtmosphere.ApplyEndingMood(true);
             LastGiftAudioManager.PlayMusic(LastGiftMusicTheme.Ending, 1.8f);
             canvas = ui.GetComponentInChildren<Canvas>(true);
             if (canvas == null)
