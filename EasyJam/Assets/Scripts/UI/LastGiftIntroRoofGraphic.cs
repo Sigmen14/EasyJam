@@ -21,11 +21,13 @@ namespace TheLastGift.UI
             new Vector2(0.5f, -0.5f)
         };
 
+#if UNITY_EDITOR
         protected override void OnValidate()
         {
             base.OnValidate();
             SetVerticesDirty();
         }
+#endif
 
         protected override void OnPopulateMesh(VertexHelper vertexHelper)
         {
