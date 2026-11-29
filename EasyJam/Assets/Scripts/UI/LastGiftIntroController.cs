@@ -63,9 +63,13 @@ namespace TheLastGift.UI
         private bool exiting;
         private bool awaitingStoryAdvance;
         private int storyBeatIndex;
+        private RectTransform introSafeArea;
         private RectTransform storyPanel;
+        private RectTransform storyPortraitArea;
+        private Text storySpeakerText;
         private Text storyText;
         private RectTransform continuePromptRoot;
+        private LastGiftDialogueAnimator dialogueAnimator;
 
         private sealed class SnowParticle
         {
@@ -117,7 +121,11 @@ namespace TheLastGift.UI
             if (awaitingStoryAdvance)
             {
                 if (keyboard != null && keyboard.spaceKey.wasPressedThisFrame)
-                    ContinueStory();
+                {
+                    // The first press completes the typewriter; a second press advances the beat.
+                    if (dialogueAnimator == null || !dialogueAnimator.CompleteTyping())
+                        ContinueStory();
+                }
 
                 // Keep the current shot and its line on screen until the player is ready.
                 return;
@@ -687,43 +695,61 @@ namespace TheLastGift.UI
         private void BuildStoryCaptions()
         {
             RectTransform canvasRect = transform.Find("Intro Canvas") as RectTransform;
-            storyPanel = CreateRect(canvasRect, "Story dialogue panel",
-                new Vector2(0f, -322f), new Vector2(1320f, 142f));
-            AddImage(storyPanel, "Story panel gold frame", Vector2.zero,
-                new Vector2(1320f, 142f), new Color32(208, 164, 91, 242));
-            AddImage(storyPanel, "Story panel wooden surface", Vector2.zero,
-                new Vector2(1308f, 130f), new Color32(48, 39, 36, 245));
-            AddImage(storyPanel, "Story panel inner surface", Vector2.zero,
-                new Vector2(1288f, 110f), new Color32(73, 58, 49, 248));
+            Rect safePixels = Screen.safeArea;
+            Vector2 safeMin = new Vector2(
+                Mathf.Clamp01(safePixels.xMin / Mathf.Max(1f, Screen.width)),
+                Mathf.Clamp01(safePixels.yMin / Mathf.Max(1f, Screen.height)));
+            Vector2 safeMax = new Vector2(
+                Mathf.Clamp01(safePixels.xMax / Mathf.Max(1f, Screen.width)),
+                Mathf.Clamp01(safePixels.yMax / Mathf.Max(1f, Screen.height)));
 
-            storyText = AddText(storyPanel, "Story dialogue text", string.Empty, 29,
-                Vector2.zero, new Vector2(1210f, 86f), new Color32(250, 239, 218, 255),
-                TextAnchor.MiddleCenter, FontStyle.Bold);
-            storyPanel.gameObject.SetActive(false);
+            introSafeArea = CreateAnchoredRect(canvasRect, "Intro dialogue safe area", safeMin, safeMax);
+            storyPanel = CreateAnchoredRect(introSafeArea, "Story dialogue panel",
+                new Vector2(0.025f, 0.06f), new Vector2(0.975f, 0.405f));
+            AddAnchoredImage(storyPanel, "Story panel gold frame",
+                Vector2.zero, Vector2.one, new Color32(208, 164, 91, 248));
+            AddAnchoredImage(storyPanel, "Story panel wooden surface",
+                new Vector2(0.008f, 0.025f), new Vector2(0.992f, 0.975f),
+                new Color32(48, 39, 36, 250));
+            AddAnchoredImage(storyPanel, "Story panel inner surface",
+                new Vector2(0.018f, 0.055f), new Vector2(0.982f, 0.945f),
+                new Color32(73, 58, 49, 252));
+
+            storyPortraitArea = CreateAnchoredRect(storyPanel, "Story portrait area",
+                new Vector2(0.035f, 0.14f), new Vector2(0.18f, 0.86f));
+            storySpeakerText = AddAnchoredText(storyPanel, "Story speaker name", string.Empty, 27,
+                new Vector2(0.205f, 0.69f), new Vector2(0.955f, 0.90f),
+                new Color32(250, 224, 179, 255), TextAnchor.MiddleLeft, FontStyle.Bold);
+            storyText = AddAnchoredText(storyPanel, "Story dialogue text", string.Empty, 29,
+                new Vector2(0.205f, 0.25f), new Vector2(0.955f, 0.67f),
+                new Color32(250, 239, 218, 255), TextAnchor.MiddleLeft, FontStyle.Bold);
         }
 
         private void BuildSkipPrompt()
         {
-            continuePromptRoot = CreateRect(transform.Find("Intro Canvas"),
-                "Space continue prompt", new Vector2(0f, -468f), new Vector2(500f, 54f));
-            AddImage(continuePromptRoot, "Continue prompt gold frame", Vector2.zero,
-                new Vector2(500f, 54f), new Color32(208, 164, 91, 238));
-            AddImage(continuePromptRoot, "Continue prompt wooden plaque", Vector2.zero,
-                new Vector2(492f, 46f), new Color32(55, 45, 41, 245));
-            AddText(continuePromptRoot, "Continue prompt label", "ПРОБЕЛ — продолжить", 20,
-                Vector2.zero, new Vector2(470f, 40f), new Color32(250, 232, 199, 255),
-                TextAnchor.MiddleCenter, FontStyle.Bold);
-            continuePromptRoot.gameObject.SetActive(false);
+            continuePromptRoot = CreateAnchoredRect(introSafeArea, "Space continue prompt",
+                new Vector2(0.29f, 0.008f), new Vector2(0.71f, 0.052f));
+            AddAnchoredImage(continuePromptRoot, "Continue prompt gold frame",
+                Vector2.zero, Vector2.one, new Color32(208, 164, 91, 242));
+            AddAnchoredImage(continuePromptRoot, "Continue prompt wooden plaque",
+                new Vector2(0.012f, 0.12f), new Vector2(0.988f, 0.88f),
+                new Color32(55, 45, 41, 250));
+            AddAnchoredText(continuePromptRoot, "Continue prompt label", "ПРОБЕЛ — продолжить", 20,
+                new Vector2(0.02f, 0.12f), new Vector2(0.98f, 0.88f),
+                new Color32(250, 232, 199, 255), TextAnchor.MiddleCenter, FontStyle.Bold);
+
+            dialogueAnimator = gameObject.AddComponent<LastGiftDialogueAnimator>();
+            dialogueAnimator.Initialize(storyPanel, storySpeakerText, storyText,
+                continuePromptRoot, storyPortraitArea);
         }
 
         private void BuildSkipButton()
         {
-            RectTransform canvasRect = transform.Find("Intro Canvas") as RectTransform;
-            RectTransform buttonRoot = CreateRect(canvasRect, "Skip intro button",
-                new Vector2(820f, 470f), new Vector2(230f, 68f));
+            RectTransform buttonRoot = CreateAnchoredRect(introSafeArea, "Skip intro button",
+                new Vector2(0.82f, 0.91f), new Vector2(0.985f, 0.985f));
 
-            Image background = AddImage(buttonRoot, "Skip button background",
-                Vector2.zero, new Vector2(230f, 68f), new Color32(153, 45, 43, 250));
+            Image background = AddAnchoredImage(buttonRoot, "Skip button background",
+                Vector2.zero, Vector2.one, new Color32(153, 45, 43, 250));
             background.raycastTarget = true;
 
             Button button = buttonRoot.gameObject.AddComponent<Button>();
@@ -738,9 +764,9 @@ namespace TheLastGift.UI
             button.onClick.AddListener(() => LastGiftAudioManager.PlaySfx(LastGiftSoundEffect.UiClick));
             button.onClick.AddListener(SkipIntro);
 
-            AddText(buttonRoot, "Skip button label", "ПРОПУСТИТЬ", 20,
-                Vector2.zero, new Vector2(210f, 52f), new Color32(255, 242, 220, 255),
-                TextAnchor.MiddleCenter, FontStyle.Bold);
+            AddAnchoredText(buttonRoot, "Skip button label", "ПРОПУСТИТЬ", 20,
+                new Vector2(0.04f, 0.10f), new Vector2(0.96f, 0.90f),
+                new Color32(255, 242, 220, 255), TextAnchor.MiddleCenter, FontStyle.Bold);
         }
 
         private void UpdateCamera()
@@ -808,15 +834,14 @@ namespace TheLastGift.UI
 
         private void ShowStoryBeat(int index)
         {
-            if (storyText == null || index < 0 || index >= StoryBeats.Length)
+            if (storyText == null || index < 0 || index >= StoryBeats.Length || dialogueAnimator == null)
                 return;
 
             LastGiftAudioManager.PlaySfx(LastGiftSoundEffect.DialogueAdvance);
-            storyText.text = StoryBeats[index];
-            if (storyPanel != null)
-                storyPanel.gameObject.SetActive(true);
-            if (continuePromptRoot != null)
-                continuePromptRoot.gameObject.SetActive(true);
+            string speaker = index == 0 ? "Рассказчик"
+                : index == 1 || index == 5 ? "Хозяин лавки"
+                : "Миша";
+            dialogueAnimator.Show(speaker, StoryBeats[index]);
         }
 
         private void ContinueStory()
@@ -826,11 +851,8 @@ namespace TheLastGift.UI
 
             awaitingStoryAdvance = false;
             storyBeatIndex++;
-
-            if (storyPanel != null)
-                storyPanel.gameObject.SetActive(false);
-            if (continuePromptRoot != null)
-                continuePromptRoot.gameObject.SetActive(false);
+            if (dialogueAnimator != null)
+                dialogueAnimator.Hide();
         }
 
         private void SkipIntro()
@@ -876,6 +898,60 @@ namespace TheLastGift.UI
         private static float Smooth01(float value)
         {
             return Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(value));
+        }
+
+        private RectTransform CreateAnchoredRect(Transform parent, string objectName,
+            Vector2 anchorMin, Vector2 anchorMax)
+        {
+            GameObject child = new GameObject(objectName, typeof(RectTransform));
+            RectTransform rect = child.GetComponent<RectTransform>();
+            rect.SetParent(parent, false);
+            rect.anchorMin = anchorMin;
+            rect.anchorMax = anchorMax;
+            rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
+            return rect;
+        }
+
+        private Image AddAnchoredImage(Transform parent, string objectName,
+            Vector2 anchorMin, Vector2 anchorMax, Color color)
+        {
+            RectTransform rect = CreateAnchoredRect(parent, objectName, anchorMin, anchorMax);
+            Image image = rect.gameObject.AddComponent<Image>();
+            image.sprite = whiteSprite;
+            image.color = color;
+            image.raycastTarget = false;
+            return image;
+        }
+
+        private Text AddAnchoredText(Transform parent, string objectName, string value, int fontSize,
+            Vector2 anchorMin, Vector2 anchorMax, Color color, TextAnchor alignment, FontStyle style)
+        {
+            RectTransform rect = CreateAnchoredRect(parent, objectName, anchorMin, anchorMax);
+            Text label = rect.gameObject.AddComponent<Text>();
+            label.font = GetIntroFont();
+            CanvasScaler scaler = introCanvas != null ? introCanvas.GetComponent<CanvasScaler>() : null;
+            float canvasScaleFactor = GetIntroCanvasScaleFactor(introCanvas, scaler);
+            int minimumCanvasSize = Mathf.CeilToInt(25f / canvasScaleFactor);
+            int readableFontSize = Mathf.Max(minimumCanvasSize, fontSize);
+            if (label.font != null)
+                label.font.RequestCharactersInTexture(
+                    "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдеёжзийклмнопрстуфхцчшщъыьэюя" + value,
+                    readableFontSize,
+                    style);
+            label.text = value;
+            label.fontSize = readableFontSize;
+            label.color = color;
+            label.alignment = alignment;
+            label.fontStyle = style;
+            label.horizontalOverflow = HorizontalWrapMode.Wrap;
+            label.verticalOverflow = VerticalWrapMode.Truncate;
+            label.resizeTextForBestFit = false;
+            label.raycastTarget = false;
+            label.supportRichText = false;
+            label.lineSpacing = 1.12f;
+            return label;
         }
 
         private RectTransform CreateRect(Transform parent, string objectName, Vector2 position, Vector2 size)
