@@ -953,12 +953,15 @@ namespace TheLastGift.UI
             float gesture = rig.GestureDuration <= 0f ? 0f
                 : Mathf.Clamp01(1f - (now - rig.GestureStartedAt) / rig.GestureDuration);
             float idleWave = Mathf.Sin(now * 1.7f + rig.Phase) * 1.4f;
+            float speechGesture = rig.IsSpeaking
+                ? Mathf.Sin(now * 4.2f + rig.Phase) * 5.2f
+                : 0f;
             if (rig.LeftArm != null)
                 rig.LeftArm.localRotation = Quaternion.Euler(0f, 0f,
-                    rig.LeftArmBaseAngle + rig.LeftGestureAngle * gesture + idleWave);
+                    rig.LeftArmBaseAngle + rig.LeftGestureAngle * gesture + idleWave + speechGesture);
             if (rig.RightArm != null)
                 rig.RightArm.localRotation = Quaternion.Euler(0f, 0f,
-                    rig.RightArmBaseAngle + rig.RightGestureAngle * gesture - idleWave);
+                    rig.RightArmBaseAngle + rig.RightGestureAngle * gesture - idleWave - speechGesture * 0.82f);
             if (rig.LeftHand != null)
                 rig.LeftHand.localRotation = rig.LeftArm != null ? rig.LeftArm.localRotation : Quaternion.identity;
             if (rig.RightHand != null)
