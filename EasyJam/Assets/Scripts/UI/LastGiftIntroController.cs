@@ -596,11 +596,6 @@ namespace TheLastGift.UI
             AddImage(boyRoot, "Boy face", new Vector2(0f, 102f), new Vector2(69f, 75f), skin, softCircleSprite);
             AddImage(boyRoot, "Boy hair", new Vector2(0f, 132f), new Vector2(77f, 35f),
                 new Color32(91, 62, 47, 255), softCircleSprite);
-            AddPolygon(boyRoot, "Boy winter hat", new Vector2(0f, 153f), new Vector2(88f, 65f),
-                new[] { new Vector2(-0.5f, -0.45f), new Vector2(-0.3f, 0.45f), new Vector2(0.28f, 0.5f), new Vector2(0.5f, -0.45f) },
-                new Color32(164, 54, 49, 255));
-            AddImage(boyRoot, "Boy hat pompom", new Vector2(10f, 190f), new Vector2(18f, 18f),
-                new Color32(245, 236, 218, 255), softCircleSprite);
 
             // Clear, high-contrast facial features remain readable at the final camera scale.
             AddImage(boyRoot, "Boy left cheek", new Vector2(-23f, 87f), new Vector2(12f, 8f),
@@ -635,6 +630,23 @@ namespace TheLastGift.UI
                 new Color32(206, 177, 133, 255));
             AddImage(boyRoot, "Letter wax seal", new Vector2(54f, -13f), new Vector2(11f, 11f),
                 new Color32(165, 48, 45, 255), softCircleSprite);
+
+            // Draw the hat last with standard UI Images so it stays visible above the hair.
+            // The broad brim sits across the forehead; the pompom overlaps the crown's tip.
+            Image hatCrown = AddImage(boyRoot, "Boy winter hat crown",
+                new Vector2(-1f, 164f), new Vector2(78f, 38f),
+                new Color32(164, 54, 49, 255));
+            hatCrown.rectTransform.localRotation = Quaternion.Euler(0f, 0f, -8f);
+            Image hatBrim = AddImage(boyRoot, "Boy winter hat brim",
+                new Vector2(0f, 146f), new Vector2(91f, 13f),
+                new Color32(126, 39, 38, 255));
+            hatBrim.rectTransform.localRotation = Quaternion.Euler(0f, 0f, -2f);
+            Image hatPompom = AddImage(boyRoot, "Boy hat pompom",
+                new Vector2(34f, 181f), new Vector2(19f, 19f),
+                new Color32(245, 236, 218, 255), softCircleSprite);
+            hatCrown.transform.SetAsLastSibling();
+            hatBrim.transform.SetAsLastSibling();
+            hatPompom.transform.SetAsLastSibling();
         }
 
         private void BuildSnowfall()
