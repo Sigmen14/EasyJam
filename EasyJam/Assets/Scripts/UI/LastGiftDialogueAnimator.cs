@@ -82,6 +82,7 @@ namespace TheLastGift.UI
         private Vector2 promptTargetPosition;
         private string currentSpeaker;
         private string pendingText = string.Empty;
+        private string pendingSpeaker = string.Empty;
         private Coroutine typingRoutine;
         private Coroutine lineRoutine;
         private Coroutine entranceRoutine;
@@ -177,6 +178,7 @@ namespace TheLastGift.UI
             IsTyping = true;
             currentSpeaker = speaker ?? string.Empty;
             pendingText = message ?? string.Empty;
+            pendingSpeaker = speaker ?? string.Empty;
 
             panel.gameObject.SetActive(true);
             panel.anchoredPosition = panelTargetPosition + Vector2.down * Mathf.Max(92f, panel.rect.height * 0.46f);
@@ -245,16 +247,19 @@ namespace TheLastGift.UI
             if (!IsTyping)
                 return false;
 
-            if (lineRoutine != null)
-            {
-                // A Space during the speaker cross-fade is remembered and applied
-                // after the new speaker and text have finished transitioning.
-                completeAfterTransition = true;
-                return true;
-            }
-
+            // Do not make the player wait for speaker/portrait cross-fades.
+            // A single Space resolves the pending line immediately.
+            StopRoutine(ref lineRoutine);
             StopRoutine(ref typingRoutine);
+            completeAfterTransition = false;
+            currentSpeaker = pendingSpeaker;
+            speakerLabel.text = currentSpeaker.ToUpperInvariant();
+            ApplyPortraitPalette(currentSpeaker);
+            speakerGroup.alpha = 1f;
             bodyLabel.text = pendingText;
+            bodyGroup.alpha = 1f;
+            if (portraitGroup != null)
+                portraitGroup.alpha = 1f;
             IsTyping = false;
             SetActorsTalking(false);
             return true;
