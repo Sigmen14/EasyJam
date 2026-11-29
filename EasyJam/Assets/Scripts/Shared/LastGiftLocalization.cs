@@ -393,6 +393,17 @@ namespace TheLastGift.UI
                 "Текущая попытка будет завершена. Ты сможешь начать новую игру из главного меню.", "The current run will end. You can start a new game from the main menu.",
                 "Зимнее чудо", "Winter wonder",
 
+                "Настройки", "Settings",
+                "Главное меню", "Main Menu",
+                "ПАУЗА", "PAUSE",
+                "ОСТАТЬСЯ", "STAY",
+                "Перепутанные подарки", "Mixed-up gifts",
+                "Происшествие завершено", "Incident Complete",
+                "Итоги рождественской кампании", "Christmas Campaign Results",
+                "Проверка качества подарка", "Gift Quality Check",
+                "Миша? Ты принёс мне подарок?", "Misha? Did you bring me a gift?",
+                "Какой красивый шарф! Я сейчас его надену...", "What a beautiful scarf! I'll put it on now...",
+
                 // Customer feedback, rewards, and daily summary.
                 "Заказ выполнен", "Order Completed",
                 "Заказ выполнен!", "ORDER COMPLETED!",
