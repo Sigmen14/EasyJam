@@ -708,8 +708,10 @@ namespace TheLastGift.UI
                 Mathf.Clamp01(safePixels.yMax / Mathf.Max(1f, Screen.height)));
 
             introSafeArea = CreateAnchoredRect(canvasRect, "Intro dialogue safe area", safeMin, safeMax);
+            // Keep the opening captions in a compact lower strip so the
+            // characters and Christmas shop remain visible during each shot.
             storyPanel = CreateAnchoredRect(introSafeArea, "Story dialogue panel",
-                new Vector2(0.025f, 0.06f), new Vector2(0.975f, 0.405f));
+                new Vector2(0.025f, 0.045f), new Vector2(0.975f, 0.235f));
             AddAnchoredImage(storyPanel, "Story panel gold frame",
                 Vector2.zero, Vector2.one, new Color32(208, 164, 91, 248));
             AddAnchoredImage(storyPanel, "Story panel wooden surface",
