@@ -3231,20 +3231,21 @@ namespace TheLastGift.UI
             Vector2 bodyMax = isOrderSuccess
                 ? new Vector2(0.925f, 0.79f)
                 : new Vector2(isTutorial ? 0.965f : 0.925f, isTutorial ? 0.82f : 0.70f);
-            // The final card has no body copy, so extend its cream surface almost
-            // across the full inner board area to keep every seam between the wooden
-            // layers covered, while leaving a clear gap below the header ribbon.
-            Vector2 insetMin = isFinalGift
-                ? new Vector2(0.018f, 0.018f)
-                : bodyMin - new Vector2(0.018f, 0.015f);
-            Vector2 insetMax = isFinalGift
-                ? new Vector2(0.982f, 0.81f)
-                : bodyMax + new Vector2(0.018f, 0.012f);
-            FestivePanel(card, "Светлая область текста — " + title,
-                insetMin, insetMax, cream);
-
+            // Create the text backing only when the card actually contains body copy.
+            // The final-gift screen intentionally has no body text; leaving its old
+            // cream text panel in place creates an empty white rectangle behind the
+            // ending artwork.
             if (!string.IsNullOrEmpty(body))
             {
+                Vector2 insetMin = isFinalGift
+                    ? new Vector2(0.018f, 0.018f)
+                    : bodyMin - new Vector2(0.018f, 0.015f);
+                Vector2 insetMax = isFinalGift
+                    ? new Vector2(0.982f, 0.81f)
+                    : bodyMax + new Vector2(0.018f, 0.012f);
+                FestivePanel(card, "Светлая область текста — " + title,
+                    insetMin, insetMax, cream);
+
                 CreateText(card, body, isTutorial ? 24 : 27, brown,
                     bodyMin, bodyMax, TextAnchor.MiddleCenter, Vector2.zero);
             }
