@@ -57,6 +57,13 @@ namespace TheLastGift.UI
             entranceScale = 1f;
             transform.localScale = baseScale;
 
+            // A disabled menu button must not keep submit feedback running.
+            if (submitRoutine != null)
+            {
+                StopCoroutine(submitRoutine);
+                submitRoutine = null;
+            }
+
             if (entranceGroup != null)
             {
                 entranceGroup.alpha = 1f;
@@ -159,8 +166,17 @@ namespace TheLastGift.UI
 
         public void OnSubmit(BaseEventData eventData)
         {
+            // EventSystem callbacks can arrive while a screen is being switched
+            // and this button is already inactive.
+            if (!isActiveAndEnabled)
+                return;
+
             if (submitRoutine != null)
+            {
                 StopCoroutine(submitRoutine);
+                submitRoutine = null;
+            }
+
             submitRoutine = StartCoroutine(AnimateSubmitPress());
         }
 

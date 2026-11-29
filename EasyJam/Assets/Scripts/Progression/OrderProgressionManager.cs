@@ -71,6 +71,7 @@ public class OrderProgressionManager : MonoBehaviour
 
     public event Action<IReadOnlyList<OrderQueueEntry>> OrderQueueChanged;
     public event Action<IReadOnlyList<OrderQueueEntry>> OrderQueueTimerChanged;
+    public event Action<int> CustomersArrived;
     public event Action<GiftOrderDefinition, bool> OrderStarted;
     public event Action<OrderCompletionData> OrderCompleted;
     public event Action<DaySummaryData> DayCompleted;
@@ -584,6 +585,7 @@ public class OrderProgressionManager : MonoBehaviour
         if (!orderQueueEnabled || CurrentDayData == null || CurrentDayData.Orders == null)
             return;
 
+        int addedCustomers = 0;
         while (waitingOrders.Count < maxWaitingOrders
             && nextQueueOrderIndex < CurrentDayData.Orders.Count)
         {
@@ -608,8 +610,12 @@ public class OrderProgressionManager : MonoBehaviour
             float initialWaitSeconds = (candidateIndex % maxWaitingOrders) * 12f;
             waitingOrders.Add(new OrderQueueEntry(candidate, candidateIndex + 1,
                 isUrgent, urgentOrderDeadlineSeconds, urgentOrderBonusCoins, initialWaitSeconds));
+            addedCustomers++;
             nextQueueOrderIndex++;
         }
+
+        if (addedCustomers > 0)
+            CustomersArrived?.Invoke(addedCustomers);
     }
 
     private bool HasCompletedOrdersBefore(int orderIndexToCheck)

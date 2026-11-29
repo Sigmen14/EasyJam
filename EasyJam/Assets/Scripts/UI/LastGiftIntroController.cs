@@ -557,26 +557,41 @@ namespace TheLastGift.UI
         private void BuildShopkeeper()
         {
             Color32 skin = new Color32(225, 168, 126, 255);
-            AddImage(worldRoot, "Shopkeeper body", new Vector2(-330f, -5f), new Vector2(82f, 135f),
-                new Color32(45, 82, 65, 255));
+            Color32 coat = new Color32(45, 82, 65, 255);
+
+            AddImage(worldRoot, "Shopkeeper body", new Vector2(-330f, -5f), new Vector2(82f, 135f), coat);
             AddImage(worldRoot, "Shopkeeper apron", new Vector2(-330f, -28f), new Vector2(55f, 84f),
                 new Color32(238, 220, 181, 255));
-            AddImage(worldRoot, "Shopkeeper neck", new Vector2(-330f, 70f), new Vector2(30f, 34f), skin, softCircleSprite);
-            AddImage(worldRoot, "Shopkeeper head", new Vector2(-330f, 118f), new Vector2(84f, 84f), skin, softCircleSprite);
+
+            // Arms are added after the torso so their outer halves remain visible.
+            // Their shoulders overlap the coat edge to avoid a detached, floating look.
+            RectTransform leftArm = CreateRect(worldRoot, "Shopkeeper left arm",
+                new Vector2(-363f, 40f), new Vector2(28f, 100f));
+            leftArm.pivot = new Vector2(0.5f, 0.9f);
+            leftArm.localRotation = Quaternion.Euler(0f, 0f, 18f);
+            AddImage(leftArm, "Shopkeeper left sleeve", Vector2.zero, new Vector2(25f, 104f), coat);
+            AddImage(leftArm, "Shopkeeper left hand", new Vector2(0f, -52f),
+                new Vector2(22f, 20f), skin);
+
+            shopkeeperArm = CreateRect(worldRoot, "Shopkeeper moving arm",
+                new Vector2(-297f, 40f), new Vector2(28f, 100f));
+            shopkeeperArm.pivot = new Vector2(0.5f, 0.9f);
+            AddImage(shopkeeperArm, "Shopkeeper sleeve", Vector2.zero, new Vector2(25f, 104f), coat);
+            AddImage(shopkeeperArm, "Shopkeeper hand", new Vector2(0f, -52f),
+                new Vector2(22f, 20f), skin);
+
+            // A short, squared neck connects the head to the collar without a floating round shape.
+            AddImage(worldRoot, "Shopkeeper neck", new Vector2(-330f, 76f), new Vector2(22f, 27f), skin);
+            AddImage(worldRoot, "Shopkeeper head", new Vector2(-330f, 118f), new Vector2(84f, 84f),
+                skin, softCircleSprite);
             AddImage(worldRoot, "Shopkeeper hair", new Vector2(-330f, 154f), new Vector2(91f, 44f),
                 new Color32(72, 50, 41, 255), softCircleSprite);
-            AddImage(worldRoot, "Shopkeeper face", new Vector2(-330f, 106f), new Vector2(68f, 56f), skin, softCircleSprite);
+            AddImage(worldRoot, "Shopkeeper face", new Vector2(-330f, 106f), new Vector2(68f, 56f),
+                skin, softCircleSprite);
             AddImage(worldRoot, "Shopkeeper left eye", new Vector2(-347f, 112f), new Vector2(6f, 6f),
                 new Color32(61, 46, 39, 255), softCircleSprite);
             AddImage(worldRoot, "Shopkeeper right eye", new Vector2(-318f, 112f), new Vector2(6f, 6f),
                 new Color32(61, 46, 39, 255), softCircleSprite);
-            // The arm's top pivot is embedded in the shopkeeper's right shoulder.
-            shopkeeperArm = CreateRect(worldRoot, "Shopkeeper moving arm",
-                new Vector2(-291f, 42f), new Vector2(32f, 108f));
-            shopkeeperArm.pivot = new Vector2(0.5f, 0.9f);
-            AddImage(shopkeeperArm, "Shopkeeper sleeve", Vector2.zero, new Vector2(27f, 112f),
-                new Color32(45, 82, 65, 255));
-            AddImage(shopkeeperArm, "Shopkeeper hand", new Vector2(0f, -56f), new Vector2(25f, 24f), skin, softCircleSprite);
         }
 
         private void BuildBoy()
@@ -596,11 +611,6 @@ namespace TheLastGift.UI
             AddImage(boyRoot, "Boy face", new Vector2(0f, 102f), new Vector2(69f, 75f), skin, softCircleSprite);
             AddImage(boyRoot, "Boy hair", new Vector2(0f, 132f), new Vector2(77f, 35f),
                 new Color32(91, 62, 47, 255), softCircleSprite);
-            AddPolygon(boyRoot, "Boy winter hat", new Vector2(0f, 153f), new Vector2(88f, 65f),
-                new[] { new Vector2(-0.5f, -0.45f), new Vector2(-0.3f, 0.45f), new Vector2(0.28f, 0.5f), new Vector2(0.5f, -0.45f) },
-                new Color32(164, 54, 49, 255));
-            AddImage(boyRoot, "Boy hat pompom", new Vector2(28f, 180f), new Vector2(18f, 18f),
-                new Color32(245, 236, 218, 255), softCircleSprite);
 
             // Clear, high-contrast facial features remain readable at the final camera scale.
             AddImage(boyRoot, "Boy left cheek", new Vector2(-23f, 87f), new Vector2(12f, 8f),
@@ -635,6 +645,8 @@ namespace TheLastGift.UI
                 new Color32(206, 177, 133, 255));
             AddImage(boyRoot, "Letter wax seal", new Vector2(54f, -13f), new Vector2(11f, 11f),
                 new Color32(165, 48, 45, 255), softCircleSprite);
+
+            // 
         }
 
         private void BuildSnowfall()

@@ -1129,12 +1129,14 @@ namespace TheLastGift.UI
             }
             else if (isShopkeeper)
             {
-                portraitBackdrop.color = new Color32(77, 89, 73, 255);
-                portraitCoat.color = new Color32(45, 76, 57, 255);
-                portraitScarf.color = new Color32(220, 205, 174, 255);
-                portraitFace.color = new Color32(222, 169, 132, 255);
-                portraitHair.color = new Color32(168, 164, 148, 255);
-                portraitBeard.color = new Color32(133, 129, 116, 255);
+                // Match the shopkeeper in the intro scene: dark brown hair, no beard,
+                // warm skin and the same deep green coat with a light apron.
+                portraitBackdrop.color = new Color32(67, 87, 74, 255);
+                portraitCoat.color = new Color32(45, 82, 65, 255);
+                portraitScarf.color = new Color32(238, 220, 181, 255);
+                portraitFace.color = new Color32(225, 168, 126, 255);
+                portraitHair.color = new Color32(72, 50, 41, 255);
+                portraitBeard.color = new Color32(105, 91, 78, 0);
             }
             else
             {
