@@ -269,9 +269,9 @@ namespace TheLastGift.Packing
             Line(t, 122, 72, 143, 39, 12, outline);
             Line(t, 122, 72, 143, 39, 8, skin);
             Circle(t, 48, 34, 11, outline);
-            Circle(t, 48, 34, 7, red);
+            Circle(t, 48, 34, 7, dress);
             Circle(t, 145, 34, 11, outline);
-            Circle(t, 145, 34, 7, red);
+            Circle(t, 145, 34, 7, dress);
 
             Triangle(t, 96, 106, 44, 27, 148, 27, outline, outline);
             Triangle(t, 96, 101, 49, 33, 143, 33, dress, dress);
