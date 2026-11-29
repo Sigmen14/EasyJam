@@ -136,9 +136,17 @@ namespace TheLastGift.UI
             if (!finalCardShown && !skipRequested && waitingForCaption
                 && Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame)
             {
-                if (dialogueAnimator != null)
+                // First Space instantly finishes the typewriter (including an
+                // in-progress speaker transition); the next Space advances the line.
+                // This prevents a key press from both revealing and skipping a line.
+                if (dialogueAnimator != null && dialogueAnimator.IsTyping)
+                {
                     dialogueAnimator.CompleteTyping();
-                captionAdvanceRequested = true;
+                }
+                else
+                {
+                    captionAdvanceRequested = true;
+                }
             }
 
             // Freeze the scene and snow while a caption is waiting for the player.
@@ -408,7 +416,7 @@ namespace TheLastGift.UI
         {
             RectTransform plaque = CreateCenteredRect(streetGroup,
                 "Деревянная табличка ЗАКРЫТО над дверью",
-                new Vector2(0.615f, 0.655f), new Vector2(174f, 48f));
+                new Vector2(0.615f, 0.685f), new Vector2(174f, 48f));
             AddImage(plaque, "Основа деревянной таблички", whiteSprite,
                 new Color32(74, 43, 31, 255), false);
 
@@ -1404,18 +1412,18 @@ namespace TheLastGift.UI
                 goodEnding ? WarmCream : new Color32(205, 211, 216, 255));
 
             CreateText(card, "Название игры", "THE LAST GIFT",
-                43, Burgundy, new Vector2(0.20f, 0.78f), new Vector2(0.80f, 0.87f),
+                43, Burgundy, new Vector2(0.20f, 0.73f), new Vector2(0.80f, 0.82f),
                 TextAnchor.MiddleCenter);
             CreateText(card, "Название концовки", goodEnding ? "A CHRISTMAS MIRACLE" : "ПОСЛЕДНЕЕ РОЖДЕСТВО",
-                28, Evergreen, new Vector2(0.20f, 0.72f), new Vector2(0.80f, 0.78f),
+                28, Evergreen, new Vector2(0.20f, 0.67f), new Vector2(0.80f, 0.73f),
                 TextAnchor.MiddleCenter);
             if (!goodEnding)
                 CreateText(card, "Метка плохой концовки", "ПЛОХАЯ КОНЦОВКА",
-                    23, Burgundy, new Vector2(0.30f, 0.67f), new Vector2(0.70f, 0.72f),
+                    23, Burgundy, new Vector2(0.30f, 0.62f), new Vector2(0.70f, 0.67f),
                     TextAnchor.MiddleCenter);
             CreateText(card, "Рождественский орнамент",
                 "✦     ❄     ✧     ❄     ✦",
-                22, Burgundy, new Vector2(0.28f, 0.625f), new Vector2(0.72f, 0.665f),
+                22, Burgundy, new Vector2(0.28f, 0.575f), new Vector2(0.72f, 0.615f),
                 TextAnchor.MiddleCenter);
 
             RectTransform quoteRoot = CreateGroup(card, "Главная мысль", new Vector2(0.5f, 0.51f));
