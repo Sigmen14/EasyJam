@@ -566,12 +566,14 @@ namespace TheLastGift.UI
 
             int totalOrders = Mathf.Max(0, campaignSummary.OrdersTotal);
             int completedOrders = Mathf.Clamp(campaignSummary.OrdersCompleted, 0, totalOrders);
-            int dissatisfiedCustomers = Mathf.Max(0, campaignSummary.DissatisfiedCustomers);
-            string orders = totalOrders > 0
-                ? "За день завершено заказов: " + completedOrders + " из " + totalOrders + "."
-                : "Часть заказов так и не была закончена.";
-            return orders + " Недовольных покупателей: " + dissatisfiedCustomers
-                + ". Ошибки подорвали доверие, а выручки больше не хватает, чтобы держать лавку открытой.";
+            int totalCustomers = Mathf.Max(0,
+                campaignSummary.SatisfiedCustomers + campaignSummary.DissatisfiedCustomers);
+            return "Итоги смены:\n"
+                + "Заказы выполнены: " + completedOrders + " из " + totalOrders + ". "
+                + "Покупатели довольны: " + campaignSummary.SatisfiedCustomers + " из " + totalCustomers + ".\n"
+                + "Неудачных попыток упаковки: " + campaignSummary.FailedOrderAttempts + ". "
+                + "Плохо выполненных заказов: " + campaignSummary.PoorlyExecutedOrders + ". "
+                + "Репутация лавки: " + campaignSummary.ReputationEarned + ".";
         }
 
         private IEnumerator PlayBadEndingSequence()
@@ -579,7 +581,7 @@ namespace TheLastGift.UI
             yield return WaitForCaption("Рассказчик",
                 "Вечер 24 декабря. Лавка почти опустела. На витрине лежит незаконченный шарф, который хозяин обещал Мише к Рождеству.");
             yield return WaitForCaption("Хозяин лавки",
-                "После жалоб и возвратов покупатели перестали нам доверять. Посмотри на пустую кассу...");
+                "Ошибки в упаковке и незаконченные заказы подорвали доверие к лавке. Теперь касса почти пуста.");
             yield return OwnerLooksAtRegister();
             yield return WaitForCaption("Рассказчик", BuildBadEndingRecapLine());
 
@@ -605,8 +607,6 @@ namespace TheLastGift.UI
             yield return WaitForCaption("Рассказчик",
                 "Миша уходит без подарка. Хозяин остаётся один в пустой лавке.");
             yield return OwnerClosesShop();
-            if (badShopStatusText != null)
-                badShopStatusText.text = "ЗАКРЫТО";
             yield return WaitForCaption("Рассказчик",
                 "Хозяин гасит гирлянды, гасит свет и закрывает дверь в последний раз.");
             yield return CrossToStreet();
