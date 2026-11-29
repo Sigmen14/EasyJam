@@ -286,8 +286,8 @@ namespace TheLastGift.UI
             captionPortraitArea = CreateRect(
                 captionUiRoot,
                 "Сцена персонажей финальной заставки",
-                new Vector2(0f, 0.25f),
-                new Vector2(1f, 0.77f));
+                new Vector2(0f, 0.29f),
+                new Vector2(1f, 0.81f));
             captionPortraitArea.SetAsFirstSibling();
 
             captionSpeakerText = CreateText(
