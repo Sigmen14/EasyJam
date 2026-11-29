@@ -184,6 +184,10 @@ namespace TheLastGift.UI
             Dictionary<string, string> reverse = new Dictionary<string, string>();
             foreach (KeyValuePair<string, string> pair in RussianToEnglish)
             {
+                // The game title is intentionally kept in English in both languages.
+                if (string.Equals(pair.Value, "THE LAST GIFT", StringComparison.Ordinal))
+                    continue;
+
                 if (!reverse.ContainsKey(pair.Value))
                     reverse.Add(pair.Value, pair.Key);
             }
