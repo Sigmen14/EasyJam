@@ -66,13 +66,6 @@ namespace TheLastGift.UI
         private Coroutine characterMotionRoutine;
         private bool externalCharacters;
 
-        private Image portraitBackdrop;
-        private Image portraitCoat;
-        private Image portraitScarf;
-        private Image portraitFace;
-        private Image portraitHair;
-        private Image portraitBeard;
-
         private Sprite whiteSprite;
         private Sprite circleSprite;
         private Texture2D whiteTexture;
@@ -387,26 +380,6 @@ namespace TheLastGift.UI
             lineRoutine = null;
         }
 
-        private IEnumerator RevealPortraitSwap()
-        {
-            const float duration = 0.24f;
-            float elapsed = 0f;
-            while (elapsed < duration && portrait != null)
-            {
-                elapsed += Time.unscaledDeltaTime;
-                float t = Smooth01(elapsed / duration);
-                portraitGroup.alpha = t;
-                portrait.localScale = Vector3.one * Mathf.Lerp(0.94f, 1.025f, t);
-                portrait.localRotation = Quaternion.Euler(0f, 0f, Mathf.Lerp(-3f, 0f, t));
-                yield return null;
-            }
-
-            if (portrait != null)
-                portrait.localScale = Vector3.one;
-            if (portraitGroup != null)
-                portraitGroup.alpha = 1f;
-        }
-
         private IEnumerator TypeLine()
         {
             if (bodyLabel == null)
@@ -540,11 +513,17 @@ namespace TheLastGift.UI
             portraitGroup.alpha = 0f;
 
             bool portraitLayout = Screen.height > Screen.width;
-            float characterScale = portraitLayout ? 0.84f : 1f;
+            float characterScale = portraitLayout ? 1.12f : 1f;
+            Vector2 boyAnchor = portraitLayout
+                ? new Vector2(0.30f, 0.31f)
+                : new Vector2(0.36f, 0.31f);
+            Vector2 shopkeeperAnchor = portraitLayout
+                ? new Vector2(0.70f, 0.31f)
+                : new Vector2(0.64f, 0.31f);
             boyCharacter = CreateDialogueCharacter(portrait, "Миша", true,
-                new Vector2(0.36f, 0.31f), characterScale);
+                boyAnchor, characterScale);
             shopkeeperCharacter = CreateDialogueCharacter(portrait, "Хозяин лавки", false,
-                new Vector2(0.64f, 0.31f), characterScale);
+                shopkeeperAnchor, characterScale);
             characterMotionRoutine = StartCoroutine(AnimateCharacters());
         }
 
@@ -1008,25 +987,6 @@ namespace TheLastGift.UI
                 rig.LeftBrow.localRotation = Quaternion.Euler(0f, 0f, rig.HeadTilt * -0.16f);
             if (rig.RightBrow != null)
                 rig.RightBrow.localRotation = Quaternion.Euler(0f, 0f, rig.HeadTilt * 0.16f);
-        }
-
-        private Image AddPortraitImage(Transform parent, string objectName,
-            Vector2 anchorMin, Vector2 anchorMax, Sprite sprite, Color color)
-        {
-            GameObject imageObject = new GameObject(objectName, typeof(RectTransform), typeof(Image));
-            imageObject.transform.SetParent(parent, false);
-
-            RectTransform rect = imageObject.GetComponent<RectTransform>();
-            rect.anchorMin = anchorMin;
-            rect.anchorMax = anchorMax;
-            rect.offsetMin = Vector2.zero;
-            rect.offsetMax = Vector2.zero;
-
-            Image image = imageObject.GetComponent<Image>();
-            image.sprite = sprite;
-            image.color = color;
-            image.raycastTarget = false;
-            return image;
         }
 
         private void EnsurePortraitSprites()
