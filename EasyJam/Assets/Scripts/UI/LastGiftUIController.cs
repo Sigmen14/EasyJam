@@ -1695,8 +1695,8 @@ namespace TheLastGift.UI
                 typeof(RectTransform));
             portraitAreaObject.transform.SetParent(safeArea, false);
             RectTransform portraitArea = portraitAreaObject.GetComponent<RectTransform>();
-            portraitArea.anchorMin = new Vector2(0f, 0.25f);
-            portraitArea.anchorMax = new Vector2(1f, 0.77f);
+            portraitArea.anchorMin = new Vector2(0f, 0.29f);
+            portraitArea.anchorMax = new Vector2(1f, 0.81f);
             portraitArea.offsetMin = Vector2.zero;
             portraitArea.offsetMax = Vector2.zero;
             portraitArea.SetAsFirstSibling();
