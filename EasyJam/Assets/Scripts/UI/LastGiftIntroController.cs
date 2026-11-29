@@ -110,6 +110,9 @@ namespace TheLastGift.UI
             BuildFadeCurtain();
             BuildSkipPrompt();
             BuildSkipButton();
+            // Keep the dialogue panel and skip control above the opening fade curtain.
+            if (introSafeArea != null)
+                introSafeArea.SetAsLastSibling();
         }
 
         private void Update()
