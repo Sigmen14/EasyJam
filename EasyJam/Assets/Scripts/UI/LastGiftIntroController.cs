@@ -459,13 +459,7 @@ namespace TheLastGift.UI
             AddImage(worldRoot, "Shop foundation snow edge", new Vector2(0f, -333f),
                 new Vector2(1128f, 10f), new Color32(235, 240, 230, 255));
 
-            AddImage(worldRoot, "Shop sign frame", new Vector2(0f, 300f), new Vector2(590f, 88f),
-                new Color32(60, 42, 35, 255));
-            AddImage(worldRoot, "Shop sign", new Vector2(0f, 300f), new Vector2(570f, 72f),
-                new Color32(36, 76, 59, 255));
-            AddText(worldRoot, "Shop sign text", "РОЖДЕСТВЕНСКАЯ ЛАВКА", 32,
-                new Vector2(0f, 300f), new Vector2(550f, 60f), new Color32(250, 224, 179, 255),
-                TextAnchor.MiddleCenter, FontStyle.Bold);
+            // No separate sign text or backing plaque is placed over the shop facade.
 
             windowGlow = AddImage(worldRoot, "Window warm glow", new Vector2(-255f, 28f),
                 new Vector2(670f, 550f), new Color(1f, 0.65f, 0.28f, 0.25f), softCircleSprite);
