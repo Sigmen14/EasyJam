@@ -31,8 +31,18 @@ namespace TheLastGift.UI
 
         private readonly List<SnowParticle> snowParticles = new List<SnowParticle>();
         private readonly System.Random random = new System.Random(2412);
+        private readonly List<Image> badGarlandLights = new List<Image>();
 
         private LastGiftUIController ui;
+        private GameSummaryData campaignSummary;
+        private bool goodEnding = true;
+        private CanvasGroup campaignSummaryGroup;
+        private RectTransform streetMother;
+        private RectTransform streetGift;
+        private RectTransform badDisplayScarf;
+        private RectTransform badShopDoor;
+        private Image badShopAmbient;
+        private Image badStreetShopGlow;
         private Canvas canvas;
         private GameObject overlayRoot;
         private CanvasGroup overlayGroup;
@@ -69,13 +79,21 @@ namespace TheLastGift.UI
         private bool waitingForCaption;
         private bool captionAdvanceRequested;
 
-        /// <summary>Starts the ending. Safe to call once after GameCompleted.</summary>
+        /// <summary>Compatibility entry point for callers that still request the original positive ending.</summary>
         public void Play(LastGiftUIController uiController)
+        {
+            Play(uiController, null, true);
+        }
+
+        /// <summary>Starts one of the two campaign endings after the shared recap.</summary>
+        public void Play(LastGiftUIController uiController, GameSummaryData summary, bool showGoodEnding)
         {
             if (overlayRoot != null || uiController == null)
                 return;
 
             ui = uiController;
+            campaignSummary = summary;
+            goodEnding = showGoodEnding;
             LastGiftAudioManager.PlayMusic(LastGiftMusicTheme.Ending, 1.8f);
             canvas = ui.GetComponentInChildren<Canvas>(true);
             if (canvas == null)
@@ -86,6 +104,7 @@ namespace TheLastGift.UI
 
             CreateRuntimeSprites();
             BuildEndingScene();
+            BuildCampaignSummaryCard();
             LastGiftGlobalUIAnimator.Attach(overlayRoot).AttachContentOnly();
             sequence = StartCoroutine(PlaySequence());
         }
@@ -136,6 +155,23 @@ namespace TheLastGift.UI
         private IEnumerator PlaySequence()
         {
             yield return Fade(overlayGroup, 0f, 1f, 1.0f);
+            if (!skipRequested && campaignSummaryGroup != null)
+                yield return ShowCampaignSummary();
+
+            if (!goodEnding)
+            {
+                if (!skipRequested)
+                    yield return PlayBadEndingSequence();
+                yield return ShowFinalCard();
+                sequence = null;
+                yield break;
+            }
+
+            if (!skipRequested)
+                yield return WaitForCaption("Хозяин лавки", "Вечер 24 декабря. Спасибо за твою заботу и хорошую работу: покупатели довольны, а лавка пережила праздничный день.");
+
+            if (!skipRequested)
+                yield return WaitForCaption("Хозяин лавки", "Этот шарф для мамы Миши теперь готов. Пора помочь ему успеть к концу её ночной смены.");
 
             if (!skipRequested)
                 yield return WaitForCaption("Хозяин лавки", "Хозяин лавки бережно протягивает мальчику красиво упакованный шарф для мамы.");
@@ -166,13 +202,22 @@ namespace TheLastGift.UI
                 if (dialogueAnimator != null && dialogueAnimator.IsVisible)
                     yield return dialogueAnimator.HideAndWait(0.22f);
                 yield return WalkIntoNight();
+                if (!skipRequested)
+                {
+                    yield return WaitForCaption("Рассказчик", "У фонаря его ждёт мама, которая только что закончила рождественскую смену.");
+                    if (dialogueAnimator != null && dialogueAnimator.IsVisible)
+                        yield return dialogueAnimator.HideAndWait(0.22f);
+                    yield return MeetMotherAndHug();
+                    yield return WaitForCaption("Мама", "Какой тёплый и красивый шарф... Спасибо, мой родной!");
+                    yield return WaitForCaption("Рассказчик", "Мама крепко обнимает Мишу. Хозяин лавки смотрит на них издалека и улыбается.");
+                }
             }
 
             yield return ShowFinalCard();
             sequence = null;
         }
 
-        private void BuildEndingScene()
+        private void BuildGoodEndingScene()
         {
             overlayRoot = new GameObject("The Last Gift — финальная заставка", typeof(RectTransform), typeof(CanvasGroup));
             overlayRoot.transform.SetParent(canvas.transform, false);
@@ -193,7 +238,7 @@ namespace TheLastGift.UI
                 new Vector2(0.5f, 0.5f),
                 100f);
             AddImage(interiorGroup, "Знакомый интерьер лавки", interiorSprite, Color.white, true);
-            // Keep the shop cat in the ending illustration instead of leaving it on the hidden UI screen.
+            // Preserve the animated shop cat in the illustrated finale, not on the hidden menu canvas.
             ui.SetShopCatEndingPresentation(true, interiorGroup);
 
             AddShape(interiorGroup, "Стойка из тёплого дерева",
@@ -217,8 +262,14 @@ namespace TheLastGift.UI
             streetBackground = streetImage.rectTransform;
             streetBackground.localScale = Vector3.one * 1.12f;
 
-            streetBoy = CreateCharacter(streetGroup, "Мальчик с подарком", new Vector2(0.56f, 0.31f), 0.62f, false);
-            CreateGift(streetBoy, new Vector2(0.82f, 0.42f), 0.52f, "Упакованный шарф");
+            RectTransform warmPool = CreateCenteredRect(streetGroup, "Тёплый свет фонаря",
+                new Vector2(0.86f, 0.42f), new Vector2(360f, 360f));
+            AddImage(warmPool, "Золотое сияние фонаря", circleSprite,
+                new Color(1f, 0.72f, 0.34f, 0.16f), true);
+            streetBoy = CreateCharacter(streetGroup, "Миша с подарком", new Vector2(0.56f, 0.31f), 0.62f, false);
+            streetGift = CreateGift(streetBoy, new Vector2(0.82f, 0.42f), 0.52f, "Упакованный шарф");
+            streetMother = CreateMotherCharacter(streetGroup, new Vector2(0.87f, 0.31f));
+            streetMother.gameObject.SetActive(false);
 
             CreateSnow();
             BuildCaption();
@@ -228,6 +279,428 @@ namespace TheLastGift.UI
             // Keep the safe-area container and its skip control above scene layers.
             safeAreaRoot.transform.SetAsLastSibling();
             skipButton.transform.SetAsLastSibling();
+        }
+
+        private void BuildEndingScene()
+        {
+            if (!goodEnding)
+            {
+                BuildBadEndingScene();
+                return;
+            }
+
+            BuildGoodEndingScene();
+        }
+
+        private void BuildBadEndingScene()
+        {
+            overlayRoot = new GameObject("The Last Gift — последнее Рождество", typeof(RectTransform), typeof(CanvasGroup));
+            overlayRoot.transform.SetParent(canvas.transform, false);
+            overlayRoot.transform.SetAsLastSibling();
+            Stretch(overlayRoot.GetComponent<RectTransform>());
+            overlayGroup = overlayRoot.GetComponent<CanvasGroup>();
+            overlayGroup.alpha = 0f;
+            overlayGroup.interactable = true;
+            overlayGroup.blocksRaycasts = true;
+
+            interiorGroup = CreateLayer(overlayRoot.transform, "Пустая холодная лавка");
+            interiorTexture = CreateBadShopTexture();
+            interiorSprite = Sprite.Create(interiorTexture,
+                new Rect(0f, 0f, interiorTexture.width, interiorTexture.height),
+                new Vector2(0.5f, 0.5f), 100f);
+            AddImage(interiorGroup, "Пустой интерьер магазина", interiorSprite, Color.white, true);
+            // The cat remains part of the closing scene, but shares its subdued mood.
+            ui.SetShopCatEndingPresentation(false, interiorGroup);
+
+            // Empty shelves and the bare counter make the failed day visible before
+            // the first line of dialogue. The scarf remains behind the display glass.
+            AddShape(interiorGroup, "Пустая верхняя полка", new Vector2(0.42f, 0.72f),
+                new Vector2(900f, 24f), new Color32(75, 58, 52, 255));
+            AddShape(interiorGroup, "Пустая средняя полка", new Vector2(0.42f, 0.56f),
+                new Vector2(900f, 22f), new Color32(75, 58, 52, 255));
+            AddShape(interiorGroup, "Пустая нижняя полка", new Vector2(0.42f, 0.40f),
+                new Vector2(900f, 22f), new Color32(75, 58, 52, 255));
+            AddShape(interiorGroup, "Пустая стойка магазина", new Vector2(0.5f, 0.17f),
+                new Vector2(1120f, 76f), new Color32(70, 50, 42, 255));
+            AddShape(interiorGroup, "Потёртый край стойки", new Vector2(0.5f, 0.207f),
+                new Vector2(1120f, 7f), new Color32(100, 74, 56, 255));
+
+            AddShape(interiorGroup, "Тёмный корпус кассы", new Vector2(0.23f, 0.285f),
+                new Vector2(155f, 90f), new Color32(44, 43, 43, 255));
+            AddShape(interiorGroup, "Погасший экран кассы", new Vector2(0.23f, 0.34f),
+                new Vector2(102f, 36f), new Color32(25, 38, 42, 255));
+            AddShape(interiorGroup, "Пустой ящик кассы", new Vector2(0.23f, 0.235f),
+                new Vector2(126f, 20f), new Color32(35, 32, 31, 255));
+
+            badDisplayScarf = CreateCenteredRect(interiorGroup, "Шарф за стеклом витрины",
+                new Vector2(0.80f, 0.54f), new Vector2(230f, 44f));
+            AddImage(badDisplayScarf, "Красный шарф за стеклом", whiteSprite,
+                new Color32(135, 49, 53, 255), true);
+            AddShape(badDisplayScarf, "Золотая бахрома шарфа", new Vector2(0.93f, 0.5f),
+                new Vector2(12f, 54f), new Color32(190, 151, 92, 255));
+            AddShape(interiorGroup, "Стекло витрины", new Vector2(0.80f, 0.54f),
+                new Vector2(286f, 112f), new Color(0.56f, 0.69f, 0.78f, 0.12f));
+
+            badShopDoor = CreateCenteredRect(interiorGroup, "Дверь закрывающейся лавки",
+                new Vector2(0.925f, 0.34f), new Vector2(72f, 174f));
+            badShopDoor.pivot = new Vector2(0.08f, 0.5f);
+            AddShape(badShopDoor, "Деревянное полотно двери", new Vector2(0.5f, 0.5f),
+                new Vector2(72f, 174f), new Color32(47, 54, 57, 255));
+            AddShape(badShopDoor, "Тусклая дверная ручка", new Vector2(0.78f, 0.5f),
+                new Vector2(8f, 8f), new Color32(126, 112, 90, 255));
+
+            badGarlandLights.Clear();
+            for (int i = 0; i < 10; i++)
+            {
+                float x = 0.24f + i * 0.067f;
+                RectTransform bulb = CreateCenteredRect(interiorGroup, "Погасшая гирлянда " + (i + 1),
+                    new Vector2(x, 0.86f), new Vector2(20f, 20f));
+                Image light = AddImage(bulb, "Холодная лампочка гирлянды " + (i + 1),
+                    circleSprite, new Color(1f, 0.68f, 0.32f, 0.7f), true);
+                badGarlandLights.Add(light);
+            }
+
+            shopkeeper = CreateCharacter(interiorGroup, "Усталый хозяин лавки",
+                new Vector2(0.67f, 0.35f), 0.88f, true);
+            AddActorPart(shopkeeper, "Усталое выражение хозяина",
+                new Vector2(0f, 94f), new Vector2(20f, 4f), new Color32(110, 53, 48, 255));
+            RectTransform ownerFrown = shopkeeper.Find("Усталое выражение хозяина") as RectTransform;
+            if (ownerFrown != null)
+                ownerFrown.localRotation = Quaternion.Euler(0f, 0f, -7f);
+
+            shopBoy = CreateCharacter(interiorGroup, "Миша без подарка",
+                new Vector2(0.13f, 0.34f), 0.84f, false);
+            SetCharacterSmile(shopBoy, false);
+            shopBoy.gameObject.SetActive(false);
+            AddActorPart(shopBoy, "Грустная линия рта",
+                new Vector2(0f, 94f), new Vector2(18f, 4f), new Color32(107, 54, 50, 255));
+            Transform sadMouth = shopBoy.Find("Грустная линия рта");
+            if (sadMouth != null)
+                sadMouth.gameObject.SetActive(false);
+
+            badShopAmbient = AddImage(interiorGroup, "Холодная тень пустой лавки",
+                whiteSprite, new Color(0.07f, 0.12f, 0.20f, 0.30f), true);
+            Stretch(badShopAmbient.rectTransform);
+
+            streetGroup = CreateLayer(overlayRoot.transform, "Одинокая зимняя улица");
+            CanvasGroup streetCanvas = streetGroup.gameObject.AddComponent<CanvasGroup>();
+            streetCanvas.alpha = 0f;
+            streetTexture = CreateStreetTexture();
+            streetSprite = Sprite.Create(streetTexture,
+                new Rect(0f, 0f, streetTexture.width, streetTexture.height),
+                new Vector2(0.5f, 0.5f), 100f);
+            Image streetImage = AddImage(streetGroup, "Холодная улица после закрытия", streetSprite, Color.white, true);
+            streetBackground = streetImage.rectTransform;
+            streetBackground.localScale = Vector3.one * 1.10f;
+            AddImage(streetGroup, "Сине-серый холодный оттенок улицы", whiteSprite,
+                new Color(0.40f, 0.52f, 0.68f, 0.30f), true);
+
+            AddShape(streetGroup, "Силуэт закрытой лавки",
+                new Vector2(0.53f, 0.55f), new Vector2(600f, 390f),
+                new Color32(31, 40, 54, 242));
+            AddShape(streetGroup, "Тёмная витрина за Мишей",
+                new Vector2(0.41f, 0.56f), new Vector2(190f, 125f),
+                new Color32(20, 32, 45, 255));
+            RectTransform shopGlow = CreateCenteredRect(streetGroup, "Последний свет в окне лавки",
+                new Vector2(0.41f, 0.57f), new Vector2(280f, 190f));
+            badStreetShopGlow = AddImage(shopGlow, "Затухающий свет витрины",
+                circleSprite, new Color(1f, 0.62f, 0.28f, 0.58f), true);
+
+            streetBoy = CreateCharacter(streetGroup, "Миша уходит без подарка",
+                new Vector2(0.49f, 0.30f), 0.62f, false);
+            SetCharacterSmile(streetBoy, false);
+            AddActorPart(streetBoy, "Печальная улыбка Миши",
+                new Vector2(0f, 94f), new Vector2(18f, 4f), new Color32(107, 54, 50, 255));
+
+            CreateSnow();
+            BuildCaption();
+            skipButton = CreateSkipButton();
+            safeAreaRoot.transform.SetAsLastSibling();
+            skipButton.transform.SetAsLastSibling();
+        }
+
+        private Texture2D CreateBadShopTexture()
+        {
+            const int width = 960;
+            const int height = 540;
+            Color32[] pixels = new Color32[width * height];
+            Color top = new Color32(25, 34, 45, 255);
+            Color bottom = new Color32(66, 57, 54, 255);
+            for (int y = 0; y < height; y++)
+            {
+                Color32 row = Color.Lerp(bottom, top, y / (float)(height - 1));
+                int offset = y * width;
+                for (int x = 0; x < width; x++)
+                    pixels[offset + x] = row;
+            }
+
+            FillRect(pixels, width, height, 0, 0, width, 105, new Color32(52, 47, 45, 255));
+            FillRect(pixels, width, height, 58, 174, 900, 414, new Color32(45, 42, 42, 255));
+            for (int y = 190; y < 410; y += 86)
+                FillRect(pixels, width, height, 58, y, 904, y + 11, new Color32(81, 64, 54, 255));
+
+            // Dusty glass, a dark doorway and a register that has stopped ringing.
+            FillRect(pixels, width, height, 685, 164, 886, 360, new Color32(30, 43, 54, 255));
+            FillRect(pixels, width, height, 704, 183, 867, 340, new Color32(44, 53, 60, 255));
+            FillRect(pixels, width, height, 112, 104, 283, 206, new Color32(36, 40, 43, 255));
+            FillRect(pixels, width, height, 137, 155, 257, 192, new Color32(20, 31, 37, 255));
+            FillRect(pixels, width, height, 0, 0, width, 12, new Color32(18, 26, 34, 255));
+
+            Texture2D texture = new Texture2D(width, height, TextureFormat.RGBA32, false);
+            texture.name = "Пустая рождественская лавка";
+            texture.filterMode = FilterMode.Bilinear;
+            texture.wrapMode = TextureWrapMode.Clamp;
+            texture.SetPixels32(pixels);
+            texture.Apply(false, true);
+            return texture;
+        }
+
+        private RectTransform CreateMotherCharacter(Transform parent, Vector2 anchor)
+        {
+            RectTransform mother = CreateCharacter(parent, "Мама Миши после смены", anchor, 0.64f, false);
+            TintActorPart(mother, "Пальто", new Color32(133, 61, 58, 255));
+            TintActorPart(mother, "Левый рукав", new Color32(133, 61, 58, 255));
+            TintActorPart(mother, "Правый рукав", new Color32(133, 61, 58, 255));
+            TintActorPart(mother, "Шарф", new Color32(219, 180, 103, 255));
+            TintActorPart(mother, "Свисающий конец шарфа", new Color32(219, 180, 103, 255));
+            TintActorPart(mother, "Волосы", new Color32(103, 63, 48, 255));
+            TintActorPart(mother, "Левая прядь", new Color32(103, 63, 48, 255));
+            TintActorPart(mother, "Правая прядь", new Color32(103, 63, 48, 255));
+
+            RectTransform hair = mother.Find("Волосы") as RectTransform;
+            if (hair != null)
+                hair.sizeDelta = new Vector2(112f, 48f);
+            RectTransform leftLock = mother.Find("Левая прядь") as RectTransform;
+            if (leftLock != null)
+            {
+                leftLock.sizeDelta = new Vector2(25f, 92f);
+                leftLock.anchoredPosition = new Vector2(-40f, 91f);
+            }
+            RectTransform rightLock = mother.Find("Правая прядь") as RectTransform;
+            if (rightLock != null)
+            {
+                rightLock.sizeDelta = new Vector2(25f, 92f);
+                rightLock.anchoredPosition = new Vector2(40f, 91f);
+            }
+            mother.Find("Фартук лавочника")?.gameObject.SetActive(false);
+            AddActorPart(mother, "Мягкая шапка мамы", new Vector2(0f, 166f),
+                new Vector2(110f, 24f), new Color32(133, 61, 58, 255));
+            SetCharacterSmile(mother, true);
+            return mother;
+        }
+
+        private void TintActorPart(Transform actor, string partName, Color color)
+        {
+            if (actor == null)
+                return;
+            Transform part = actor.Find(partName);
+            Transform imageTransform = part == null ? null : part.Find(partName + " изображение");
+            Image image = imageTransform == null ? null : imageTransform.GetComponent<Image>();
+            if (image != null)
+                image.color = color;
+        }
+
+        private IEnumerator PlayBadEndingSequence()
+        {
+            yield return WaitForCaption("Рассказчик",
+                "Вечер 24 декабря. В этот раз рождественская лавка почти пуста, а за окнами сгущаются зимние сумерки.");
+            yield return WaitForCaption("Хозяин лавки",
+                "Сегодня почти никто не вернулся за покупками...");
+            yield return OwnerLooksAtRegister();
+            yield return WaitForCaption("Хозяин лавки",
+                "Многие покупатели остались недовольны. Некоторые ушли, так и не дождавшись своих заказов. В кассе почти ничего не осталось.");
+
+            yield return WalkMishaIntoShop();
+            yield return WaitForCaption("Миша",
+                "Здравствуйте! Я пришёл за шарфом для мамы. Он уже готов?");
+            yield return Hold(0.85f);
+            yield return WaitForCaption("Хозяин лавки",
+                "Миша... Мне очень жаль. Лавка потеряла слишком много денег и больше не может позволить себе рождественскую скидку.");
+            yield return WaitForCaption("Хозяин лавки",
+                "Я должен закрыть магазин. Прости, я правда хотел помочь исполнить твоё желание.");
+            yield return MishaLooksAtScarf();
+            yield return WaitForCaption("Миша",
+                "Но я так долго копил... Я мечтал подарить маме этот шарф после её смены.");
+            yield return WaitForCaption("Рассказчик",
+                "За стеклом витрины всё ещё лежал тот самый шарф. Миша мог только смотреть на него.");
+            yield return WaitForCaption("Миша",
+                "Я понимаю. Спасибо, что пытались помочь. До свидания...");
+            yield return LeaveEmptyHanded();
+
+            if (shopBoy != null)
+                shopBoy.gameObject.SetActive(false);
+            yield return WaitForCaption("Рассказчик",
+                "Когда за мальчиком закрылась дверь, хозяин остался один посреди пустой лавки.");
+            yield return OwnerClosesShop();
+            yield return WaitForCaption("Рассказчик",
+                "Он выключил гирлянды, погасил свет и запер дверь магазина.");
+            yield return CrossToStreet();
+            yield return WaitForCaption("Рассказчик",
+                "Миша медленно идёт по заснеженной улице. В окне за его спиной ещё теплится последний огонёк.");
+            if (dialogueAnimator != null && dialogueAnimator.IsVisible)
+                yield return dialogueAnimator.HideAndWait(0.22f);
+            yield return WalkAwayAlone();
+            yield return WaitForCaption("Рассказчик",
+                "В тот вечер Миша так и не смог исполнить своё желание. А маленькая рождественская лавка, которая когда-то дарила радость другим, закрыла свои двери");
+        }
+
+        private IEnumerator OwnerLooksAtRegister()
+        {
+            if (shopkeeper == null)
+                yield break;
+            RectTransform head = shopkeeper.Find("Голова") as RectTransform;
+            Vector3 startRotation = shopkeeper.localEulerAngles;
+            Vector3 headRotation = head == null ? Vector3.zero : head.localEulerAngles;
+            float elapsed = 0f;
+            const float duration = 1.1f;
+            while (elapsed < duration && !skipRequested)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                float t = Mathf.SmoothStep(0f, 1f, elapsed / duration);
+                shopkeeper.localRotation = Quaternion.Euler(0f, 0f, Mathf.Lerp(0f, 4f, t));
+                if (head != null)
+                    head.localRotation = Quaternion.Euler(0f, 0f, Mathf.Lerp(0f, -12f, t));
+                yield return null;
+            }
+            if (shopkeeper != null) shopkeeper.localEulerAngles = startRotation;
+            if (head != null) head.localEulerAngles = headRotation;
+        }
+
+        private IEnumerator WalkMishaIntoShop()
+        {
+            if (shopBoy == null)
+                yield break;
+            shopBoy.gameObject.SetActive(true);
+            SetCharacterSmile(shopBoy, true);
+            float elapsed = 0f;
+            const float duration = 1.9f;
+            while (elapsed < duration && !skipRequested)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                float t = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / duration));
+                Vector2 position = new Vector2(Mathf.Lerp(0.12f, 0.36f, t),
+                    0.34f + Mathf.Sin(t * Mathf.PI * 6f) * 0.009f);
+                shopBoy.anchorMin = shopBoy.anchorMax = position;
+                shopBoy.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(t * Mathf.PI * 6f) * -2f);
+                yield return null;
+            }
+            shopBoy.localRotation = Quaternion.identity;
+        }
+
+        private IEnumerator MishaLooksAtScarf()
+        {
+            if (shopBoy == null)
+                yield break;
+            SetCharacterSmile(shopBoy, false);
+            Transform sadMouth = shopBoy.Find("Грустная линия рта");
+            if (sadMouth != null)
+                sadMouth.gameObject.SetActive(true);
+            RectTransform head = shopBoy.Find("Голова") as RectTransform;
+            if (head != null)
+                head.localRotation = Quaternion.Euler(0f, 0f, -11f);
+            yield return Hold(1.0f);
+            if (head != null)
+                head.localRotation = Quaternion.identity;
+        }
+
+        private IEnumerator LeaveEmptyHanded()
+        {
+            if (shopBoy == null)
+                yield break;
+            RectTransform head = shopBoy.Find("Голова") as RectTransform;
+            float elapsed = 0f;
+            const float duration = 2.8f;
+            Vector2 start = shopBoy.anchorMin;
+            while (elapsed < duration && !skipRequested)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                float t = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / duration));
+                Vector2 position = Vector2.Lerp(start, new Vector2(0.09f, 0.30f), t);
+                shopBoy.anchorMin = shopBoy.anchorMax = position;
+                shopBoy.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(t * Mathf.PI * 9f) * -1.3f);
+                if (head != null)
+                    head.localRotation = Quaternion.Euler(0f, 0f, -8f * t);
+                yield return null;
+            }
+            shopBoy.localRotation = Quaternion.identity;
+            if (head != null) head.localRotation = Quaternion.identity;
+        }
+
+        private IEnumerator OwnerClosesShop()
+        {
+            if (shopkeeper != null)
+            {
+                RectTransform head = shopkeeper.Find("Голова") as RectTransform;
+                if (head != null)
+                    head.localRotation = Quaternion.Euler(0f, 0f, -9f);
+            }
+
+            // Each bulb dims in sequence instead of disappearing all at once.
+            for (int i = 0; i < badGarlandLights.Count && !skipRequested; i++)
+            {
+                Image light = badGarlandLights[i];
+                if (light == null)
+                    continue;
+                Color original = light.color;
+                float elapsed = 0f;
+                const float duration = 0.22f;
+                while (elapsed < duration && !skipRequested)
+                {
+                    elapsed += Time.unscaledDeltaTime;
+                    Color current = original;
+                    current.a = Mathf.Lerp(original.a, 0f, Mathf.Clamp01(elapsed / duration));
+                    light.color = current;
+                    yield return null;
+                }
+                light.color = new Color(original.r, original.g, original.b, 0f);
+            }
+
+            float closeElapsed = 0f;
+            const float closeDuration = 1.25f;
+            while (closeElapsed < closeDuration && !skipRequested)
+            {
+                closeElapsed += Time.unscaledDeltaTime;
+                float t = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(closeElapsed / closeDuration));
+                if (badShopDoor != null)
+                    badShopDoor.localRotation = Quaternion.Euler(0f, 0f, Mathf.Lerp(0f, -76f, t));
+                if (badShopAmbient != null)
+                {
+                    Color tint = badShopAmbient.color;
+                    tint.a = Mathf.Lerp(0.30f, 0.78f, t);
+                    badShopAmbient.color = tint;
+                }
+                yield return null;
+            }
+            yield return Hold(0.5f);
+        }
+
+        private IEnumerator WalkAwayAlone()
+        {
+            if (streetBoy == null)
+                yield break;
+            SetCharacterSmile(streetBoy, false);
+            float elapsed = 0f;
+            const float duration = 7.0f;
+            while (elapsed < duration && !skipRequested)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                float t = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / duration));
+                Vector2 position = new Vector2(Mathf.Lerp(0.49f, 0.23f, t),
+                    0.30f + Mathf.Sin(t * Mathf.PI * 8f) * 0.006f);
+                streetBoy.anchorMin = streetBoy.anchorMax = position;
+                streetBoy.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(t * Mathf.PI * 12f) * -1.3f);
+                streetBackground.localScale = Vector3.one * Mathf.Lerp(1.10f, 1f, t);
+                if (badStreetShopGlow != null)
+                {
+                    Color glow = badStreetShopGlow.color;
+                    glow.a = Mathf.Lerp(0.58f, 0f, t);
+                    badStreetShopGlow.color = glow;
+                }
+                yield return null;
+            }
+            streetBackground.localScale = Vector3.one;
+            if (streetBoy != null)
+                streetBoy.localRotation = Quaternion.identity;
         }
 
         private void BuildCaption()
@@ -558,12 +1031,12 @@ namespace TheLastGift.UI
         {
             SetCharacterSmile(streetBoy, true);
             float elapsed = 0f;
-            const float duration = 6.4f;
+            const float duration = 4.8f;
             while (elapsed < duration && !skipRequested)
             {
                 elapsed += Time.unscaledDeltaTime;
                 float t = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / duration));
-                Vector2 position = new Vector2(Mathf.Lerp(0.56f, 0.79f, t), 0.31f + Mathf.Sin(t * Mathf.PI * 5f) * 0.008f);
+                Vector2 position = new Vector2(Mathf.Lerp(0.56f, 0.72f, t), 0.31f + Mathf.Sin(t * Mathf.PI * 5f) * 0.008f);
                 streetBoy.anchorMin = position;
                 streetBoy.anchorMax = position;
                 streetBoy.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(t * Mathf.PI * 10f) * -2.2f);
@@ -574,6 +1047,133 @@ namespace TheLastGift.UI
             streetBackground.localScale = Vector3.one;
             if (streetBoy != null)
                 streetBoy.localRotation = Quaternion.identity;
+        }
+
+        private IEnumerator MeetMotherAndHug()
+        {
+            if (streetBoy == null || streetMother == null || streetGift == null)
+                yield break;
+
+            streetMother.gameObject.SetActive(true);
+            SetCharacterSmile(streetBoy, true);
+            SetCharacterSmile(streetMother, true);
+
+            float elapsed = 0f;
+            const float approachDuration = 1.65f;
+            Vector2 boyStart = streetBoy.anchorMin;
+            Vector2 motherStart = streetMother.anchorMin;
+            while (elapsed < approachDuration && !skipRequested)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                float t = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / approachDuration));
+                Vector2 boy = Vector2.Lerp(boyStart, new Vector2(0.79f, 0.31f), t);
+                Vector2 mother = Vector2.Lerp(motherStart, new Vector2(0.84f, 0.31f), t);
+                streetBoy.anchorMin = streetBoy.anchorMax = boy;
+                streetMother.anchorMin = streetMother.anchorMax = mother;
+                streetBoy.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(t * Mathf.PI * 5f) * -1.7f);
+                yield return null;
+            }
+
+            if (skipRequested)
+                yield break;
+
+            // Move the existing scarf gift from Misha's hands to his mother's hands.
+            Vector3 giftWorldPosition = streetGift.position;
+            streetGift.SetParent(streetGroup, true);
+            streetGift.position = giftWorldPosition;
+            Vector2 giftStart = streetGift.anchoredPosition;
+            streetGift.anchorMin = streetGift.anchorMax = new Vector2(0.84f, 0.43f);
+            Vector2 giftEnd = streetGift.anchoredPosition;
+            streetGift.anchorMin = streetGift.anchorMax = new Vector2(0.79f, 0.42f);
+            streetGift.anchoredPosition = giftStart;
+            streetGift.localScale = Vector3.one * 0.42f;
+
+            elapsed = 0f;
+            const float handoverDuration = 1.2f;
+            while (elapsed < handoverDuration && !skipRequested)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                float t = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / handoverDuration));
+                streetGift.anchorMin = streetGift.anchorMax = Vector2.Lerp(
+                    new Vector2(0.79f, 0.42f), new Vector2(0.85f, 0.43f), t);
+                streetGift.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(t * Mathf.PI) * -8f);
+                yield return null;
+            }
+            streetGift.anchorMin = streetGift.anchorMax = new Vector2(0.85f, 0.43f);
+            streetGift.anchoredPosition = Vector2.zero;
+            streetGift.localRotation = Quaternion.identity;
+
+            RectTransform boyLeftHand = streetBoy.Find("Левая рука") as RectTransform;
+            RectTransform boyRightHand = streetBoy.Find("Правая рука") as RectTransform;
+            RectTransform motherLeftHand = streetMother.Find("Левая рука") as RectTransform;
+            RectTransform motherRightHand = streetMother.Find("Правая рука") as RectTransform;
+            if (boyLeftHand != null) boyLeftHand.localRotation = Quaternion.Euler(0f, 0f, 32f);
+            if (boyRightHand != null) boyRightHand.localRotation = Quaternion.Euler(0f, 0f, -32f);
+            if (motherLeftHand != null) motherLeftHand.localRotation = Quaternion.Euler(0f, 0f, -28f);
+            if (motherRightHand != null) motherRightHand.localRotation = Quaternion.Euler(0f, 0f, 28f);
+
+            elapsed = 0f;
+            const float hugDuration = 2.0f;
+            Vector2 hugBoy = streetBoy.anchoredPosition;
+            Vector2 hugMother = streetMother.anchoredPosition;
+            while (elapsed < hugDuration && !skipRequested)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                float t = elapsed / hugDuration;
+                float squeeze = Mathf.Sin(t * Mathf.PI * 4f) * 2f;
+                streetBoy.anchoredPosition = hugBoy + new Vector2(0f, squeeze);
+                streetMother.anchoredPosition = hugMother + new Vector2(0f, -squeeze * 0.5f);
+                streetBoy.localRotation = Quaternion.Euler(0f, 0f, -2f - squeeze * 0.25f);
+                streetMother.localRotation = Quaternion.Euler(0f, 0f, 2f + squeeze * 0.25f);
+                yield return null;
+            }
+
+            streetBoy.localRotation = Quaternion.identity;
+            streetMother.localRotation = Quaternion.identity;
+        }
+
+        private IEnumerator ShowCampaignSummary()
+        {
+            if (campaignSummaryGroup == null)
+                yield break;
+
+            yield return Fade(campaignSummaryGroup, 0f, 1f, 0.55f);
+            yield return Hold(2.8f);
+            yield return Fade(campaignSummaryGroup, 1f, 0f, 0.55f);
+            campaignSummaryGroup.gameObject.SetActive(false);
+        }
+
+        private void BuildCampaignSummaryCard()
+        {
+            if (campaignSummary == null)
+                return;
+
+            RectTransform summaryRoot = CreateLayer(overlayRoot.transform, "Итоги рождественской кампании");
+            campaignSummaryGroup = summaryRoot.gameObject.AddComponent<CanvasGroup>();
+            campaignSummaryGroup.alpha = 0f;
+
+            Image shade = AddImage(summaryRoot, "Затемнение перед итогами", whiteSprite,
+                new Color(8f / 255f, 17f / 255f, 30f / 255f, 0.72f), true);
+            Stretch(shade.rectTransform);
+            AddShape(summaryRoot, "Золотая рамка итогов", new Vector2(0.5f, 0.52f),
+                new Vector2(980f, 600f), Gold);
+            AddShape(summaryRoot, "Тёплая карточка итогов", new Vector2(0.5f, 0.52f),
+                new Vector2(950f, 570f), WarmCream);
+            CreateText(summaryRoot, "Заголовок итогов", "ИТОГИ РОЖДЕСТВЕНСКОЙ СМЕНЫ",
+                34, Wood, new Vector2(0.12f, 0.78f), new Vector2(0.88f, 0.90f), TextAnchor.MiddleCenter);
+
+            int customers = campaignSummary.SatisfiedCustomers + campaignSummary.DissatisfiedCustomers;
+            string recap =
+                "Обслужено покупателей: " + campaignSummary.OrdersCompleted + "\n" +
+                "Довольны покупатели: " + campaignSummary.SatisfiedCustomers + " из " + customers + "\n" +
+                "Выполнено заказов: " + campaignSummary.OrdersCompleted + " из " + campaignSummary.OrdersTotal + "\n" +
+                "Репутация лавки: " + campaignSummary.ReputationEarned;
+            CreateText(summaryRoot, "Показатели кампании", recap,
+                31, Wood, new Vector2(0.14f, 0.29f), new Vector2(0.86f, 0.75f), TextAnchor.MiddleCenter);
+            CreateText(summaryRoot, "Подсказка итогов", "Каждый заказ и каждая улыбка имели значение",
+                21, Evergreen, new Vector2(0.13f, 0.13f), new Vector2(0.87f, 0.23f), TextAnchor.MiddleCenter);
+            if (skipButton != null)
+                skipButton.transform.SetAsLastSibling();
         }
 
         private IEnumerator ShowFinalCard()
@@ -631,42 +1231,59 @@ namespace TheLastGift.UI
             Stretch(shade.rectTransform);
 
             AddShape(card, "Деревянная рамка финала",
-                new Vector2(0.5f, 0.515f), new Vector2(1450f, 710f), Wood);
+                new Vector2(0.5f, 0.515f), new Vector2(1450f, 710f),
+                goodEnding ? Wood : new Color32(55, 61, 68, 255));
             AddShape(card, "Золотая окантовка",
-                new Vector2(0.5f, 0.515f), new Vector2(1418f, 678f), Gold);
+                new Vector2(0.5f, 0.515f), new Vector2(1418f, 678f),
+                goodEnding ? Gold : new Color32(112, 124, 137, 255));
             AddShape(card, "Хвойно-зелёная подложка",
-                new Vector2(0.5f, 0.515f), new Vector2(1398f, 658f), Evergreen);
+                new Vector2(0.5f, 0.515f), new Vector2(1398f, 658f),
+                goodEnding ? Evergreen : new Color32(47, 65, 81, 255));
             AddShape(card, "Кремовая карточка",
-                new Vector2(0.5f, 0.515f), new Vector2(1332f, 592f), WarmCream);
+                new Vector2(0.5f, 0.515f), new Vector2(1332f, 592f),
+                goodEnding ? WarmCream : new Color32(205, 211, 216, 255));
 
+            CreateText(card, "Название игры", "THE LAST GIFT",
+                43, Burgundy, new Vector2(0.20f, 0.82f), new Vector2(0.80f, 0.91f),
+                TextAnchor.MiddleCenter);
+            CreateText(card, "Название концовки", goodEnding ? "A CHRISTMAS MIRACLE" : "THE LAST CHRISTMAS",
+                28, Evergreen, new Vector2(0.20f, 0.755f), new Vector2(0.80f, 0.82f),
+                TextAnchor.MiddleCenter);
+            if (!goodEnding)
+                CreateText(card, "Метка плохой концовки", "BAD ENDING",
+                    23, Burgundy, new Vector2(0.30f, 0.705f), new Vector2(0.70f, 0.755f),
+                    TextAnchor.MiddleCenter);
             CreateText(card, "Рождественский орнамент",
                 "✦     ❄     ✧     ❄     ✦",
-                25, Burgundy, new Vector2(0.28f, 0.735f), new Vector2(0.72f, 0.805f),
+                22, Burgundy, new Vector2(0.28f, 0.675f), new Vector2(0.72f, 0.715f),
                 TextAnchor.MiddleCenter);
 
-            RectTransform quoteRoot = CreateGroup(card, "Главная мысль", new Vector2(0.5f, 0.56f));
-            quoteRoot.sizeDelta = new Vector2(1180f, 260f);
+            RectTransform quoteRoot = CreateGroup(card, "Главная мысль", new Vector2(0.5f, 0.51f));
+            quoteRoot.sizeDelta = new Vector2(1180f, 225f);
             quoteGroup = quoteRoot.gameObject.AddComponent<CanvasGroup>();
             quoteGroup.alpha = 0f;
-            CreateText(quoteRoot.transform, "Финальная цитата",
-                "«Иногда самый дорогой подарок — не тот, который стоит больше всего.\nА тот, в который вложили любовь».",
-                37, new Color32(74, 49, 37, 255),
+            string finalMessage = goodEnding
+                ? "«Иногда самый дорогой подарок — не тот, который стоит больше всего.\nА тот, в который вложили любовь»."
+                : "В тот вечер Миша так и не смог исполнить своё желание.\nА маленькая рождественская лавка, которая когда-то дарила\nрадость другим, закрыла свои двери.";
+            CreateText(quoteRoot.transform, goodEnding ? "Финальная цитата" : "Текст плохой концовки",
+                finalMessage, goodEnding ? 34 : 29,
+                goodEnding ? new Color32(74, 49, 37, 255) : new Color32(43, 53, 65, 255),
                 new Vector2(0.04f, 0.04f), new Vector2(0.96f, 0.96f),
                 TextAnchor.MiddleCenter);
 
-            RectTransform endRoot = CreateGroup(card, "Завершение и повторная игра", new Vector2(0.5f, 0.41f));
-            endRoot.sizeDelta = new Vector2(760f, 190f);
+            RectTransform endRoot = CreateGroup(card, "Завершение и повторная игра", new Vector2(0.5f, 0.30f));
+            endRoot.sizeDelta = new Vector2(760f, 150f);
             endGroup = endRoot.gameObject.AddComponent<CanvasGroup>();
             endGroup.alpha = 0f;
             endGroup.interactable = false;
             endGroup.blocksRaycasts = false;
             CreateText(endRoot.transform, "Надпись конец",
-                "КОНЕЦ", 48, Burgundy,
+                goodEnding ? "КОНЕЦ" : "КОНЕЦ", 42, Burgundy,
                 new Vector2(0.20f, 0.48f), new Vector2(0.80f, 1f),
                 TextAnchor.MiddleCenter);
             CreateButton(endRoot.transform, "ИГРАТЬ СНОВА",
                 new Vector2(0.27f, 0.0f), new Vector2(0.73f, 0.45f),
-                Evergreen, RestartCampaign);
+                goodEnding ? Evergreen : new Color32(47, 65, 81, 255), RestartCampaign);
             return group;
         }
 
@@ -797,9 +1414,6 @@ namespace TheLastGift.UI
 
             restarting = true;
             LastGiftUIController controller = ui;
-            // The cat is parented to the ending overlay; move it back before the overlay is destroyed.
-            if (controller != null)
-                controller.RestoreShopCatToShop();
 
             if (sequence != null)
             {

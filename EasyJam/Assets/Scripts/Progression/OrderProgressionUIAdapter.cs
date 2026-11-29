@@ -18,6 +18,8 @@ public sealed class OrderProgressionUIAdapter : MonoBehaviour
     private const int ChristmasSurpriseBonus = 10;
     private const int FestiveMoodBonus = 5;
 
+    [SerializeField] private CampaignEndingThresholds endingThresholds = new CampaignEndingThresholds();
+
     private OrderProgressionManager progression;
     private LastGiftUIController ui;
     private LastGiftStoryController story;
@@ -26,6 +28,8 @@ public sealed class OrderProgressionUIAdapter : MonoBehaviour
     private bool storyCampaignActive;
     private bool boyReturnShown;
     private bool endingSequencePending;
+    private bool finaleOrderWasCompleted;
+    private bool finaleCustomerSatisfied;
     private bool urgentWrappingBonusActive;
     private bool urgentWrappingQualified;
     private bool ribbonShortageActive;
@@ -125,6 +129,8 @@ public sealed class OrderProgressionUIAdapter : MonoBehaviour
         bool restart = progression.IsCompleted;
         if (restart)
             ResetRandomEventState();
+        finaleOrderWasCompleted = false;
+        finaleCustomerSatisfied = false;
 
         if (!storyCampaignActive || story == null)
         {
@@ -163,6 +169,8 @@ public sealed class OrderProgressionUIAdapter : MonoBehaviour
         eventSchedule.Reset();
         boyReturnShown = false;
         endingSequencePending = false;
+        finaleOrderWasCompleted = false;
+        finaleCustomerSatisfied = false;
 
         if (ui != null)
         {
@@ -280,11 +288,17 @@ public sealed class OrderProgressionUIAdapter : MonoBehaviour
 
         progression.CompleteCurrentOrder(
             new PackingResult(true, true, ui.PlacedGiftCount, order.GiftNames == null ? 0 : order.GiftNames.Count),
-            suitableWrapping, matchingChoices == 3);
+            suitableWrapping, matchingChoices == 3, qualityBonus);
     }
 
     private void HandleOrderCompleted(OrderCompletionData result)
     {
+        if (result != null && result.Order != null && result.Order.IsStoryFinaleOrder)
+        {
+            finaleOrderWasCompleted = result.Success;
+            finaleCustomerSatisfied = result.Success && result.CustomerSatisfied;
+        }
+
         if (!result.Success)
         {
             pendingQualityBonus = 0;
@@ -336,6 +350,20 @@ public sealed class OrderProgressionUIAdapter : MonoBehaviour
         {
             if (endingSequencePending) return;
             endingSequencePending = true;
+
+            GameSummaryData finaleSummary = progression.CreateCurrentSummary();
+            bool goodEnding = finaleOrderWasCompleted && finaleCustomerSatisfied
+                && CampaignEndingEvaluator.Evaluate(finaleSummary,
+                    progression.CountCampaignOrders(true), endingThresholds) == CampaignEnding.Good;
+
+            if (!goodEnding)
+            {
+                // The scarf remains behind the display glass: the alternate scene begins
+                // before the final hand-over, preserving Misha's unfulfilled wish.
+                progression.FinishCampaignEarly();
+                return;
+            }
+
             story.PlayEnding(() =>
             {
                 endingSequencePending = false;
@@ -345,9 +373,22 @@ public sealed class OrderProgressionUIAdapter : MonoBehaviour
         }
 
         int completedOrders = progression.TotalOrdersCompleted;
+        int regularOrders = progression.CountCampaignOrders(false);
         if (storyCampaignActive && story != null
-            && completedOrders == 3 && !boyReturnShown)
+            && completedOrders >= regularOrders && regularOrders > 0 && !boyReturnShown)
         {
+            GameSummaryData checkpoint = progression.CreateCurrentSummary();
+            bool qualifiesForFinalOrder = CampaignEndingEvaluator.Evaluate(
+                checkpoint, progression.CountCampaignOrders(true), endingThresholds) == CampaignEnding.Good;
+            if (!qualifiesForFinalOrder)
+            {
+                if (endingSequencePending) return;
+                endingSequencePending = true;
+                // The campaign must qualify before the scarf order is offered.
+                progression.FinishCampaignEarly();
+                return;
+            }
+
             boyReturnShown = true;
             story.PlayBoyReturnAndDiscount(AdvanceToNextOrder);
             return;
@@ -509,10 +550,19 @@ public sealed class OrderProgressionUIAdapter : MonoBehaviour
         ui.SetProgressionBalance(summary.FinalCoins, summary.ReputationEarned);
         ui.FinalScreen(summary);
 
+        int regularOrders = progression.CountCampaignOrders(false);
+        int totalOrders = progression.CountCampaignOrders(true);
+        bool hasStoryFinale = totalOrders > regularOrders;
+        bool finaleGateSatisfied = !storyCampaignActive || !hasStoryFinale
+            || (summary.OrdersCompleted >= totalOrders
+                && finaleOrderWasCompleted && finaleCustomerSatisfied);
+        bool goodEnding = finaleGateSatisfied
+            && CampaignEndingEvaluator.Evaluate(summary, totalOrders, endingThresholds) == CampaignEnding.Good;
+
         LastGiftEndingController ending = GetComponent<LastGiftEndingController>();
         if (ending == null)
             ending = gameObject.AddComponent<LastGiftEndingController>();
 
-        ending.Play(ui);
+        ending.Play(ui, summary, goodEnding);
     }
 }
