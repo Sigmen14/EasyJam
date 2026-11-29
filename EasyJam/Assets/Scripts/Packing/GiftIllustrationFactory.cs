@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace TheLastGift.Packing
@@ -10,6 +11,8 @@ namespace TheLastGift.Packing
     internal static class GiftIllustrationFactory
     {
         private const int Size = 192;
+        private static readonly Dictionary<Texture2D, Color32[]> CanvasPixels =
+            new Dictionary<Texture2D, Color32[]>();
         private static Sprite teddyBearSprite;
         private static Sprite bookSprite;
         private static Sprite scarfSprite;
@@ -457,7 +460,7 @@ namespace TheLastGift.Packing
             var pixels = new Color32[width * height];
             for (int i = 0; i < pixels.Length; i++)
                 pixels[i] = new Color32(0, 0, 0, 0);
-            texture.SetPixels32(pixels);
+            CanvasPixels[texture] = pixels;
             return texture;
         }
 
@@ -469,6 +472,12 @@ namespace TheLastGift.Packing
 
         private static Sprite Finish(Texture2D texture, string spriteName)
         {
+            Color32[] pixels;
+            if (CanvasPixels.TryGetValue(texture, out pixels))
+            {
+                texture.SetPixels32(pixels);
+                CanvasPixels.Remove(texture);
+            }
             texture.Apply(false, true);
             Sprite sprite = Sprite.Create(
                 texture,
@@ -627,8 +636,11 @@ namespace TheLastGift.Packing
 
         private static void Pixel(Texture2D t, int x, int y, Color32 color)
         {
-            if (x >= 0 && x < t.width && y >= 0 && y < t.height)
-                t.SetPixel(x, y, color);
+            if (x < 0 || x >= t.width || y < 0 || y >= t.height)
+                return;
+            Color32[] pixels;
+            if (CanvasPixels.TryGetValue(t, out pixels))
+                pixels[y * t.width + x] = color;
         }
 
         public static void Release()
