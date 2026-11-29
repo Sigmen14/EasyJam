@@ -171,11 +171,6 @@ namespace TheLastGift.UI
         }
 
         /// <summary>Shows a new dialogue panel with a short bottom-up, soft-scale entrance.</summary>
-        private void OnDestroy()
-        {
-            LastGiftLocalization.LanguageChanged -= HandleLanguageChanged;
-        }
-
         private void HandleLanguageChanged()
         {
             if (!IsVisible || bodyLabel == null)
@@ -1364,6 +1359,8 @@ namespace TheLastGift.UI
 
         private void OnDestroy()
         {
+            LastGiftLocalization.LanguageChanged -= HandleLanguageChanged;
+
             if (characterMotionRoutine != null)
             {
                 StopCoroutine(characterMotionRoutine);
