@@ -47,6 +47,7 @@ namespace TheLastGift.UI
         private RectTransform tapeRoll;
         private RectTransform tapeGlint;
         private Coroutine tapeRoutine;
+        private Coroutine tapePressRoutine;
         private Coroutine activeRoutine;
 
         private static Sprite roundedSprite;
@@ -57,9 +58,9 @@ namespace TheLastGift.UI
             Transform parent,
             Color paperColor,
             Color ribbonColor,
+            GiftWrappingRibbon ribbonStyle,
             string cardText,
-            AnimationStage stage,
-            bool playOpeningSequence)
+            AnimationStage stage)
         {
             if (parent == null)
                 return;
@@ -72,22 +73,15 @@ namespace TheLastGift.UI
 
             BuildBox(paperColor);
             BuildPaperLayer(paperColor);
-            BuildRibbonLayer(ribbonColor);
+            BuildRibbonLayer(ribbonColor, ribbonStyle);
             BuildPostcardLayer(cardText);
-
-            if (playOpeningSequence)
-            {
-                ResetPaperStage();
-                ResetRibbonStage();
-                ResetPostcardStage();
-                activeRoutine = StartCoroutine(PlayOpeningSequence());
-                return;
-            }
 
             paperGroup.alpha = 1f;
             ribbonGroup.alpha = 1f;
             postcardGroup.alpha = 1f;
 
+            // Opening is a static preview of the current selections. Long sequences
+            // are deliberately reserved for the individual option the player chooses.
             switch (stage)
             {
                 case AnimationStage.Paper:
@@ -99,8 +93,12 @@ namespace TheLastGift.UI
                 case AnimationStage.Postcard:
                     ResetPostcardStage();
                     break;
+                case AnimationStage.Opening:
+                    return;
             }
 
+            if (activeRoutine != null)
+                StopCoroutine(activeRoutine);
             activeRoutine = StartCoroutine(PlayStage(stage));
         }
 
@@ -158,32 +156,45 @@ namespace TheLastGift.UI
                 new Vector2(0.22f, 0.37f), new Vector2(0.78f, 0.39f), crease);
         }
 
-        private void BuildRibbonLayer(Color ribbonColor)
+        private void BuildRibbonLayer(Color ribbonColor, GiftWrappingRibbon ribbonStyle)
         {
             ribbonGroup = CreateGroup(previewRoot, "Слой праздничной ленты");
             Color highlight = Color.Lerp(ribbonColor, Color.white, 0.27f);
             Color shadow = Color.Lerp(ribbonColor, Color.black, 0.16f);
+            float width = GetRibbonWidthScale(ribbonStyle);
+            float verticalHalfWidth = 0.055f * width;
+            float horizontalHalfWidth = 0.0475f * width;
+            float crossHalfWidth = 0.0375f * width;
+            float bowLoopHalfWidth = 0.065f * width;
+            float bowTailHalfWidth = 0.045f * width;
 
             ribbonVertical = AddImage(ribbonGroup.transform, "Лента поперёк коробки",
-                new Vector2(0.445f, 0.18f), new Vector2(0.555f, 0.81f), ribbonColor).rectTransform;
+                new Vector2(0.5f - verticalHalfWidth, 0.18f),
+                new Vector2(0.5f + verticalHalfWidth, 0.81f), ribbonColor).rectTransform;
             ribbonHorizontal = AddImage(ribbonGroup.transform, "Лента вдоль коробки",
-                new Vector2(0.17f, 0.44f), new Vector2(0.83f, 0.535f), ribbonColor).rectTransform;
+                new Vector2(0.17f, 0.4875f - horizontalHalfWidth),
+                new Vector2(0.83f, 0.4875f + horizontalHalfWidth), ribbonColor).rectTransform;
             ribbonCross = AddImage(ribbonGroup.transform, "Перекрёстная лента",
-                new Vector2(0.19f, 0.60f), new Vector2(0.81f, 0.675f), highlight).rectTransform;
+                new Vector2(0.19f, 0.6375f - crossHalfWidth),
+                new Vector2(0.81f, 0.6375f + crossHalfWidth), highlight).rectTransform;
             ribbonCross.localRotation = Quaternion.Euler(0f, 0f, -7f);
 
             bowTailLeft = AddImage(ribbonGroup.transform, "Левый хвост банта",
-                new Vector2(0.39f, 0.655f), new Vector2(0.48f, 0.80f), shadow).rectTransform;
+                new Vector2(0.435f - bowTailHalfWidth, 0.655f),
+                new Vector2(0.435f + bowTailHalfWidth, 0.80f), shadow).rectTransform;
             bowTailRight = AddImage(ribbonGroup.transform, "Правый хвост банта",
-                new Vector2(0.52f, 0.655f), new Vector2(0.61f, 0.80f), shadow).rectTransform;
+                new Vector2(0.565f - bowTailHalfWidth, 0.655f),
+                new Vector2(0.565f + bowTailHalfWidth, 0.80f), shadow).rectTransform;
             bowTailLeft.localRotation = Quaternion.Euler(0f, 0f, 18f);
             bowTailRight.localRotation = Quaternion.Euler(0f, 0f, -18f);
 
             bowLeft = AddImage(ribbonGroup.transform, "Левая петля банта",
-                new Vector2(0.385f, 0.70f), new Vector2(0.515f, 0.835f),
+                new Vector2(0.45f - bowLoopHalfWidth, 0.70f),
+                new Vector2(0.45f + bowLoopHalfWidth, 0.835f),
                 highlight, GetRingSprite()).rectTransform;
             bowRight = AddImage(ribbonGroup.transform, "Правая петля банта",
-                new Vector2(0.485f, 0.70f), new Vector2(0.615f, 0.835f),
+                new Vector2(0.55f - bowLoopHalfWidth, 0.70f),
+                new Vector2(0.55f + bowLoopHalfWidth, 0.835f),
                 ribbonColor, GetRingSprite()).rectTransform;
             bowLeft.localRotation = Quaternion.Euler(0f, 0f, 34f);
             bowRight.localRotation = Quaternion.Euler(0f, 0f, -34f);
@@ -192,36 +203,42 @@ namespace TheLastGift.UI
                 new Color(1f, 0.83f, 0.45f, 1f)).rectTransform;
         }
 
+        private static float GetRibbonWidthScale(GiftWrappingRibbon style)
+        {
+            switch (style)
+            {
+                case GiftWrappingRibbon.BigRed:
+                case GiftWrappingRibbon.BigGold:
+                    return 1.35f;
+                case GiftWrappingRibbon.ClassicGreen:
+                    return 1f;
+                case GiftWrappingRibbon.ThinBlue:
+                    return 0.65f;
+                default:
+                    return 0.82f;
+            }
+        }
+
         private void BuildPostcardLayer(string cardText)
         {
             postcardGroup = CreateGroup(previewRoot, "Слой открытки");
             postcard = AddImage(postcardGroup.transform, "Открытка на ленте",
-                new Vector2(0.63f, 0.17f), new Vector2(0.96f, 0.42f),
+                new Vector2(0.68f, 0.55f), new Vector2(0.97f, 0.80f),
                 new Color32(252, 239, 211, 255)).rectTransform;
             postcard.localRotation = Quaternion.Euler(0f, 0f, -10f);
 
             AddImage(postcardGroup.transform, "Золотая рамка открытки",
-                new Vector2(0.645f, 0.19f), new Vector2(0.945f, 0.40f),
+                new Vector2(0.695f, 0.565f), new Vector2(0.955f, 0.785f),
                 new Color(0.88f, 0.64f, 0.29f, 0.45f));
             postcardMessage = AddText(postcardGroup.transform, "Послание на открытке",
                 string.Empty, 14, new Color32(82, 52, 36, 255),
-                new Vector2(0.66f, 0.215f), new Vector2(0.93f, 0.38f));
+                new Vector2(0.71f, 0.585f), new Vector2(0.94f, 0.755f));
             AddText(postcardGroup.transform, "Печать на открытке", "✦", 12,
                 new Color32(159, 52, 48, 255),
-                new Vector2(0.88f, 0.18f), new Vector2(0.94f, 0.25f));
+                new Vector2(0.90f, 0.565f), new Vector2(0.95f, 0.645f));
             postcardFullMessage = cardText ?? string.Empty;
             if (postcardMessage != null)
                 postcardMessage.text = postcardFullMessage;
-        }
-
-        private IEnumerator PlayOpeningSequence()
-        {
-            yield return PaperRoutine();
-            yield return new WaitForSecondsRealtime(0.08f);
-            yield return RibbonRoutine();
-            yield return new WaitForSecondsRealtime(0.08f);
-            yield return PostcardRoutine();
-            activeRoutine = null;
         }
 
         private IEnumerator PlayStage(AnimationStage stage)
@@ -490,6 +507,10 @@ namespace TheLastGift.UI
 
             if (tapeRoutine != null)
                 StopCoroutine(tapeRoutine);
+            tapeRoutine = null;
+            if (tapePressRoutine != null)
+                StopCoroutine(tapePressRoutine);
+            tapePressRoutine = null;
             if (tapeRoll != null)
                 Destroy(tapeRoll.gameObject);
             if (tapeBacking != null)
@@ -582,7 +603,20 @@ namespace TheLastGift.UI
             if (tapeStrip == null)
                 return;
 
-            StartCoroutine(TapePressRoutine());
+            if (tapePressRoutine != null)
+                StopCoroutine(tapePressRoutine);
+            tapePressRoutine = StartCoroutine(TapePressAfterApplicationRoutine());
+        }
+
+        private IEnumerator TapePressAfterApplicationRoutine()
+        {
+            // The player can tap the gold target while the roll is still moving.
+            // Wait for the tape to finish unrolling before pressing and highlighting it.
+            while (tapeRoutine != null)
+                yield return null;
+
+            yield return TapePressRoutine();
+            tapePressRoutine = null;
         }
 
         private IEnumerator TapePressRoutine()
@@ -643,6 +677,16 @@ namespace TheLastGift.UI
 
             target.localScale = finalScale;
             target.localRotation = finalRotation;
+
+            yield return Tween(0.40f, t =>
+            {
+                float sway = Mathf.Sin(t * Mathf.PI * 3f) * 5f * (1f - t);
+                target.localRotation = finalRotation * Quaternion.Euler(0f, 0f, sway);
+                target.localScale = finalScale * (1f + Mathf.Sin(t * Mathf.PI * 2f) * 0.025f * (1f - t));
+            });
+
+            target.localScale = finalScale;
+            target.localRotation = finalRotation;
         }
 
         public void PlayRibbonFinish(RectTransform target)
@@ -671,20 +715,27 @@ namespace TheLastGift.UI
 
         private IEnumerator FinaleRoutine(Transform qualityRoot, bool compactLayout)
         {
+            // Use the actual names created by BuildQualityGiftPreview and keep
+            // the placed or fallback bow in the finale's lift/bounce.
             string[] giftParts =
             {
-                "Коробка готового подарка",
-                "Крышка подарка",
-                "Горизонтальная лента",
-                "Вертикальная лента",
-                "Лепесток банта слева",
-                "Лепесток банта справа",
-                "Узел банта"
+                "Передняя объёмная грань подарка",
+                "Правая объёмная грань подарка",
+                "Верхняя грань крышки подарка",
+                "Передний торец крышки",
+                "Боковой торец крышки",
+                "Горизонтальная лента на передней грани",
+                "Вертикальная лента на передней грани",
+                "Горизонтальная лента на крышке",
+                "Вертикальная лента на крышке",
+                "Бантик для подарка",
+                "Бантик финального подарка"
             };
 
             RectTransform[] transforms = new RectTransform[giftParts.Length];
             Vector3[] basePositions = new Vector3[giftParts.Length];
             Vector3[] baseScales = new Vector3[giftParts.Length];
+            int bowIndex = -1;
             for (int i = 0; i < giftParts.Length; i++)
             {
                 Transform part = qualityRoot.Find(giftParts[i]);
@@ -695,6 +746,9 @@ namespace TheLastGift.UI
                     continue;
                 basePositions[i] = transforms[i].anchoredPosition3D;
                 baseScales[i] = transforms[i].localScale;
+                if (giftParts[i] == "Бантик для подарка"
+                    || giftParts[i] == "Бантик финального подарка")
+                    bowIndex = i;
             }
 
             Text[] sparkles = new Text[10];
@@ -733,6 +787,14 @@ namespace TheLastGift.UI
                     transforms[i].anchoredPosition3D = basePositions[i]
                         + new Vector3(0f, Mathf.Lerp(0f, 16f, t), 0f);
                     transforms[i].localScale = baseScales[i] * Mathf.Lerp(1f, 1.055f, t);
+                }
+
+                if (bowIndex >= 0 && transforms[bowIndex] != null)
+                {
+                    float bowBounce = Mathf.Sin(t * Mathf.PI * 3f) * 6f * (1f - t)
+                        + Mathf.Sin(t * Mathf.PI) * 3f;
+                    transforms[bowIndex].anchoredPosition3D = basePositions[bowIndex]
+                        + new Vector3(0f, 16f * t + bowBounce, 0f);
                 }
 
                 for (int i = 0; i < sparkles.Length; i++)

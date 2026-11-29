@@ -951,10 +951,10 @@ namespace TheLastGift.UI
             selectedRibbon = workshopPremiumWrapping ? GiftWrappingRibbon.BigGold : GiftWrappingRibbon.ThinBlue;
             selectedCard = GiftWrappingCard.MerryChristmas;
             wrappingSubmitted = false;
-            CreateWrappingScreen(GiftWrappingAnimationController.AnimationStage.Opening, true);
+            CreateWrappingScreen(GiftWrappingAnimationController.AnimationStage.Opening);
         }
 
-        private void CreateWrappingScreen(GiftWrappingAnimationController.AnimationStage stage, bool playOpeningSequence)
+        private void CreateWrappingScreen(GiftWrappingAnimationController.AnimationStage stage)
         {
             GameObject previousWrappingRoot = wrappingRoot;
             wrappingRoot = new GameObject("Экран оформления подарка", typeof(RectTransform));
@@ -1046,7 +1046,7 @@ namespace TheLastGift.UI
                 new Vector2(0.665f, 0.285f), new Vector2(0.94f, 0.765f), cream);
             FestiveHeader(wrappingRoot.transform, "Заголовок предпросмотра", "ТВОЙ ПОДАРОК",
                 new Vector2(0.68f, 0.70f), new Vector2(0.925f, 0.755f), green, 15, false);
-            DrawWrappingPreview(stage, playOpeningSequence);
+            DrawWrappingPreview(stage);
 
             ButtonAtOnParent(wrappingRoot.transform, "НАЗАД", wood, BackToGameplay,
                 new Vector2(0.07f, 0.075f), new Vector2(0.24f, 0.155f));
@@ -1058,7 +1058,7 @@ namespace TheLastGift.UI
         {
             if (wrappingSubmitted)
                 return;
-            CreateWrappingScreen(stage, false);
+            CreateWrappingScreen(stage);
         }
 
         private void BackToGameplay()
@@ -1091,9 +1091,7 @@ namespace TheLastGift.UI
                 OrderSuccess(25);
         }
 
-        private void DrawWrappingPreview(
-            GiftWrappingAnimationController.AnimationStage stage,
-            bool playOpeningSequence)
+        private void DrawWrappingPreview(GiftWrappingAnimationController.AnimationStage stage)
         {
             GiftWrappingAnimationController animator =
                 wrappingRoot.AddComponent<GiftWrappingAnimationController>();
@@ -1101,9 +1099,9 @@ namespace TheLastGift.UI
                 wrappingRoot.transform,
                 GetWrappingPaperColor(selectedPaper),
                 GetWrappingRibbonColor(selectedRibbon),
+                selectedRibbon,
                 GetWrappingCardText(selectedCard),
-                stage,
-                playOpeningSequence);
+                stage);
         }
 
         private void CreateWrappingOptionButton(Transform parent, string caption, Color color,
@@ -1196,6 +1194,22 @@ namespace TheLastGift.UI
                 case GiftWrappingRibbon.ClassicGreen: return green;
                 case GiftWrappingRibbon.ThinBlue: return new Color32(55, 112, 166, 255);
                 default: return new Color32(218, 132, 155, 255);
+            }
+        }
+
+        private static float GetWrappingRibbonWidthFactor(GiftWrappingRibbon option)
+        {
+            switch (option)
+            {
+                case GiftWrappingRibbon.BigRed:
+                case GiftWrappingRibbon.BigGold:
+                    return 1.35f;
+                case GiftWrappingRibbon.ClassicGreen:
+                    return 1f;
+                case GiftWrappingRibbon.ThinBlue:
+                    return 0.65f;
+                default:
+                    return 0.82f;
             }
         }
 
