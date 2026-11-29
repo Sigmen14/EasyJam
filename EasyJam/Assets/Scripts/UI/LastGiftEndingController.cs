@@ -389,6 +389,7 @@ namespace TheLastGift.UI
             badShopAmbient = AddImage(interiorGroup, "Лёгкое вечернее затемнение",
                 whiteSprite, new Color(0.025f, 0.04f, 0.07f, 0.035f), true);
             Stretch(badShopAmbient.rectTransform);
+            BuildBadEndingDisplayScarf();
 
             streetGroup = CreateLayer(overlayRoot.transform, "Заснеженная улица у лавки");
             CanvasGroup streetCanvas = streetGroup.gameObject.AddComponent<CanvasGroup>();
@@ -419,7 +420,6 @@ namespace TheLastGift.UI
                 new Vector2(0f, 94f), new Vector2(18f, 4f), new Color32(107, 54, 50, 255));
 
             badGarlandLights.Clear();
-            badDisplayScarf = null;
             badShopDoor = null;
 
             CreateSnow();
@@ -427,6 +427,65 @@ namespace TheLastGift.UI
             skipButton = CreateSkipButton();
             safeAreaRoot.transform.SetAsLastSibling();
             skipButton.transform.SetAsLastSibling();
+        }
+
+        private void BuildBadEndingDisplayScarf()
+        {
+            // The bad-ending dialogue refers to a scarf on the shop display, so
+            // make that prop visible in the reused shop illustration instead of
+            // leaving an empty counter.
+            badDisplayScarf = CreateGroup(interiorGroup, "Недовязанный шарф на витрине",
+                new Vector2(0.49f, 0.40f));
+            badDisplayScarf.sizeDelta = new Vector2(310f, 130f);
+            badDisplayScarf.localRotation = Quaternion.Euler(0f, 0f, -1.5f);
+
+            AddActorPart(badDisplayScarf, "Небольшая деревянная полка",
+                new Vector2(0f, -43f), new Vector2(258f, 14f),
+                new Color32(105, 64, 43, 255));
+            AddActorPart(badDisplayScarf, "Золотистая кромка полки",
+                new Vector2(0f, -34f), new Vector2(246f, 3f),
+                new Color32(203, 157, 83, 255));
+
+            AddActorPart(badDisplayScarf, "Бордовое полотно шарфа",
+                new Vector2(-13f, -3f), new Vector2(194f, 30f),
+                new Color32(119, 39, 49, 255));
+            AddActorPart(badDisplayScarf, "Верхняя нить вязки",
+                new Vector2(-13f, 8f), new Vector2(184f, 3f),
+                new Color32(204, 132, 117, 255));
+            AddActorPart(badDisplayScarf, "Нижняя нить вязки",
+                new Vector2(-13f, -14f), new Vector2(184f, 3f),
+                new Color32(204, 132, 117, 255));
+
+            for (int i = 0; i < 9; i++)
+            {
+                float x = -95f + i * 20.5f;
+                AddActorPart(badDisplayScarf, "Петля вязки " + i,
+                    new Vector2(x, -3f), new Vector2(3f, 17f),
+                    new Color32(183, 91, 91, 255));
+            }
+
+            for (int i = 0; i < 5; i++)
+            {
+                AddActorPart(badDisplayScarf, "Нити бахромы " + i,
+                    new Vector2(-112f + i * 6f, -20f), new Vector2(3f, 12f),
+                    new Color32(119, 39, 49, 255));
+            }
+
+            // A loose strand still connects the unfinished scarf to its yarn ball.
+            RectTransform looseThread = CreateCenteredRect(badDisplayScarf,
+                "Свободная нить от клубка", new Vector2(0.5f, 0.5f),
+                new Vector2(48f, 3f));
+            looseThread.anchoredPosition = new Vector2(105f, 4f);
+            looseThread.localRotation = Quaternion.Euler(0f, 0f, -16f);
+            AddImage(looseThread, "Изображение свободной нити", whiteSprite,
+                new Color32(204, 132, 117, 255), false);
+
+            AddActorPart(badDisplayScarf, "Клубок бордовой пряжи",
+                new Vector2(126f, -17f), new Vector2(38f, 38f),
+                new Color32(164, 62, 70, 255), true);
+            AddActorPart(badDisplayScarf, "Нить на клубке",
+                new Vector2(126f, -17f), new Vector2(28f, 3f),
+                new Color32(218, 145, 130, 255));
         }
 
         private RectTransform CreateMotherCharacter(Transform parent, Vector2 anchor)
@@ -510,7 +569,7 @@ namespace TheLastGift.UI
                 "Миша, прости. Из-за ошибок с заказами и возвратов лавка потеряла выручку. Я не успел закончить твой шарф.");
             yield return MishaLooksAtScarf();
             yield return WaitForCaption("Рассказчик",
-                "За стеклом только незаконченная вязка: клубок ниток и пустая упаковка. Такой подарок нельзя вручить маме.");
+                "На витрине остался только недовязанный шарф и клубок ниток рядом. До подарка, который можно вручить маме, ещё далеко.");
             yield return WaitForCaption("Миша",
                 "Но я весь год копил на него... Я хотел, чтобы мама надела его после смены.");
             yield return WaitForCaption("Хозяин лавки",
@@ -1299,25 +1358,25 @@ namespace TheLastGift.UI
                 if (captionCanvas == null)
                     captionCanvas = captionUiRoot.gameObject.AddComponent<CanvasGroup>();
                 yield return Fade(captionCanvas, captionCanvas.alpha, 0f,
-                    skipRequested ? 0.22f : 0.45f, skipRequested);
+                    skipRequested ? 0.18f : 0.28f, skipRequested);
                 captionUiRoot.gameObject.SetActive(false);
             }
 
             finalCardGroup = CreateFinalCard();
             yield return Fade(finalCardGroup, 0f, 1f,
-                skipRequested ? 0.65f : 1.4f, skipRequested);
+                skipRequested ? 0.40f : 0.75f, skipRequested);
 
             if (quoteGroup != null)
                 yield return Fade(quoteGroup, 0f, 1f,
-                    skipRequested ? 0.45f : 1.1f, skipRequested);
+                    skipRequested ? 0.25f : 0.45f, skipRequested);
 
             if (!skipRequested)
-                yield return Hold(3.2f);
+                yield return Hold(0.55f);
 
             if (endGroup != null)
             {
                 yield return Fade(endGroup, 0f, 1f,
-                    skipRequested ? 0.45f : 0.9f, skipRequested);
+                    skipRequested ? 0.20f : 0.35f, skipRequested);
                 endGroup.interactable = true;
                 endGroup.blocksRaycasts = true;
             }
@@ -1347,18 +1406,18 @@ namespace TheLastGift.UI
                 goodEnding ? WarmCream : new Color32(205, 211, 216, 255));
 
             CreateText(card, "Название игры", "THE LAST GIFT",
-                43, Burgundy, new Vector2(0.20f, 0.82f), new Vector2(0.80f, 0.91f),
+                43, Burgundy, new Vector2(0.20f, 0.78f), new Vector2(0.80f, 0.87f),
                 TextAnchor.MiddleCenter);
             CreateText(card, "Название концовки", goodEnding ? "A CHRISTMAS MIRACLE" : "ПОСЛЕДНЕЕ РОЖДЕСТВО",
-                28, Evergreen, new Vector2(0.20f, 0.755f), new Vector2(0.80f, 0.82f),
+                28, Evergreen, new Vector2(0.20f, 0.72f), new Vector2(0.80f, 0.78f),
                 TextAnchor.MiddleCenter);
             if (!goodEnding)
                 CreateText(card, "Метка плохой концовки", "ПЛОХАЯ КОНЦОВКА",
-                    23, Burgundy, new Vector2(0.30f, 0.705f), new Vector2(0.70f, 0.755f),
+                    23, Burgundy, new Vector2(0.30f, 0.67f), new Vector2(0.70f, 0.72f),
                     TextAnchor.MiddleCenter);
             CreateText(card, "Рождественский орнамент",
                 "✦     ❄     ✧     ❄     ✦",
-                22, Burgundy, new Vector2(0.28f, 0.675f), new Vector2(0.72f, 0.715f),
+                22, Burgundy, new Vector2(0.28f, 0.625f), new Vector2(0.72f, 0.665f),
                 TextAnchor.MiddleCenter);
 
             RectTransform quoteRoot = CreateGroup(card, "Главная мысль", new Vector2(0.5f, 0.51f));
@@ -1374,8 +1433,8 @@ namespace TheLastGift.UI
                 new Vector2(0.04f, 0.04f), new Vector2(0.96f, 0.96f),
                 TextAnchor.MiddleCenter);
 
-            RectTransform endRoot = CreateGroup(card, "Завершение и повторная игра", new Vector2(0.5f, 0.30f));
-            endRoot.sizeDelta = new Vector2(760f, 150f);
+            RectTransform endRoot = CreateGroup(card, "Завершение и повторная игра", new Vector2(0.5f, 0.38f));
+            endRoot.sizeDelta = new Vector2(760f, 158f);
             endGroup = endRoot.gameObject.AddComponent<CanvasGroup>();
             endGroup.alpha = 0f;
             endGroup.interactable = false;
