@@ -31,6 +31,7 @@ public sealed class OrderProgressionUIAdapter : MonoBehaviour
     private bool ribbonShortageActive;
     private bool festiveMoodBonusActive;
     private int pendingQualityBonus;
+    private CustomerReactionTier pendingCustomerReactionTier = CustomerReactionTier.Standard;
 
     public static void ApplyOrderAssignmentToUI(
         Action<GiftOrderDefinition, int, int, int, int, bool> setProgressionOrder,
@@ -181,6 +182,7 @@ public sealed class OrderProgressionUIAdapter : MonoBehaviour
     private void HandleOrderStarted(GiftOrderDefinition order, bool showSecretWish)
     {
         pendingQualityBonus = 0;
+        pendingCustomerReactionTier = CustomerReactionTier.Standard;
         LastGiftAudioManager.PlaySfx(LastGiftSoundEffect.NewOrder);
         ApplyWorkshopDecorations();
         ApplyOrderAssignmentToUI(ui.SetProgressionOrder, order,
@@ -260,6 +262,17 @@ public sealed class OrderProgressionUIAdapter : MonoBehaviour
         bool suitableWrapping = matchingChoices >= (ribbonShortageActive ? 3 : 2);
         urgentWrappingQualified = urgentWrappingBonusActive && matchingChoices == 3;
 
+        // Reaction levels reflect both the customer's wrapping preferences and the
+        // actual quality-check result. A completed order is not automatically a happy one.
+        if (!suitableWrapping)
+            pendingCustomerReactionTier = CustomerReactionTier.Disappointed;
+        else if (matchingChoices == 3 && qualityBonus >= 4)
+            pendingCustomerReactionTier = CustomerReactionTier.Perfect;
+        else if (qualityBonus >= 2)
+            pendingCustomerReactionTier = CustomerReactionTier.Delighted;
+        else
+            pendingCustomerReactionTier = CustomerReactionTier.Standard;
+
         pendingQualityBonus = Mathf.Max(0, qualityBonus);
         if (pendingQualityBonus > 0)
             progression.AwardBonusCoins(pendingQualityBonus);
@@ -274,6 +287,7 @@ public sealed class OrderProgressionUIAdapter : MonoBehaviour
         if (!result.Success)
         {
             pendingQualityBonus = 0;
+            pendingCustomerReactionTier = CustomerReactionTier.Standard;
             LastGiftAudioManager.PlaySfx(LastGiftSoundEffect.Error);
             ui.PackingFeedback("Заказ не выполнен. Проверь подарки и попробуй ещё раз.", false);
             return;
@@ -300,9 +314,15 @@ public sealed class OrderProgressionUIAdapter : MonoBehaviour
 
         int qualityBonus = pendingQualityBonus;
         pendingQualityBonus = 0;
+        int visualBonusEarned = result.Tip + result.WrappingBonus
+            + result.UrgencyBonus + qualityBonus + eventBonus;
+        CustomerReactionTier reactionTier = pendingCustomerReactionTier;
+        pendingCustomerReactionTier = CustomerReactionTier.Standard;
         bool allowWorkshop = !storyCampaignActive || result.Order == null || !result.Order.IsStoryFinaleOrder;
         ui.OrderSuccess(result.TotalEarned + eventBonus + qualityBonus, result.WrappingBonus,
-            result.ReputationBonus, allowWorkshop, result.UrgencyBonus);
+            result.ReputationBonus, allowWorkshop, result.UrgencyBonus,
+            result.Order == null ? string.Empty : result.Order.CustomerName,
+            reactionTier, visualBonusEarned);
         ui.SetProgressionBalance(progression.CurrentCoins, progression.TotalReputationEarned);
     }
 
