@@ -14,7 +14,8 @@ namespace TheLastGift.UI
     /// </summary>
     public sealed partial class LastGiftUIController
     {
-        private const float QualityCheckDuration = 8.5f;
+        // Each task gets a full window, and the clock only starts on the player's first action.
+        private const float QualityCheckDuration = 18f;
 
         private enum GiftQualityTask
         {
@@ -45,6 +46,7 @@ namespace TheLastGift.UI
         private Action<int> qualityCheckCallback;
         private float qualityTimeRemaining;
         private float qualityCelebrationRemaining;
+        private bool qualityTaskTimerRunning;
         private int qualityTaskIndex;
         private int qualityCompletedCount;
         private int qualityMistakeCount;
@@ -151,6 +153,7 @@ namespace TheLastGift.UI
 
             qualityCheckCallback = onCompleted;
             qualityTimeRemaining = QualityCheckDuration;
+            qualityTaskTimerRunning = false;
             qualityCelebrationRemaining = 0f;
             qualityTaskIndex = 0;
             qualityCompletedCount = 0;
@@ -387,6 +390,11 @@ namespace TheLastGift.UI
             if (qualityCheckRoot == null || qualityTaskIndex >= qualityTaskSequence.Count)
                 return;
 
+            // Reading the instruction never consumes the task's time allowance.
+            qualityTimeRemaining = QualityCheckDuration;
+            qualityTaskTimerRunning = false;
+            RefreshQualityTimer();
+
             if (qualityTaskItem != null)
                 Destroy(qualityTaskItem.gameObject);
             if (qualityTaskTarget != null
@@ -469,7 +477,7 @@ namespace TheLastGift.UI
                 }
             }
 
-            qualityTaskStatus.text = "Подарок почти готов. Промах можно исправить!";
+            qualityTaskStatus.text = "Прочитай подсказку — отсчёт начнётся с первого действия!";
         }
 
         private LastGiftQualityDragHandle CreateQualityDragItem(
@@ -616,6 +624,9 @@ namespace TheLastGift.UI
                 return;
             }
 
+            if (!qualityTaskTimerRunning)
+                return;
+
             qualityTimeRemaining -= Time.deltaTime;
             RefreshQualityTimer();
             if (qualityTimeRemaining <= 0f)
@@ -625,9 +636,24 @@ namespace TheLastGift.UI
         private void RefreshQualityTimer()
         {
             if (qualityTimerLabel != null)
-                qualityTimerLabel.text = Mathf.CeilToInt(Mathf.Max(0f, qualityTimeRemaining)).ToString("00") + " СЕК";
+                qualityTimerLabel.text = qualityTaskTimerRunning
+                    ? Mathf.CeilToInt(Mathf.Max(0f, qualityTimeRemaining)).ToString("00") + " СЕК"
+                    : "ПОСЛЕ СТАРТА";
             if (qualityTimerFill != null)
                 qualityTimerFill.fillAmount = Mathf.Clamp01(qualityTimeRemaining / QualityCheckDuration);
+        }
+
+        /// <summary>Starts the current task's timer on the player's first drag or tape tap.</summary>
+        public void BeginQualityTaskAttempt(LastGiftQualityDragHandle handle)
+        {
+            if (qualityCheckCelebrating || handle == null || handle != qualityTaskHandle
+                || qualityTaskTimerRunning)
+                return;
+
+            qualityTaskTimerRunning = true;
+            RefreshQualityTimer();
+            if (qualityTaskStatus != null)
+                qualityTaskStatus.text = "Время пошло! Последний штрих — у тебя получится.";
         }
 
         /// <summary>Called by the UI drag handle for mouse and touch input.</summary>
@@ -655,6 +681,7 @@ namespace TheLastGift.UI
                 || qualityTaskTarget == null || qualityCheckRoot == null)
                 return;
 
+            BeginQualityTaskAttempt(handle);
             bool insideTarget = RectTransformUtility.RectangleContainsScreenPoint(
                 qualityTaskTarget, eventData.position, eventData.pressEventCamera);
             if (insideTarget)
@@ -698,6 +725,7 @@ namespace TheLastGift.UI
             if (qualityCheckCelebrating || qualityCheckRoot == null)
                 return;
 
+            qualityTaskTimerRunning = false;
             qualityCompletedCount++;
             qualityTaskStatus.text = "ОТЛИЧНО! Последний штрих на месте.";
             LastGiftAudioManager.PlaySfx(LastGiftSoundEffect.GiftPacked);
