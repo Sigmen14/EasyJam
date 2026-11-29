@@ -19,7 +19,7 @@ namespace TheLastGift.UI
         private float hoverScale = 1.055f;
 
         [SerializeField, Range(4f, 30f)]
-        private float animationSharpness = 18f;
+        private float animationSharpness = 28f;
 
         [SerializeField, Range(0.85f, 0.99f)]
         private float pressedScale = 0.95f;
@@ -167,7 +167,7 @@ namespace TheLastGift.UI
         private IEnumerator AnimateSubmitPress()
         {
             pressed = true;
-            yield return new WaitForSecondsRealtime(0.09f);
+            yield return new WaitForSecondsRealtime(0.07f);
             pressed = false;
             submitRoutine = null;
         }
