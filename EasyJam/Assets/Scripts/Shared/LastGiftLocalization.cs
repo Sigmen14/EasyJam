@@ -478,7 +478,7 @@ namespace TheLastGift.UI
                 "Мальчик мечтает подарить ей тёплый шарф — такой, каким мама укрывает его.", "The boy dreams of giving her a warm scarf—the kind she wraps around him.",
                 "Но ему не хватает денег. Хозяин решает помочь.", "But he doesn't have enough money. The shopkeeper decides to help.",
                 "24 ДЕКАБРЯ  ·  РОЖДЕСТВЕНСКИЙ ВЕЧЕР", "DECEMBER 24  ·  CHRISTMAS EVE",
-                "ПОСЛЕДНИЙ ПОДАРОК", "THE LAST GIFT",
+                "ПОСЛЕДНИЙ ПОДАРОК", "THE FINAL GIFT",
                 "ОДНА ПРОСТАЯ ПРОСЬБА МОЖЕТ ИЗМЕНИТЬ ЭТОТ ВЕЧЕР.", "ONE SIMPLE REQUEST CAN CHANGE THIS EVENING.",
                 "ПРОБЕЛ — ДАЛЕЕ", "SPACE — NEXT",
 
