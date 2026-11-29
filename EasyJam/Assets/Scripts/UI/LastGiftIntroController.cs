@@ -112,7 +112,6 @@ namespace TheLastGift.UI
             BuildTitleCard();
             BuildStoryCaptions();
             BuildFadeCurtain();
-            BuildSkipPrompt();
             BuildSkipButton();
             // Keep the dialogue panel and skip control above the opening fade curtain.
             if (introSafeArea != null)
@@ -131,9 +130,8 @@ namespace TheLastGift.UI
             {
                 if (keyboard != null && keyboard.spaceKey.wasPressedThisFrame)
                 {
-                    // The first press completes the typewriter; a second press advances the beat.
-                    if (dialogueAnimator == null || !dialogueAnimator.CompleteTyping())
-                        ContinueStory();
+                    // A single Space advances immediately, even while the typewriter is active.
+                    ContinueStory();
                 }
 
                 // Keep the current shot and its line on screen until the player is ready.
@@ -747,24 +745,11 @@ namespace TheLastGift.UI
             storyText = AddAnchoredText(storyPanel, "Story dialogue text", string.Empty, 29,
                 new Vector2(0.205f, 0.25f), new Vector2(0.955f, 0.67f),
                 new Color32(250, 239, 218, 255), TextAnchor.MiddleLeft, FontStyle.Bold);
-        }
 
-        private void BuildSkipPrompt()
-        {
-            continuePromptRoot = CreateAnchoredRect(introSafeArea, "Space continue prompt",
-                new Vector2(0.29f, 0.008f), new Vector2(0.71f, 0.052f));
-            AddAnchoredImage(continuePromptRoot, "Continue prompt gold frame",
-                Vector2.zero, Vector2.one, new Color32(208, 164, 91, 242));
-            AddAnchoredImage(continuePromptRoot, "Continue prompt wooden plaque",
-                new Vector2(0.012f, 0.12f), new Vector2(0.988f, 0.88f),
-                new Color32(55, 45, 41, 250));
-            AddAnchoredText(continuePromptRoot, "Continue prompt label", "ПРОБЕЛ — продолжить", 20,
-                new Vector2(0.02f, 0.12f), new Vector2(0.98f, 0.88f),
-                new Color32(250, 232, 199, 255), TextAnchor.MiddleCenter, FontStyle.Bold);
-
+            // No residual prompt label or backing panel in the prologue.
             dialogueAnimator = gameObject.AddComponent<LastGiftDialogueAnimator>();
             dialogueAnimator.Initialize(storyPanel, storySpeakerText, storyText,
-                continuePromptRoot, storyPortraitArea, false);
+                null, storyPortraitArea, false);
         }
 
         private void BuildSkipButton()
