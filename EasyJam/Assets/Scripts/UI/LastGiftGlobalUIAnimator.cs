@@ -102,7 +102,7 @@ namespace TheLastGift.UI
             if (hasVisibleOutgoing)
             {
                 outgoingGroup = GetOrAddCanvasGroup(outgoingRoot);
-                hasVisibleOutgoing = outgoingGroup.alpha > 0.02f;
+                hasVisibleOutgoing = outgoingGroup.alpha >= 0.98f;
             }
 
             // Never fade the only opaque screen away. If the previous screen is hidden
