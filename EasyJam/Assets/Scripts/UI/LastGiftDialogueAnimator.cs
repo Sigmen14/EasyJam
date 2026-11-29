@@ -38,6 +38,8 @@ namespace TheLastGift.UI
         private Image portraitSideHairRight;
         private Image portraitHat;
         private Image portraitBeard;
+        private Image portraitLeftEye;
+        private Image portraitRightEye;
         private Text portraitNarratorMark;
 
         private sealed class CharacterRig
@@ -1101,10 +1103,10 @@ namespace TheLastGift.UI
             portraitBeard = AddPortraitImage(portrait, "Борода",
                 new Vector2(0.31f, 0.40f), new Vector2(0.69f, 0.58f),
                 circleSprite, new Color32(105, 91, 78, 0));
-            AddPortraitImage(portrait, "Левый глаз",
+            portraitLeftEye = AddPortraitImage(portrait, "Левый глаз",
                 new Vector2(0.37f, 0.62f), new Vector2(0.42f, 0.68f),
                 circleSprite, new Color32(55, 42, 37, 255));
-            AddPortraitImage(portrait, "Правый глаз",
+            portraitRightEye = AddPortraitImage(portrait, "Правый глаз",
                 new Vector2(0.58f, 0.62f), new Vector2(0.63f, 0.68f),
                 circleSprite, new Color32(55, 42, 37, 255));
 
@@ -1185,6 +1187,8 @@ namespace TheLastGift.UI
             SetPortraitPartVisible(portraitSideHairRight, isMother);
             SetPortraitPartVisible(portraitHat, isMother);
             SetPortraitPartVisible(portraitBeard, false);
+            SetPortraitPartVisible(portraitLeftEye, hasCharacterPortrait);
+            SetPortraitPartVisible(portraitRightEye, hasCharacterPortrait);
 
             if (!hasCharacterPortrait)
             {
@@ -1231,6 +1235,7 @@ namespace TheLastGift.UI
             if (image == null)
                 return;
 
+            image.gameObject.SetActive(visible);
             Color color = image.color;
             color.a = visible ? 1f : 0f;
             image.color = color;
