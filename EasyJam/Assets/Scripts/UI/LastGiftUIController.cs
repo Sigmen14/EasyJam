@@ -78,6 +78,7 @@ namespace TheLastGift.UI
         private Texture2D scarfTexture;
         private LastGiftDialogueAnimator storyDialogueAnimator;
         private Action storyDialogueContinue;
+        private Coroutine storyDialogueInputRoutine;
 
         private static readonly string[] SortingEventGiftNames =
         {
@@ -199,18 +200,9 @@ namespace TheLastGift.UI
             MainMenu();
         }
 
-        private void Update()
-        {
-            if (storyDialogueAnimator == null || storyDialogueContinue == null)
-                return;
-
-            Keyboard keyboard = Keyboard.current;
-            if (keyboard != null && keyboard.spaceKey.wasPressedThisFrame)
-                AdvanceStoryDialogue();
-        }
-
         private void OnDestroy()
         {
+            StopStoryDialogueInput();
             RestorePausedStateOnDestroy();
 
             if (sortingEventTimerRoutine != null)
@@ -447,6 +439,7 @@ namespace TheLastGift.UI
         {
             activeUrgencyLabel = null;
             storyDialogueContinue = null;
+            StopStoryDialogueInput();
             if (storyDialogueAnimator != null)
             {
                 Destroy(storyDialogueAnimator);
@@ -1669,15 +1662,44 @@ namespace TheLastGift.UI
                 storyDialogueAnimator.SetLine(speaker, line);
             else
                 storyDialogueAnimator.Show(speaker, line);
+
+            if (storyDialogueInputRoutine == null)
+                storyDialogueInputRoutine = StartCoroutine(ReadStoryDialogueInput());
         }
 
         public void HideStoryDialogue(Action onHidden)
         {
             storyDialogueContinue = null;
+            StopStoryDialogueInput();
             if (storyDialogueAnimator != null && storyDialogueAnimator.IsVisible)
                 storyDialogueAnimator.Hide(onHidden);
             else
                 onHidden?.Invoke();
+        }
+
+        // Poll Space only while a story dialogue is active. Keeping this input
+        // loop in a coroutine avoids adding another Update() to this partial class.
+        private IEnumerator ReadStoryDialogueInput()
+        {
+            while (storyDialogueAnimator != null && storyDialogueContinue != null)
+            {
+                Keyboard keyboard = Keyboard.current;
+                if (keyboard != null && keyboard.spaceKey.wasPressedThisFrame)
+                    AdvanceStoryDialogue();
+
+                yield return null;
+            }
+
+            storyDialogueInputRoutine = null;
+        }
+
+        private void StopStoryDialogueInput()
+        {
+            if (storyDialogueInputRoutine == null)
+                return;
+
+            StopCoroutine(storyDialogueInputRoutine);
+            storyDialogueInputRoutine = null;
         }
 
         private void AdvanceStoryDialogue()
