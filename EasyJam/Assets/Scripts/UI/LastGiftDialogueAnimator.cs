@@ -121,6 +121,8 @@ namespace TheLastGift.UI
             bodyLabel = dialogueLabel;
             prompt = continuePrompt;
             characterActingEnabled = enableCharacterActing;
+            LastGiftLocalization.LanguageChanged -= HandleLanguageChanged;
+            LastGiftLocalization.LanguageChanged += HandleLanguageChanged;
 
             if (panel == null || speakerLabel == null || bodyLabel == null)
             {
@@ -169,6 +171,34 @@ namespace TheLastGift.UI
         }
 
         /// <summary>Shows a new dialogue panel with a short bottom-up, soft-scale entrance.</summary>
+        private void OnDestroy()
+        {
+            LastGiftLocalization.LanguageChanged -= HandleLanguageChanged;
+        }
+
+        private void HandleLanguageChanged()
+        {
+            if (!IsVisible || bodyLabel == null)
+                return;
+
+            bool wasTyping = IsTyping;
+            StopRoutine(ref typingRoutine);
+            pendingText = LastGiftLocalization.Tr(pendingText);
+            if (speakerLabel != null)
+                speakerLabel.text = LastGiftLocalization.Tr(currentSpeaker).ToUpperInvariant();
+
+            if (wasTyping)
+            {
+                IsTyping = true;
+                bodyLabel.text = string.Empty;
+                typingRoutine = StartCoroutine(TypeLine());
+            }
+            else
+            {
+                bodyLabel.text = pendingText;
+            }
+        }
+
         public void Show(string speaker, string message)
         {
             if (!enabled || panel == null)
@@ -184,7 +214,7 @@ namespace TheLastGift.UI
             IsVisible = true;
             IsTyping = true;
             currentSpeaker = speaker ?? string.Empty;
-            pendingText = message ?? string.Empty;
+            pendingText = LastGiftLocalization.Tr(message ?? string.Empty);
             pendingSpeaker = speaker ?? string.Empty;
 
             panel.gameObject.SetActive(true);
@@ -194,7 +224,7 @@ namespace TheLastGift.UI
             panelGroup.interactable = true;
             panelGroup.blocksRaycasts = true;
 
-            speakerLabel.text = currentSpeaker.ToUpperInvariant();
+            speakerLabel.text = LastGiftLocalization.Tr(currentSpeaker).ToUpperInvariant();
             speakerGroup.alpha = 0f;
             bodyLabel.text = string.Empty;
             bodyGroup.alpha = 1f;
@@ -239,7 +269,8 @@ namespace TheLastGift.UI
                 StopRoutine(ref revealRoutine);
 
             completeAfterTransition = false;
-            pendingText = message ?? string.Empty;
+            pendingText = LastGiftLocalization.Tr(message ?? string.Empty);
+            pendingSpeaker = speaker ?? string.Empty;
             ApplyPortraitPalette(speaker ?? string.Empty);
             IsTyping = true;
             lineRoutine = StartCoroutine(SwapLine(speaker ?? string.Empty, speakerChanged));
@@ -260,7 +291,7 @@ namespace TheLastGift.UI
             StopRoutine(ref typingRoutine);
             completeAfterTransition = false;
             currentSpeaker = pendingSpeaker;
-            speakerLabel.text = currentSpeaker.ToUpperInvariant();
+            speakerLabel.text = LastGiftLocalization.Tr(currentSpeaker).ToUpperInvariant();
             ApplyPortraitPalette(currentSpeaker);
             speakerGroup.alpha = 1f;
             bodyLabel.text = pendingText;
@@ -382,7 +413,7 @@ namespace TheLastGift.UI
                     yield return Fade(portraitGroup, portraitGroup.alpha, 0f, fadeDuration);
 
                 currentSpeaker = speaker;
-                speakerLabel.text = currentSpeaker.ToUpperInvariant();
+                speakerLabel.text = LastGiftLocalization.Tr(currentSpeaker).ToUpperInvariant();
                 ApplyPortraitPalette(currentSpeaker);
 
                 if (characterActingEnabled)
