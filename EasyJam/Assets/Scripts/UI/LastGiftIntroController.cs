@@ -727,9 +727,8 @@ namespace TheLastGift.UI
                 new Vector2(0.018f, 0.055f), new Vector2(0.982f, 0.945f),
                 new Color32(73, 58, 49, 252));
 
-            storyPortraitArea = CreateAnchoredRect(introSafeArea, "Story character stage",
-                new Vector2(0f, 0.29f), new Vector2(1f, 0.81f));
-            storyPortraitArea.SetAsFirstSibling();
+            storyPortraitArea = CreateAnchoredRect(storyPanel, "Story portrait area",
+                new Vector2(0.035f, 0.14f), new Vector2(0.18f, 0.86f));
             storySpeakerText = AddAnchoredText(storyPanel, "Story speaker name", string.Empty, 27,
                 new Vector2(0.205f, 0.69f), new Vector2(0.955f, 0.90f),
                 new Color32(250, 224, 179, 255), TextAnchor.MiddleLeft, FontStyle.Bold);
@@ -753,7 +752,7 @@ namespace TheLastGift.UI
 
             dialogueAnimator = gameObject.AddComponent<LastGiftDialogueAnimator>();
             dialogueAnimator.Initialize(storyPanel, storySpeakerText, storyText,
-                continuePromptRoot, storyPortraitArea);
+                continuePromptRoot, storyPortraitArea, false);
         }
 
         private void BuildSkipButton()
