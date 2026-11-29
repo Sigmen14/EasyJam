@@ -36,6 +36,7 @@ namespace TheLastGift.UI
         private Image qualityTimerBackground;
         private Image qualityTimerFill;
         private Image qualityCelebrationGlow;
+        private GiftWrappingAnimationController qualityAnimator;
         private Text qualityTaskHint;
         private Text qualityTaskDescription;
         private Text qualityTaskStatus;
@@ -156,6 +157,7 @@ namespace TheLastGift.UI
             qualityMistakeCount = 0;
             qualityBonusForSession = 0;
             qualityCheckCelebrating = false;
+            qualityAnimator = null;
             qualityTaskSequence.Clear();
             qualityCompactLayout = Screen.width < Screen.height
                 || (float)Screen.width / Mathf.Max(1f, Screen.height) < 1.35f;
@@ -175,6 +177,17 @@ namespace TheLastGift.UI
             BuildQualityScreenLayout();
             ShowCurrentQualityTask();
             RefreshQualityTimer();
+        }
+
+        private GiftWrappingAnimationController GetQualityAnimator()
+        {
+            if (qualityCheckRoot == null)
+                return null;
+
+            if (qualityAnimator == null)
+                qualityAnimator = qualityCheckRoot.GetComponent<GiftWrappingAnimationController>()
+                    ?? qualityCheckRoot.AddComponent<GiftWrappingAnimationController>();
+            return qualityAnimator;
         }
 
         /// <summary>Builds a responsive, separated layout for wide and portrait screens.</summary>
@@ -410,6 +423,7 @@ namespace TheLastGift.UI
                     qualityTaskItem = qualityTaskTarget;
                     ChildLabel(qualityTaskTarget, "СКОТЧ", 20, brown,
                         Vector2.zero, Vector2.one, TextAnchor.MiddleCenter).raycastTarget = false;
+                    GetQualityAnimator()?.PlayTapeApplication(qualityTaskTarget, qualityCompactLayout);
                     break;
                 }
             }
@@ -566,6 +580,8 @@ namespace TheLastGift.UI
             if (completedTask == GiftQualityTask.Postcard)
             {
                 // Keep the postcard snapped to the gift as a permanent finishing detail.
+                if (qualityTaskItem != null)
+                    GetQualityAnimator()?.PlayPostcardAttach(qualityTaskItem);
                 if (qualityTaskTarget != null)
                     Destroy(qualityTaskTarget.gameObject);
                 qualityTaskTarget = null;
@@ -574,12 +590,16 @@ namespace TheLastGift.UI
             else if (completedTask == GiftQualityTask.Seal)
             {
                 // The highlighted tape area becomes part of the finished package.
+                GetQualityAnimator()?.PlayTapePress();
                 qualityTaskTarget = null;
                 qualityTaskItem = null;
             }
-            else if (qualityTaskItem != null)
+            else
             {
-                qualityTaskItem.gameObject.SetActive(false);
+                if (qualityTaskTarget != null)
+                    GetQualityAnimator()?.PlayRibbonFinish(qualityTaskTarget);
+                if (qualityTaskItem != null)
+                    qualityTaskItem.gameObject.SetActive(false);
             }
 
             qualityTaskHandle = null;
@@ -656,6 +676,7 @@ namespace TheLastGift.UI
                 FinishQualityCheckPresentation,
                 qualityCompactLayout ? new Vector2(0.31f, 0.22f) : new Vector2(0.34f, 0.245f),
                 qualityCompactLayout ? new Vector2(0.69f, 0.30f) : new Vector2(0.66f, 0.325f));
+            GetQualityAnimator()?.PlayFinale(qualityCheckRoot.transform, qualityCompactLayout);
         }
 
         private void FinishQualityCheckPresentation()
@@ -675,6 +696,7 @@ namespace TheLastGift.UI
             qualityTaskHandle = null;
             qualityTimerFill = null;
             qualityCelebrationGlow = null;
+            qualityAnimator = null;
             qualityCheckCelebrating = false;
 
             if (callback == null)
