@@ -744,10 +744,16 @@ namespace TheLastGift.UI
                 new Vector2(0.205f, 0.25f), new Vector2(0.955f, 0.67f),
                 new Color32(250, 239, 218, 255), TextAnchor.MiddleLeft, FontStyle.Bold);
 
-            // No residual prompt label or backing panel in the prologue.
+            // A plain text hint only: no white/colored panel and no touch instruction.
+            continuePromptRoot = CreateAnchoredRect(introSafeArea, "Space continue prompt",
+                new Vector2(0.36f, 0.004f), new Vector2(0.64f, 0.048f));
+            AddAnchoredText(continuePromptRoot, "Continue prompt label", "ПРОБЕЛ — ДАЛЕЕ", 20,
+                new Vector2(0.02f, 0.04f), new Vector2(0.98f, 0.96f),
+                new Color32(250, 232, 199, 255), TextAnchor.MiddleCenter, FontStyle.Bold);
+
             dialogueAnimator = gameObject.AddComponent<LastGiftDialogueAnimator>();
             dialogueAnimator.Initialize(storyPanel, storySpeakerText, storyText,
-                null, storyPortraitArea, false);
+                continuePromptRoot, storyPortraitArea, false);
         }
 
         private void BuildSkipButton()
