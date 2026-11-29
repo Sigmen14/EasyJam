@@ -356,7 +356,7 @@ namespace TheLastGift.UI
 
         private IEnumerator FadePauseOverlayIn(CanvasGroup group)
         {
-            const float duration = 0.22f;
+            const float duration = 0.16f;
             float elapsed = 0f;
             while (elapsed < duration && group != null)
             {
@@ -392,7 +392,7 @@ namespace TheLastGift.UI
                 group.blocksRaycasts = true;
                 float startAlpha = group.alpha;
                 float elapsed = 0f;
-                const float duration = 0.20f;
+                const float duration = 0.15f;
                 while (elapsed < duration && group != null)
                 {
                     elapsed += Time.unscaledDeltaTime;
