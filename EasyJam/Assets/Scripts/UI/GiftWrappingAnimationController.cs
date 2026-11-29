@@ -78,12 +78,24 @@ namespace TheLastGift.UI
             BuildRibbonLayer(ribbonColor, ribbonStyle);
             BuildPostcardLayer(cardText);
 
+            if (stage == AnimationStage.Opening)
+            {
+                // Animate the complete wrapping reveal when the screen first opens:
+                // paper folds around the box, the ribbon is drawn and tied, then
+                // the postcard flips into place and writes its message.
+                ResetPaperStage();
+                ResetRibbonStage();
+                ResetPostcardStage();
+                activeStage = AnimationStage.Paper;
+                hasActiveStage = true;
+                activeRoutine = StartCoroutine(PlayOpeningSequence());
+                return;
+            }
+
             paperGroup.alpha = 1f;
             ribbonGroup.alpha = 1f;
             postcardGroup.alpha = 1f;
 
-            // Opening is a static preview of the current selections. Long sequences
-            // are deliberately reserved for the individual option the player chooses.
             switch (stage)
             {
                 case AnimationStage.Paper:
@@ -95,8 +107,6 @@ namespace TheLastGift.UI
                 case AnimationStage.Postcard:
                     ResetPostcardStage();
                     break;
-                case AnimationStage.Opening:
-                    return;
             }
 
             if (activeRoutine != null)
@@ -157,40 +167,36 @@ namespace TheLastGift.UI
             if (!hasActiveStage)
                 return;
 
-            switch (activeStage)
-            {
-                case AnimationStage.Paper:
-                    paperGroup.alpha = 1f;
-                    paperSheet.anchoredPosition = Vector2.zero;
-                    paperSheet.localScale = Vector3.one;
-                    paperLeftFold.localRotation = Quaternion.identity;
-                    paperRightFold.localRotation = Quaternion.identity;
-                    paperFrontFold.localScale = Vector3.one;
-                    break;
+            // If the player chooses another option while the opening sequence is
+            // still running, finish every visual layer before starting the new one.
+            // This prevents a half-revealed ribbon or postcard from being left hidden.
+            paperGroup.alpha = 1f;
+            paperSheet.anchoredPosition = Vector2.zero;
+            paperSheet.localScale = Vector3.one;
+            paperLeftFold.localRotation = Quaternion.identity;
+            paperRightFold.localRotation = Quaternion.identity;
+            paperFrontFold.localScale = Vector3.one;
 
-                case AnimationStage.Ribbon:
-                    ribbonGroup.alpha = 1f;
-                    ribbonHorizontal.localScale = Vector3.one;
-                    ribbonVertical.localScale = Vector3.one;
-                    ribbonCross.localScale = Vector3.one;
-                    bowTailLeft.localScale = Vector3.one;
-                    bowTailRight.localScale = Vector3.one;
-                    bowLeft.localScale = Vector3.one;
-                    bowRight.localScale = Vector3.one;
-                    bowKnot.localScale = Vector3.one;
-                    bowLeft.localRotation = Quaternion.Euler(0f, 0f, 34f);
-                    bowRight.localRotation = Quaternion.Euler(0f, 0f, -34f);
-                    break;
+            ribbonGroup.alpha = 1f;
+            ribbonHorizontal.localScale = Vector3.one;
+            ribbonVertical.localScale = Vector3.one;
+            ribbonCross.localScale = Vector3.one;
+            bowTailLeft.localScale = Vector3.one;
+            bowTailRight.localScale = Vector3.one;
+            bowLeft.localScale = Vector3.one;
+            bowRight.localScale = Vector3.one;
+            bowKnot.localScale = Vector3.one;
+            bowTailLeft.localRotation = Quaternion.Euler(0f, 0f, 18f);
+            bowTailRight.localRotation = Quaternion.Euler(0f, 0f, -18f);
+            bowLeft.localRotation = Quaternion.Euler(0f, 0f, 34f);
+            bowRight.localRotation = Quaternion.Euler(0f, 0f, -34f);
 
-                case AnimationStage.Postcard:
-                    postcardGroup.alpha = 1f;
-                    postcard.anchoredPosition = Vector2.zero;
-                    postcard.localScale = Vector3.one;
-                    postcard.localRotation = Quaternion.Euler(0f, 0f, -10f);
-                    if (postcardMessage != null)
-                        postcardMessage.text = postcardFullMessage;
-                    break;
-            }
+            postcardGroup.alpha = 1f;
+            postcard.anchoredPosition = Vector2.zero;
+            postcard.localScale = Vector3.one;
+            postcard.localRotation = Quaternion.Euler(0f, 0f, -10f);
+            if (postcardMessage != null)
+                postcardMessage.text = postcardFullMessage;
 
             hasActiveStage = false;
         }
@@ -392,6 +398,28 @@ namespace TheLastGift.UI
             postcardFullMessage = cardText ?? string.Empty;
             if (postcardMessage != null)
                 postcardMessage.text = postcardFullMessage;
+        }
+
+        private IEnumerator PlayOpeningSequence()
+        {
+            activeStage = AnimationStage.Paper;
+            hasActiveStage = true;
+            yield return PaperRoutine();
+
+            yield return new WaitForSecondsRealtime(0.08f);
+
+            activeStage = AnimationStage.Ribbon;
+            hasActiveStage = true;
+            yield return RibbonRoutine();
+
+            yield return new WaitForSecondsRealtime(0.08f);
+
+            activeStage = AnimationStage.Postcard;
+            hasActiveStage = true;
+            yield return PostcardRoutine();
+
+            activeRoutine = null;
+            hasActiveStage = false;
         }
 
         private IEnumerator PlayStage(AnimationStage stage)
