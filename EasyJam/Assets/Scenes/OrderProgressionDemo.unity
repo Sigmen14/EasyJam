@@ -424,6 +424,7 @@ MonoBehaviour:
   garlandRoot: {fileID: 800000015}
   snowRoot: {fileID: 800000017}
   uiCanvas: {fileID: 800000661}
+  editorPreviewCanvas: {fileID: 8000021002}
   editorPreviewRoot: {fileID: 800000666}
   mainMenuPanel: {fileID: 800000668}
   gameplayPanel: {fileID: 800000896}
