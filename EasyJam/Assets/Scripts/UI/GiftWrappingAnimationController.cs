@@ -500,9 +500,9 @@ namespace TheLastGift.UI
                 center, center, new Color(1f, 0.97f, 0.82f, 0.92f)).rectTransform;
             tapeStrip.sizeDelta = compactLayout
                 ? new Vector2(118f, 14f) : new Vector2(154f, 17f);
-            tapeStrip.rectTransform.pivot = new Vector2(0f, 0.5f);
-            tapeStrip.rectTransform.localRotation = Quaternion.Euler(0f, 0f, -5f);
-            tapeStrip.rectTransform.localScale = new Vector3(0.01f, 1f, 1f);
+            tapeStrip.pivot = new Vector2(0f, 0.5f);
+            tapeStrip.localRotation = Quaternion.Euler(0f, 0f, -5f);
+            tapeStrip.localScale = new Vector3(0.01f, 1f, 1f);
 
             tapeGlint = AddImage(tapeStrip.transform, "Блик на скотче",
                 new Vector2(0.15f, 0.1f), new Vector2(0.31f, 0.9f),
