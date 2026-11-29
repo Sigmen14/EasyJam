@@ -1084,6 +1084,23 @@ namespace TheLastGift.UI
             RefreshWrappingOptionHighlights();
         }
 
+        private void BackToGameplay()
+        {
+            GameObject outgoingWrappingRoot = wrappingRoot;
+            wrappingRoot = null;
+
+            if (root != null)
+            {
+                root.SetActive(true);
+                LastGiftGlobalUIAnimator.Attach(root)
+                    .PlayScreenTransition(outgoingWrappingRoot);
+            }
+            else if (outgoingWrappingRoot != null)
+            {
+                Destroy(outgoingWrappingRoot);
+            }
+        }
+
         private void FinishGiftWrapping()
         {
             if (wrappingSubmitted)
