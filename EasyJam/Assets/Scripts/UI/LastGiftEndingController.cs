@@ -52,7 +52,6 @@ namespace TheLastGift.UI
         private RectTransform streetGroup;
         private RectTransform streetBackground;
         private RectTransform streetBoy;
-        private RectTransform streetShopkeeper;
         private RectTransform gift;
         private RectTransform safeAreaRoot;
         private RectTransform captionUiRoot;
@@ -288,15 +287,8 @@ namespace TheLastGift.UI
             streetGift = CreateGift(streetBoy, new Vector2(0.82f, 0.42f), 0.52f, "Упакованный шарф");
             streetMother = CreateMotherCharacter(streetGroup, new Vector2(0.87f, 0.31f));
             streetMother.gameObject.SetActive(false);
-            streetShopkeeper = CreateCharacter(streetGroup, "Хозяин лавки наблюдает издалека",
-                new Vector2(0.18f, 0.29f), 0.38f, true);
-            Color32 ownerSmile = new Color32(112, 55, 48, 255);
-            AddActorPart(streetShopkeeper, "Улыбка — левая часть",
-                new Vector2(-5f, 96f), new Vector2(8f, 3f), ownerSmile);
-            AddActorPart(streetShopkeeper, "Улыбка — центр",
-                new Vector2(0f, 94f), new Vector2(7f, 3f), ownerSmile);
-            AddActorPart(streetShopkeeper, "Улыбка — правая часть",
-                new Vector2(5f, 96f), new Vector2(8f, 3f), ownerSmile);
+            // Keep the street reunion focused on Misha and his mother. The shopkeeper
+            // remains part of the story, but is no longer an unidentified figure at the edge of the frame.
 
             CreateSnow();
             BuildCaption();
@@ -1161,29 +1153,8 @@ namespace TheLastGift.UI
             streetBoy.localRotation = Quaternion.identity;
             streetMother.localRotation = Quaternion.identity;
 
-            // The shopkeeper remains visible in the distance and waves as Misha's
-            // mother admires the gift. This makes his final reaction part of the scene.
-            if (streetShopkeeper != null)
-            {
-                RectTransform ownerHand = streetShopkeeper.Find("Правая рука") as RectTransform;
-                Vector2 ownerPosition = streetShopkeeper.anchoredPosition;
-                elapsed = 0f;
-                const float waveDuration = 1.35f;
-                while (elapsed < waveDuration && !skipRequested)
-                {
-                    elapsed += Time.unscaledDeltaTime;
-                    float t = Mathf.Clamp01(elapsed / waveDuration);
-                    float wave = Mathf.Sin(t * Mathf.PI * 5f) * 18f;
-                    if (ownerHand != null)
-                        ownerHand.localRotation = Quaternion.Euler(0f, 0f, wave);
-                    streetShopkeeper.anchoredPosition = ownerPosition
-                        + new Vector2(0f, Mathf.Sin(t * Mathf.PI * 2f) * 2.5f);
-                    yield return null;
-                }
-                streetShopkeeper.anchoredPosition = ownerPosition;
-                if (ownerHand != null)
-                    ownerHand.localRotation = Quaternion.identity;
-            }
+            // The reunion ends on the two characters who matter in this moment:
+            // Misha and his mother.
         }
 
         private IEnumerator MotherReactsWithSurprise()

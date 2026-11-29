@@ -30,10 +30,15 @@ namespace TheLastGift.UI
 
         private Image portraitBackdrop;
         private Image portraitCoat;
+        private Image portraitApron;
         private Image portraitScarf;
         private Image portraitFace;
         private Image portraitHair;
+        private Image portraitSideHairLeft;
+        private Image portraitSideHairRight;
+        private Image portraitHat;
         private Image portraitBeard;
+        private Text portraitNarratorMark;
 
         private sealed class CharacterRig
         {
@@ -1069,12 +1074,30 @@ namespace TheLastGift.UI
             AddPortraitImage(portrait, "Шея",
                 new Vector2(0.38f, 0.39f), new Vector2(0.62f, 0.63f),
                 circleSprite, new Color32(230, 177, 139, 255));
+            portraitApron = AddPortraitImage(portrait, "Фартук лавочника",
+                new Vector2(0.31f, 0.02f), new Vector2(0.69f, 0.43f),
+                whiteSprite, new Color32(66, 111, 76, 255));
+            portraitApron.gameObject.SetActive(false);
+
+            portraitSideHairLeft = AddPortraitImage(portrait, "Левая длинная прядь",
+                new Vector2(0.15f, 0.42f), new Vector2(0.35f, 0.83f),
+                circleSprite, new Color32(103, 63, 48, 255));
+            portraitSideHairRight = AddPortraitImage(portrait, "Правая длинная прядь",
+                new Vector2(0.65f, 0.42f), new Vector2(0.85f, 0.83f),
+                circleSprite, new Color32(103, 63, 48, 255));
+            portraitSideHairLeft.gameObject.SetActive(false);
+            portraitSideHairRight.gameObject.SetActive(false);
+
             portraitFace = AddPortraitImage(portrait, "Лицо",
                 new Vector2(0.22f, 0.43f), new Vector2(0.78f, 0.94f),
                 circleSprite, new Color32(236, 184, 145, 255));
             portraitHair = AddPortraitImage(portrait, "Причёска",
                 new Vector2(0.18f, 0.72f), new Vector2(0.82f, 1.00f),
                 circleSprite, new Color32(86, 59, 46, 255));
+            portraitHat = AddPortraitImage(portrait, "Мягкая шапка мамы",
+                new Vector2(0.22f, 0.82f), new Vector2(0.78f, 0.97f),
+                circleSprite, new Color32(133, 61, 58, 255));
+            portraitHat.gameObject.SetActive(false);
             portraitBeard = AddPortraitImage(portrait, "Борода",
                 new Vector2(0.31f, 0.40f), new Vector2(0.69f, 0.58f),
                 circleSprite, new Color32(105, 91, 78, 0));
@@ -1084,6 +1107,24 @@ namespace TheLastGift.UI
             AddPortraitImage(portrait, "Правый глаз",
                 new Vector2(0.58f, 0.62f), new Vector2(0.63f, 0.68f),
                 circleSprite, new Color32(55, 42, 37, 255));
+
+            GameObject narratorMarkObject = new GameObject(
+                "Знак рассказчика", typeof(RectTransform), typeof(Text));
+            narratorMarkObject.transform.SetParent(portrait, false);
+            RectTransform narratorMarkRect = narratorMarkObject.GetComponent<RectTransform>();
+            narratorMarkRect.anchorMin = new Vector2(0.08f, 0.08f);
+            narratorMarkRect.anchorMax = new Vector2(0.92f, 0.92f);
+            narratorMarkRect.offsetMin = Vector2.zero;
+            narratorMarkRect.offsetMax = Vector2.zero;
+            portraitNarratorMark = narratorMarkObject.GetComponent<Text>();
+            portraitNarratorMark.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            portraitNarratorMark.text = "✦";
+            portraitNarratorMark.fontSize = 64;
+            portraitNarratorMark.alignment = TextAnchor.MiddleCenter;
+            portraitNarratorMark.color = new Color32(245, 220, 167, 255);
+            portraitNarratorMark.raycastTarget = false;
+            narratorMarkObject.AddComponent<Outline>().effectColor = new Color(0f, 0f, 0f, 0.25f);
+            narratorMarkObject.SetActive(false);
         }
 
         private void ApplyPortraitPalette(string speaker)
@@ -1127,36 +1168,72 @@ namespace TheLastGift.UI
             string normalized = (speaker ?? string.Empty).ToLowerInvariant();
             bool isBoy = normalized.Contains("миша") || normalized.Contains("мальчик");
             bool isShopkeeper = normalized.Contains("хозяин") || normalized.Contains("лавки");
+            bool isMother = normalized.Contains("мама") || normalized.Contains("мать");
+            bool hasCharacterPortrait = isBoy || isShopkeeper || isMother;
+
+            // Narration should not reuse the previous speaker's face. Use a simple
+            // festive emblem instead of displaying an unrelated character portrait.
+            if (portraitNarratorMark != null)
+                portraitNarratorMark.gameObject.SetActive(!hasCharacterPortrait);
+
+            SetPortraitPartVisible(portraitCoat, hasCharacterPortrait);
+            SetPortraitPartVisible(portraitApron, isShopkeeper);
+            SetPortraitPartVisible(portraitScarf, hasCharacterPortrait);
+            SetPortraitPartVisible(portraitFace, hasCharacterPortrait);
+            SetPortraitPartVisible(portraitHair, hasCharacterPortrait);
+            SetPortraitPartVisible(portraitSideHairLeft, isMother);
+            SetPortraitPartVisible(portraitSideHairRight, isMother);
+            SetPortraitPartVisible(portraitHat, isMother);
+            SetPortraitPartVisible(portraitBeard, false);
+
+            if (!hasCharacterPortrait)
+            {
+                portraitBackdrop.color = new Color32(43, 61, 76, 255);
+                portraitCoat.color = new Color32(43, 61, 76, 0);
+                return;
+            }
 
             if (isBoy)
             {
+                // Match Misha's navy coat, burgundy scarf and short brown hair.
                 portraitBackdrop.color = new Color32(72, 102, 91, 255);
-                portraitCoat.color = new Color32(49, 91, 75, 255);
-                portraitScarf.color = new Color32(170, 53, 49, 255);
-                portraitFace.color = new Color32(236, 184, 145, 255);
-                portraitHair.color = new Color32(88, 59, 45, 255);
-                portraitBeard.color = new Color32(105, 91, 78, 0);
+                portraitCoat.color = new Color32(47, 64, 87, 255);
+                portraitScarf.color = new Color32(151, 48, 47, 255);
+                portraitFace.color = new Color32(237, 190, 151, 255);
+                portraitHair.color = new Color32(64, 43, 34, 255);
             }
             else if (isShopkeeper)
             {
-                // Match the shopkeeper in the intro scene: dark brown hair, no beard,
-                // warm skin and the same deep green coat with a light apron.
+                // Match the shopkeeper's evergreen coat, gold scarf and apron.
                 portraitBackdrop.color = new Color32(67, 87, 74, 255);
-                portraitCoat.color = new Color32(45, 82, 65, 255);
-                portraitScarf.color = new Color32(238, 220, 181, 255);
-                portraitFace.color = new Color32(225, 168, 126, 255);
-                portraitHair.color = new Color32(72, 50, 41, 255);
-                portraitBeard.color = new Color32(105, 91, 78, 0);
+                portraitCoat.color = new Color32(43, 91, 65, 255);
+                portraitApron.color = new Color32(66, 111, 76, 255);
+                portraitScarf.color = new Color32(225, 180, 91, 255);
+                portraitFace.color = new Color32(237, 190, 151, 255);
+                portraitHair.color = new Color32(79, 50, 37, 255);
             }
             else
             {
-                portraitBackdrop.color = new Color32(71, 89, 97, 255);
-                portraitCoat.color = new Color32(63, 83, 91, 255);
-                portraitScarf.color = new Color32(210, 170, 92, 255);
-                portraitFace.color = new Color32(236, 184, 145, 255);
-                portraitHair.color = new Color32(104, 79, 57, 255);
-                portraitBeard.color = new Color32(105, 91, 78, 0);
+                // Match Misha's mother's red uniform, muted scarf and longer brown hair.
+                portraitBackdrop.color = new Color32(104, 71, 76, 255);
+                portraitCoat.color = new Color32(133, 61, 58, 255);
+                portraitScarf.color = new Color32(91, 105, 118, 255);
+                portraitFace.color = new Color32(237, 190, 151, 255);
+                portraitHair.color = new Color32(103, 63, 48, 255);
+                portraitSideHairLeft.color = new Color32(103, 63, 48, 255);
+                portraitSideHairRight.color = new Color32(103, 63, 48, 255);
+                portraitHat.color = new Color32(133, 61, 58, 255);
             }
+        }
+
+        private static void SetPortraitPartVisible(Image image, bool visible)
+        {
+            if (image == null)
+                return;
+
+            Color color = image.color;
+            color.a = visible ? 1f : 0f;
+            image.color = color;
         }
 
         private Image AddPortraitImage(
