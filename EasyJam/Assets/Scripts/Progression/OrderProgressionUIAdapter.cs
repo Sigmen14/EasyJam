@@ -262,11 +262,16 @@ public sealed class OrderProgressionUIAdapter : MonoBehaviour
         bool suitableWrapping = matchingChoices >= (ribbonShortageActive ? 3 : 2);
         urgentWrappingQualified = urgentWrappingBonusActive && matchingChoices == 3;
 
-        // Perfect praise requires every wrapping preference and a flawless quality check.
-        // Partial quality bonuses or an unsuitable wrapping can never produce the top reaction.
-        pendingCustomerReactionTier = matchingChoices == 3 && qualityBonus >= 4
-            ? CustomerReactionTier.Perfect
-            : suitableWrapping ? CustomerReactionTier.Delighted : CustomerReactionTier.Standard;
+        // Reaction levels reflect both the customer's wrapping preferences and the
+        // actual quality-check result. A completed order is not automatically a happy one.
+        if (!suitableWrapping)
+            pendingCustomerReactionTier = CustomerReactionTier.Disappointed;
+        else if (matchingChoices == 3 && qualityBonus >= 4)
+            pendingCustomerReactionTier = CustomerReactionTier.Perfect;
+        else if (qualityBonus >= 2)
+            pendingCustomerReactionTier = CustomerReactionTier.Delighted;
+        else
+            pendingCustomerReactionTier = CustomerReactionTier.Standard;
 
         pendingQualityBonus = Mathf.Max(0, qualityBonus);
         if (pendingQualityBonus > 0)

@@ -14,6 +14,7 @@ namespace TheLastGift.UI
     /// <summary>Presentation-only reaction levels; this enum never changes order rewards.</summary>
     public enum CustomerReactionTier
     {
+        Disappointed,
         Standard,
         Delighted,
         Perfect
@@ -2535,7 +2536,8 @@ namespace TheLastGift.UI
                     {
                         customerPortraitGroup = customerPortraitImage.gameObject.AddComponent<CanvasGroup>();
                         customerPortraitGroup.alpha = 0f;
-                        smileBadge = ChildLabel(successCard, "☺", 18, gold,
+                        smileBadge = ChildLabel(successCard, GetCustomerReactionFace(), 18,
+                            GetCustomerReactionColor(),
                             new Vector2(0.205f, 0.455f), new Vector2(0.255f, 0.505f),
                             TextAnchor.MiddleCenter);
                         smileBadge.rectTransform.sizeDelta = new Vector2(30f, 30f);
@@ -2543,7 +2545,7 @@ namespace TheLastGift.UI
                 }
             }
 
-            string resultMessage = "Покупатель доволен!\nТы получаешь монеты и помогаешь сделать чей-то праздник теплее.";
+            string resultMessage = GetCustomerReactionSummary();
             if (lastResultWrappingBonus > 0)
                 resultMessage += "\nБонус за удачное оформление: +" + lastResultWrappingBonus + " монет.";
             if (lastResultUrgencyBonus > 0)
@@ -2588,8 +2590,9 @@ namespace TheLastGift.UI
             }
 
             List<Text> reactionSparkles = new List<Text>();
-            if (lastResultReactionTier != CustomerReactionTier.Standard
-                && customerPortraitImage != null)
+            bool showReactionSparkles = lastResultReactionTier == CustomerReactionTier.Delighted
+                || lastResultReactionTier == CustomerReactionTier.Perfect;
+            if (showReactionSparkles && customerPortraitImage != null)
             {
                 int sparkleCount = lastResultReactionTier == CustomerReactionTier.Perfect ? 5 : 3;
                 float[,] sparkleAnchors =
@@ -2646,6 +2649,29 @@ namespace TheLastGift.UI
                             "Ты настоящий мастер упаковки!"
                         };
                     break;
+                case CustomerReactionTier.Disappointed:
+                    phrases = femaleCustomer
+                        ? new[]
+                        {
+                            "Спасибо, но я просила немного другое оформление.",
+                            "Жаль, что не все мои пожелания по упаковке учтены.",
+                            "Подарок собран, но упаковка не совсем такая, как я представляла."
+                        }
+                        : new[]
+                        {
+                            "Спасибо, но я просил немного другое оформление.",
+                            "Жаль, что не все мои пожелания по упаковке учтены.",
+                            "Подарок собран, но упаковка не совсем такая, как я представлял."
+                        };
+                    break;
+                case CustomerReactionTier.Standard:
+                    phrases = new[]
+                    {
+                        "Спасибо. Подарок получился неплохим.",
+                        "Благодарю. В следующий раз можно постараться ещё аккуратнее.",
+                        "Спасибо за работу. Есть несколько деталей, которые можно улучшить."
+                    };
+                    break;
                 case CustomerReactionTier.Delighted:
                     phrases = femaleCustomer
                         ? new[]
@@ -2683,6 +2709,50 @@ namespace TheLastGift.UI
                 characterSeed += lastResultCustomerName[i] * (i + 1);
             int index = Mathf.Abs(characterSeed + day * 7 + order * 3) % phrases.Length;
             return phrases[index];
+        }
+
+        private string GetCustomerReactionSummary()
+        {
+            if (string.Equals(lastResultCustomerName, "МИША", StringComparison.OrdinalIgnoreCase))
+                return "Особенный подарок готов.";
+
+            switch (lastResultReactionTier)
+            {
+                case CustomerReactionTier.Disappointed:
+                    return "Оформление не совпало с пожеланиями покупателя. В следующий раз стоит внимательнее выбрать бумагу, ленту и открытку.";
+                case CustomerReactionTier.Standard:
+                    return "Заказ выполнен. Покупатель принимает подарок, но некоторые детали упаковки можно улучшить.";
+                case CustomerReactionTier.Delighted:
+                    return "Покупателю очень понравилось оформление подарка!";
+                case CustomerReactionTier.Perfect:
+                    return "Покупатель в восторге! Все пожелания выполнены, а упаковка безупречна.";
+                default:
+                    return "Подарок передан покупателю.";
+            }
+        }
+
+        private string GetCustomerReactionFace()
+        {
+            switch (lastResultReactionTier)
+            {
+                case CustomerReactionTier.Disappointed: return ":(";
+                case CustomerReactionTier.Standard: return ":|";
+                case CustomerReactionTier.Delighted: return ":)";
+                case CustomerReactionTier.Perfect: return ":D";
+                default: return ":|";
+            }
+        }
+
+        private Color GetCustomerReactionColor()
+        {
+            switch (lastResultReactionTier)
+            {
+                case CustomerReactionTier.Disappointed: return new Color32(176, 76, 65, 255);
+                case CustomerReactionTier.Standard: return wood;
+                case CustomerReactionTier.Delighted: return green;
+                case CustomerReactionTier.Perfect: return gold;
+                default: return brown;
+            }
         }
 
         private IEnumerator AnimateOrderResultPresentation(RectTransform successCard,
@@ -2726,9 +2796,17 @@ namespace TheLastGift.UI
                     bool blink = elapsed > 0.46f && elapsed < 0.54f;
                     portraitRect.localScale = new Vector3(scale, scale * (blink ? 0.88f : 1f), scale);
                     float nodStrength = lastResultReactionTier == CustomerReactionTier.Perfect
-                        ? 2.4f : lastResultReactionTier == CustomerReactionTier.Delighted ? 1.8f : 1.2f;
+                        ? 2.4f
+                        : lastResultReactionTier == CustomerReactionTier.Delighted ? 1.8f
+                        : lastResultReactionTier == CustomerReactionTier.Standard ? 0.75f : 0.45f;
+                    float headTilt = lastResultReactionTier == CustomerReactionTier.Disappointed
+                        ? -1.8f : 0f;
+                    float headMotion = Mathf.Sin(elapsed * 6.5f) * nodStrength
+                        * (1f - progress * 0.55f);
+                    if (lastResultReactionTier == CustomerReactionTier.Disappointed)
+                        headMotion += Mathf.Sin(elapsed * 9f) * 0.35f;
                     portraitRect.localRotation = Quaternion.Euler(
-                        0f, 0f, Mathf.Sin(elapsed * 6.5f) * nodStrength * (1f - progress * 0.55f));
+                        0f, 0f, headTilt + headMotion);
                     portraitGroup.alpha = Mathf.Clamp01(progress * 2.4f);
                 }
 
