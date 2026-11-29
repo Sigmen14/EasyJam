@@ -33,6 +33,7 @@ namespace TheLastGift.UI
         public static LastGiftLanguage CurrentLanguage { get; private set; } = LastGiftLanguage.Russian;
         public static bool IsEnglish => CurrentLanguage == LastGiftLanguage.English;
         public static string CurrentLanguageLabel => IsEnglish ? "ENGLISH" : "РУССКИЙ";
+        public static event Action LanguageChanged;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Bootstrap()
@@ -109,6 +110,8 @@ namespace TheLastGift.UI
                 instance.RefreshLabelCache();
                 instance.RefreshCachedLabels();
             }
+
+            LanguageChanged?.Invoke();
         }
 
         /// <summary>Translates a source string in either direction.</summary>
