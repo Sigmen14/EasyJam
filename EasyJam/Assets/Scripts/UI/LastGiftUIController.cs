@@ -11,6 +11,14 @@ using TheLastGift.Packing;
 
 namespace TheLastGift.UI
 {
+    /// <summary>Presentation-only reaction levels; this enum never changes order rewards.</summary>
+    public enum CustomerReactionTier
+    {
+        Standard,
+        Delighted,
+        Perfect
+    }
+
     public sealed partial class LastGiftUIController : MonoBehaviour
     {
         public Action ConfirmPacking, Continue, StartGame, OpenWorkshop;
@@ -71,6 +79,13 @@ namespace TheLastGift.UI
         private int lastResultWrappingBonus;
         private int lastResultReputationBonus;
         private int lastResultUrgencyBonus;
+        private int lastResultStartBalance;
+        private string lastResultCustomerName = string.Empty;
+        private CustomerReactionTier lastResultReactionTier = CustomerReactionTier.Standard;
+        private int lastResultVisualBonus;
+        private Text resultBalanceLabel;
+        private Coroutine orderResultPresentationRoutine;
+        private bool orderResultPresentationRunning;
         private bool lastResultCanOpenWorkshop;
         private OrderQueueEntry activeOrderQueueEntry;
         private Text activeUrgencyLabel;
@@ -355,6 +370,12 @@ namespace TheLastGift.UI
 
         private void Build(string screenName)
         {
+            if (orderResultPresentationRoutine != null)
+                StopCoroutine(orderResultPresentationRoutine);
+            orderResultPresentationRoutine = null;
+            orderResultPresentationRunning = false;
+            resultBalanceLabel = null;
+
             activeUrgencyLabel = null;
             storyDialogueContinue = null;
             StopStoryDialogueInput();
@@ -1588,6 +1609,8 @@ namespace TheLastGift.UI
         {
             coins = currentBalance;
             reputation = currentReputation;
+            if (resultBalanceLabel != null && !orderResultPresentationRunning)
+                resultBalanceLabel.text = "БАЛАНС: " + coins;
         }
 
         public void SetWorkshopDecorations(bool garland, bool extraShelf, bool premiumWrapping)
@@ -2456,6 +2479,20 @@ namespace TheLastGift.UI
         public void OrderSuccess(int earned, int wrappingBonus, int reputationBonus,
             bool allowWorkshop = true, int urgencyBonus = 0)
         {
+            string customerName = currentOrder == null ? string.Empty : currentOrder.CustomerName;
+            OrderSuccess(earned, wrappingBonus, reputationBonus, allowWorkshop, urgencyBonus,
+                customerName, CustomerReactionTier.Standard, wrappingBonus + urgencyBonus);
+        }
+
+        /// <summary>
+        /// Presents an already-awarded order result. The supplied reaction and bonus values
+        /// are visual metadata only; this method never calls the progression reward system.
+        /// </summary>
+        public void OrderSuccess(int earned, int wrappingBonus, int reputationBonus,
+            bool allowWorkshop, int urgencyBonus, string customerName,
+            CustomerReactionTier reactionTier, int visualBonusEarned)
+        {
+            lastResultStartBalance = coins;
             coins += earned;
             order++;
             currentOrder = null;
@@ -2464,6 +2501,9 @@ namespace TheLastGift.UI
             lastResultWrappingBonus = wrappingBonus;
             lastResultReputationBonus = reputationBonus;
             lastResultUrgencyBonus = urgencyBonus;
+            lastResultCustomerName = customerName ?? string.Empty;
+            lastResultReactionTier = reactionTier;
+            lastResultVisualBonus = Mathf.Max(0, visualBonusEarned);
             lastResultCanOpenWorkshop = allowWorkshop;
             RenderOrderSuccessScreen();
         }
@@ -2471,6 +2511,33 @@ namespace TheLastGift.UI
         private void RenderOrderSuccessScreen()
         {
             Build("Заказ выполнен");
+
+            bool isMishaFinale = string.Equals(
+                lastResultCustomerName, "МИША", StringComparison.OrdinalIgnoreCase);
+            RectTransform successCard = Card("Заказ выполнен!", null);
+            Image customerPortraitImage = null;
+            CanvasGroup customerPortraitGroup = null;
+
+            // Reuse the same atlas sprite that is shown on the active customer panel.
+            // Misha's unique scarf reaction is staged in the existing story ending instead.
+            if (!isMishaFinale)
+            {
+                Sprite portraitSprite = GetCustomerPortrait(lastResultCustomerName);
+                if (portraitSprite != null)
+                {
+                    Panel(successCard, "Золотая рамка портрета покупателя",
+                        new Vector2(0.055f, 0.445f), new Vector2(0.265f, 0.795f), gold);
+                    customerPortraitImage = ImageAt(successCard, "Портрет покупателя — реакция",
+                        new Vector2(0.065f, 0.455f), new Vector2(0.255f, 0.785f),
+                        portraitSprite, Color.white);
+                    if (customerPortraitImage != null)
+                    {
+                        customerPortraitGroup = customerPortraitImage.gameObject.AddComponent<CanvasGroup>();
+                        customerPortraitGroup.alpha = 0f;
+                    }
+                }
+            }
+
             string resultMessage = "Покупатель доволен!\nТы получаешь монеты и помогаешь сделать чей-то праздник теплее.";
             if (lastResultWrappingBonus > 0)
                 resultMessage += "\nБонус за удачное оформление: +" + lastResultWrappingBonus + " монет.";
@@ -2478,12 +2545,225 @@ namespace TheLastGift.UI
                 resultMessage += "\nБонус за срочность: +" + lastResultUrgencyBonus + " монет.";
             if (lastResultReputationBonus > 0)
                 resultMessage += "\nИдеальное сочетание! Репутация +" + lastResultReputationBonus + ".";
-            RectTransform successCard = Card("Заказ выполнен!", resultMessage);
+
+            string reactionLine = GetCustomerReactionLine();
+            Text reactionText = null;
+            if (!string.IsNullOrEmpty(reactionLine))
+            {
+                Vector2 reactionMin = customerPortraitImage != null
+                    ? new Vector2(0.29f, 0.625f) : new Vector2(0.08f, 0.625f);
+                Vector2 reactionMax = customerPortraitImage != null
+                    ? new Vector2(0.925f, 0.785f) : new Vector2(0.92f, 0.785f);
+                reactionText = ChildLabel(successCard, "«" + reactionLine + "»", 22, red,
+                    reactionMin, reactionMax, TextAnchor.MiddleCenter);
+            }
+
+            Vector2 summaryMin = customerPortraitImage != null
+                ? new Vector2(0.29f, 0.435f) : new Vector2(0.08f, 0.435f);
+            Vector2 summaryMax = customerPortraitImage != null
+                ? new Vector2(0.925f, 0.615f) : new Vector2(0.92f, 0.765f);
+            ChildLabel(successCard, resultMessage, 18, brown,
+                summaryMin, summaryMax, TextAnchor.MiddleCenter);
+
             ChildLabel(successCard, "+ " + lastResultEarned + " МОНЕТ ✦", 44, gold,
                 new Vector2(0.10f, 0.21f), new Vector2(0.90f, 0.41f), TextAnchor.MiddleCenter);
+
+            Panel(successCard, "Плашка текущего баланса",
+                new Vector2(0.285f, 0.065f), new Vector2(0.715f, 0.175f),
+                new Color32(246, 232, 199, 255));
+            resultBalanceLabel = ChildLabel(successCard, "БАЛАНС: " + lastResultStartBalance,
+                19, brown, new Vector2(0.30f, 0.075f),
+                new Vector2(0.70f, 0.165f), TextAnchor.MiddleCenter);
+
+            Text bonusEffect = null;
+            if (lastResultVisualBonus > 0)
+            {
+                bonusEffect = ChildLabel(successCard, "✦ БОНУС", 15, gold,
+                    new Vector2(0.735f, 0.085f), new Vector2(0.94f, 0.16f),
+                    TextAnchor.MiddleCenter);
+            }
+
+            List<Text> reactionSparkles = new List<Text>();
+            if (lastResultReactionTier != CustomerReactionTier.Standard
+                && customerPortraitImage != null)
+            {
+                int sparkleCount = lastResultReactionTier == CustomerReactionTier.Perfect ? 5 : 3;
+                float[,] sparkleAnchors =
+                {
+                    { 0.045f, 0.79f }, { 0.255f, 0.79f }, { 0.05f, 0.45f },
+                    { 0.25f, 0.46f }, { 0.15f, 0.82f }
+                };
+                for (int i = 0; i < sparkleCount; i++)
+                {
+                    float x = sparkleAnchors[i, 0];
+                    float y = sparkleAnchors[i, 1];
+                    Text sparkle = ChildLabel(successCard, "✦", 17 + (i % 2) * 4, gold,
+                        new Vector2(x, y), new Vector2(x, y), TextAnchor.MiddleCenter);
+                    sparkle.rectTransform.sizeDelta = new Vector2(28f, 28f);
+                    sparkle.gameObject.SetActive(false);
+                    reactionSparkles.Add(sparkle);
+                }
+            }
+
             Button("СЛЕДУЮЩИЙ ПОКУПАТЕЛЬ", green, ContinueProgressionAndRefresh, 0, -245, 430, 66);
             if (lastResultCanOpenWorkshop)
                 Button("УЛУЧШИТЬ ЛАВКУ", wood, () => OpenWorkshop?.Invoke(), 0, -330, 330, 58);
+
+            orderResultPresentationRunning = true;
+            orderResultPresentationRoutine = StartCoroutine(
+                AnimateOrderResultPresentation(successCard, customerPortraitImage,
+                    customerPortraitGroup, reactionSparkles, bonusEffect));
+        }
+
+        private string GetCustomerReactionLine()
+        {
+            if (string.Equals(lastResultCustomerName, "МИША", StringComparison.OrdinalIgnoreCase))
+                return string.Empty;
+
+            string[] phrases;
+            switch (lastResultReactionTier)
+            {
+                case CustomerReactionTier.Perfect:
+                    phrases = new[]
+                    {
+                        "Невероятно! Каждая деталь на своём месте!",
+                        "Идеально! Столько заботы в каждой мелочи!",
+                        "Ты настоящий мастер упаковки!"
+                    };
+                    break;
+                case CustomerReactionTier.Delighted:
+                    phrases = new[]
+                    {
+                        "Как красиво! Именно такой подарок я и хотел!",
+                        "Ты настоящий мастер упаковки!",
+                        "Спасибо! Я уверен, близкому человеку очень понравится!"
+                    };
+                    break;
+                default:
+                    phrases = new[]
+                    {
+                        "Спасибо! Получилось очень аккуратно.",
+                        "Получилось просто замечательно!",
+                        "Спасибо, я очень доволен подарком!"
+                    };
+                    break;
+            }
+
+            int characterSeed = 0;
+            for (int i = 0; i < lastResultCustomerName.Length; i++)
+                characterSeed += lastResultCustomerName[i] * (i + 1);
+            int index = Mathf.Abs(characterSeed + day * 7 + order * 3) % phrases.Length;
+            return phrases[index];
+        }
+
+        private IEnumerator AnimateOrderResultPresentation(RectTransform successCard,
+            Image portraitImage, CanvasGroup portraitGroup, List<Text> reactionSparkles, Text bonusEffect)
+        {
+            const float duration = 0.92f;
+            RectTransform portraitRect = portraitImage == null ? null : portraitImage.rectTransform;
+
+            List<Text> coinTokens = new List<Text>();
+            List<Vector2> coinTargets = new List<Vector2>();
+            List<float> coinDelays = new List<float>();
+            int coinCount = Mathf.Clamp(3 + lastResultEarned / 25, 3, 7);
+            for (int i = 0; i < coinCount; i++)
+            {
+                float anchorX = 0.39f + (i % 5) * 0.055f;
+                const float anchorY = 0.31f;
+                Text token = ChildLabel(successCard, "●", 20, gold,
+                    new Vector2(anchorX, anchorY), new Vector2(anchorX, anchorY),
+                    TextAnchor.MiddleCenter);
+                token.rectTransform.sizeDelta = new Vector2(26f, 26f);
+                coinTokens.Add(token);
+                coinTargets.Add(new Vector2(
+                    (0.5f - anchorX) * successCard.rect.width,
+                    (0.12f - anchorY) * successCard.rect.height));
+                coinDelays.Add(0.10f + i * 0.075f);
+            }
+
+            for (int i = 0; i < reactionSparkles.Count; i++)
+                reactionSparkles[i].gameObject.SetActive(true);
+
+            float elapsed = 0f;
+            while (elapsed < duration && successCard != null)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                float progress = Mathf.Clamp01(elapsed / duration);
+                float eased = 1f - Mathf.Pow(1f - progress, 3f);
+
+                if (portraitRect != null && portraitGroup != null)
+                {
+                    float scale = Mathf.Lerp(0.84f, 1f, eased);
+                    bool blink = elapsed > 0.46f && elapsed < 0.54f;
+                    portraitRect.localScale = new Vector3(scale, scale * (blink ? 0.94f : 1f), scale);
+                    float nodStrength = lastResultReactionTier == CustomerReactionTier.Perfect
+                        ? 2.4f : lastResultReactionTier == CustomerReactionTier.Delighted ? 1.8f : 1.2f;
+                    portraitRect.localRotation = Quaternion.Euler(
+                        0f, 0f, Mathf.Sin(elapsed * 6.5f) * nodStrength * (1f - progress * 0.55f));
+                    portraitGroup.alpha = Mathf.Clamp01(progress * 2.4f);
+                }
+
+                for (int i = 0; i < reactionSparkles.Count; i++)
+                {
+                    Text sparkle = reactionSparkles[i];
+                    if (sparkle == null) continue;
+                    float phase = Mathf.Repeat(elapsed * 1.5f + i * 0.19f, 1f);
+                    float pulse = Mathf.Sin(phase * Mathf.PI);
+                    sparkle.rectTransform.localScale = Vector3.one * (0.65f + pulse * 0.55f);
+                    Color sparkleColor = gold;
+                    sparkleColor.a = 0.25f + pulse * 0.75f;
+                    sparkle.color = sparkleColor;
+                }
+
+                for (int i = 0; i < coinTokens.Count; i++)
+                {
+                    Text token = coinTokens[i];
+                    if (token == null) continue;
+                    float travel = Mathf.Clamp01((elapsed - coinDelays[i]) / 0.62f);
+                    float tokenEase = 1f - Mathf.Pow(1f - travel, 2f);
+                    token.rectTransform.anchoredPosition = Vector2.Lerp(
+                        Vector2.zero, coinTargets[i], tokenEase);
+                    Color tokenColor = gold;
+                    tokenColor.a = 1f - travel * 0.35f;
+                    token.color = tokenColor;
+                    token.rectTransform.localScale = Vector3.one * (1f - travel * 0.28f);
+                }
+
+                if (resultBalanceLabel != null)
+                {
+                    float balanceProgress = Mathf.Clamp01(elapsed / 0.82f);
+                    int displayedBalance = Mathf.RoundToInt(Mathf.Lerp(
+                        lastResultStartBalance, coins, balanceProgress));
+                    resultBalanceLabel.text = "БАЛАНС: " + displayedBalance;
+                }
+
+                if (bonusEffect != null)
+                {
+                    Color bonusColor = gold;
+                    bonusColor.a = 0.45f + (Mathf.Sin(elapsed * 8f) + 1f) * 0.25f;
+                    bonusEffect.color = bonusColor;
+                }
+
+                yield return null;
+            }
+
+            if (resultBalanceLabel != null)
+                resultBalanceLabel.text = "БАЛАНС: " + coins;
+            if (portraitGroup != null)
+                portraitGroup.alpha = 1f;
+            if (portraitRect != null)
+            {
+                portraitRect.localScale = Vector3.one;
+                portraitRect.localRotation = Quaternion.identity;
+            }
+            for (int i = 0; i < coinTokens.Count; i++)
+            {
+                if (coinTokens[i] != null)
+                    Destroy(coinTokens[i].gameObject);
+            }
+
+            orderResultPresentationRunning = false;
+            orderResultPresentationRoutine = null;
         }
 
         public void DayEnd(int orders, int earnings)

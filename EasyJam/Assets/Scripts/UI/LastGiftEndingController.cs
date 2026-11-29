@@ -412,26 +412,133 @@ namespace TheLastGift.UI
             if (shopBoy == null || shopkeeper == null)
                 yield break;
 
-            float elapsed = 0f;
-            const float duration = 1.05f;
+            // This short beat belongs to Misha's scarf hand-off. The existing dialogue
+            // immediately after it remains unchanged and is not replayed here.
+            SetCharacterSmile(shopBoy, true);
+
+            RectTransform boyHead = shopBoy.Find("Голова") as RectTransform;
+            RectTransform leftHand = shopBoy.Find("Левая рука") as RectTransform;
+            RectTransform rightHand = shopBoy.Find("Правая рука") as RectTransform;
+            List<RectTransform> boyEyes = new List<RectTransform>();
+            for (int i = 0; i < shopBoy.childCount; i++)
+            {
+                Transform child = shopBoy.GetChild(i);
+                if (child.name == "Глаз" && child is RectTransform)
+                    boyEyes.Add((RectTransform)child);
+            }
+
             Vector3 boyRotation = shopBoy.localEulerAngles;
+            Vector2 boyPosition = shopBoy.anchoredPosition;
+            Vector3 headRotation = boyHead == null ? Vector3.zero : boyHead.localEulerAngles;
+            Vector3 leftHandRotation = leftHand == null ? Vector3.zero : leftHand.localEulerAngles;
+            Vector3 rightHandRotation = rightHand == null ? Vector3.zero : rightHand.localEulerAngles;
             Vector3 ownerRotation = shopkeeper.localEulerAngles;
             Vector2 ownerPosition = shopkeeper.anchoredPosition;
 
+            List<Text> sparkles = new List<Text>();
+            List<CanvasGroup> sparkleGroups = new List<CanvasGroup>();
+            Vector2[] sparkleCenters =
+            {
+                new Vector2(0.14f, 0.78f),
+                new Vector2(0.34f, 0.96f),
+                new Vector2(0.72f, 0.88f),
+                new Vector2(0.88f, 0.62f),
+                new Vector2(0.53f, 0.99f)
+            };
+            for (int i = 0; i < sparkleCenters.Length; i++)
+            {
+                Vector2 center = sparkleCenters[i];
+                Text sparkle = CreateText(gift, "Золотая искра Миши " + (i + 1), "✦",
+                    18 + (i % 2) * 5, Gold,
+                    center - new Vector2(0.09f, 0.10f),
+                    center + new Vector2(0.09f, 0.10f),
+                    TextAnchor.MiddleCenter);
+                CanvasGroup group = sparkle.gameObject.AddComponent<CanvasGroup>();
+                group.alpha = 0f;
+                sparkle.rectTransform.localScale = Vector3.one * 0.65f;
+                sparkles.Add(sparkle);
+                sparkleGroups.Add(group);
+            }
+
+            float elapsed = 0f;
+            const float duration = 1.35f;
             while (elapsed < duration && !skipRequested)
             {
                 elapsed += Time.unscaledDeltaTime;
                 float t = Mathf.Clamp01(elapsed / duration);
-                float bow = Mathf.Sin(t * Mathf.PI) * 5f;
-                shopBoy.localRotation = Quaternion.Euler(0f, 0f, -bow);
+                float joy = Mathf.Sin(t * Mathf.PI);
+                float bounce = Mathf.Sin(t * Mathf.PI * 2f);
+
+                shopBoy.localRotation = Quaternion.Euler(0f, 0f,
+                    -Mathf.Sin(t * Mathf.PI) * 4.5f + bounce * 1.2f);
+                shopBoy.anchoredPosition = boyPosition + new Vector2(0f, bounce * 3.5f);
+                if (boyHead != null)
+                    boyHead.localRotation = Quaternion.Euler(0f, 0f, -5.5f * joy);
+                if (leftHand != null)
+                    leftHand.localRotation = Quaternion.Euler(0f, 0f, -13f * joy);
+                if (rightHand != null)
+                    rightHand.localRotation = Quaternion.Euler(0f, 0f, 13f * joy);
+
+                bool blink = t > 0.40f && t < 0.48f;
+                for (int i = 0; i < boyEyes.Count; i++)
+                {
+                    RectTransform eye = boyEyes[i];
+                    if (eye != null)
+                        eye.localScale = new Vector3(1f, blink ? 0.12f : 1f, 1f);
+                }
+
+                float bow = joy * 4.5f;
                 shopkeeper.localRotation = Quaternion.Euler(0f, 0f, bow * 0.55f);
-                shopkeeper.anchoredPosition = ownerPosition + new Vector2(0f, Mathf.Sin(t * Mathf.PI) * 5f);
+                shopkeeper.anchoredPosition = ownerPosition + new Vector2(0f, joy * 4f);
+
+                for (int i = 0; i < sparkles.Count; i++)
+                {
+                    float phase = Mathf.Repeat(t * 1.55f + i * 0.18f, 1f);
+                    float pulse = Mathf.Sin(phase * Mathf.PI);
+                    sparkleGroups[i].alpha = pulse;
+                    sparkles[i].rectTransform.localScale = Vector3.one * (0.65f + pulse * 0.55f);
+                    sparkles[i].rectTransform.localRotation =
+                        Quaternion.Euler(0f, 0f, Mathf.Sin(elapsed * 4f + i) * 12f);
+                }
+
                 yield return null;
             }
 
             shopBoy.localEulerAngles = boyRotation;
+            shopBoy.anchoredPosition = boyPosition;
+            if (boyHead != null) boyHead.localEulerAngles = headRotation;
+            if (leftHand != null) leftHand.localEulerAngles = leftHandRotation;
+            if (rightHand != null) rightHand.localEulerAngles = rightHandRotation;
+            for (int i = 0; i < boyEyes.Count; i++)
+            {
+                if (boyEyes[i] != null) boyEyes[i].localScale = Vector3.one;
+            }
+
             shopkeeper.localEulerAngles = ownerRotation;
             shopkeeper.anchoredPosition = ownerPosition;
+
+            for (int i = 0; i < sparkles.Count; i++)
+            {
+                if (sparkles[i] != null)
+                    Destroy(sparkles[i].gameObject);
+            }
+        }
+
+        private static void SetCharacterSmile(Transform character, bool visible)
+        {
+            if (character == null) return;
+            string[] smileParts =
+            {
+                "Улыбка — левая часть",
+                "Улыбка — центр",
+                "Улыбка — правая часть"
+            };
+            for (int i = 0; i < smileParts.Length; i++)
+            {
+                Transform part = character.Find(smileParts[i]);
+                if (part != null)
+                    part.gameObject.SetActive(visible);
+            }
         }
 
         private IEnumerator CrossToStreet()
@@ -446,6 +553,7 @@ namespace TheLastGift.UI
 
         private IEnumerator WalkIntoNight()
         {
+            SetCharacterSmile(streetBoy, true);
             float elapsed = 0f;
             const float duration = 6.4f;
             while (elapsed < duration && !skipRequested)
@@ -814,6 +922,22 @@ namespace TheLastGift.UI
             {
                 AddActorPart(actor, "Фартук лавочника", new Vector2(0f, -26f), new Vector2(72f, 111f), new Color32(66, 111, 76, 255));
                 AddActorPart(actor, "Пуговица", new Vector2(0f, -11f), new Vector2(8f, 8f), Gold, true);
+            }
+            else
+            {
+                Color32 smileColor = new Color32(112, 55, 48, 255);
+                AddActorPart(actor, "Улыбка — левая часть", new Vector2(-5f, 96f),
+                    new Vector2(8f, 3f), smileColor);
+                AddActorPart(actor, "Улыбка — центр", new Vector2(0f, 94f),
+                    new Vector2(7f, 3f), smileColor);
+                AddActorPart(actor, "Улыбка — правая часть", new Vector2(5f, 96f),
+                    new Vector2(8f, 3f), smileColor);
+
+                RectTransform leftSmile = actor.Find("Улыбка — левая часть") as RectTransform;
+                RectTransform rightSmile = actor.Find("Улыбка — правая часть") as RectTransform;
+                if (leftSmile != null) leftSmile.localRotation = Quaternion.Euler(0f, 0f, -18f);
+                if (rightSmile != null) rightSmile.localRotation = Quaternion.Euler(0f, 0f, 18f);
+                SetCharacterSmile(actor, false);
             }
 
             return actor;
