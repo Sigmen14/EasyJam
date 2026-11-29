@@ -2517,6 +2517,7 @@ namespace TheLastGift.UI
             RectTransform successCard = Card("Заказ выполнен!", null);
             Image customerPortraitImage = null;
             CanvasGroup customerPortraitGroup = null;
+            Text smileBadge = null;
 
             // Reuse the same atlas sprite that is shown on the active customer panel.
             // Misha's unique scarf reaction is staged in the existing story ending instead.
@@ -2534,6 +2535,10 @@ namespace TheLastGift.UI
                     {
                         customerPortraitGroup = customerPortraitImage.gameObject.AddComponent<CanvasGroup>();
                         customerPortraitGroup.alpha = 0f;
+                        smileBadge = ChildLabel(successCard, "☺", 18, gold,
+                            new Vector2(0.205f, 0.455f), new Vector2(0.255f, 0.505f),
+                            TextAnchor.MiddleCenter);
+                        smileBadge.rectTransform.sizeDelta = new Vector2(30f, 30f);
                     }
                 }
             }
@@ -2547,14 +2552,13 @@ namespace TheLastGift.UI
                 resultMessage += "\nИдеальное сочетание! Репутация +" + lastResultReputationBonus + ".";
 
             string reactionLine = GetCustomerReactionLine();
-            Text reactionText = null;
             if (!string.IsNullOrEmpty(reactionLine))
             {
                 Vector2 reactionMin = customerPortraitImage != null
                     ? new Vector2(0.29f, 0.625f) : new Vector2(0.08f, 0.625f);
                 Vector2 reactionMax = customerPortraitImage != null
                     ? new Vector2(0.925f, 0.785f) : new Vector2(0.92f, 0.785f);
-                reactionText = ChildLabel(successCard, "«" + reactionLine + "»", 22, red,
+                ChildLabel(successCard, "«" + reactionLine + "»", 22, red,
                     reactionMin, reactionMax, TextAnchor.MiddleCenter);
             }
 
@@ -2569,7 +2573,7 @@ namespace TheLastGift.UI
                 new Vector2(0.10f, 0.21f), new Vector2(0.90f, 0.41f), TextAnchor.MiddleCenter);
 
             Panel(successCard, "Плашка текущего баланса",
-                new Vector2(0.285f, 0.065f), new Vector2(0.715f, 0.175f),
+                new Vector2(0.285f, 0.065f), new Vector2(0.955f, 0.175f),
                 new Color32(246, 232, 199, 255));
             resultBalanceLabel = ChildLabel(successCard, "БАЛАНС: " + lastResultStartBalance,
                 19, brown, new Vector2(0.30f, 0.075f),
@@ -2620,32 +2624,57 @@ namespace TheLastGift.UI
             if (string.Equals(lastResultCustomerName, "МИША", StringComparison.OrdinalIgnoreCase))
                 return string.Empty;
 
+            string normalizedName = (lastResultCustomerName ?? string.Empty).Trim().ToUpperInvariant();
+            bool femaleCustomer = normalizedName == "ЭММА" || normalizedName == "ЛИЛИ"
+                || normalizedName == "МИЯ" || normalizedName == "АВА" || normalizedName == "ФРЕЯ";
+
             string[] phrases;
             switch (lastResultReactionTier)
             {
                 case CustomerReactionTier.Perfect:
-                    phrases = new[]
-                    {
-                        "Невероятно! Каждая деталь на своём месте!",
-                        "Идеально! Столько заботы в каждой мелочи!",
-                        "Ты настоящий мастер упаковки!"
-                    };
+                    phrases = femaleCustomer
+                        ? new[]
+                        {
+                            "Невероятно! Каждая деталь на своём месте!",
+                            "Идеально! Столько заботы в каждой мелочи!",
+                            "Ты настоящий мастер упаковки!"
+                        }
+                        : new[]
+                        {
+                            "Вот это мастерство! Всё получилось идеально!",
+                            "Каждая деталь на своём месте. Невероятно!",
+                            "Ты настоящий мастер упаковки!"
+                        };
                     break;
                 case CustomerReactionTier.Delighted:
-                    phrases = new[]
-                    {
-                        "Как красиво! Именно такой подарок я и хотел!",
-                        "Ты настоящий мастер упаковки!",
-                        "Спасибо! Я уверен, близкому человеку очень понравится!"
-                    };
+                    phrases = femaleCustomer
+                        ? new[]
+                        {
+                            "Как красиво! Именно такой подарок я и хотела!",
+                            "Ты настоящий мастер упаковки!",
+                            "Спасибо! Я уверена, близкому человеку очень понравится!"
+                        }
+                        : new[]
+                        {
+                            "Как красиво! Именно такой подарок я и хотел!",
+                            "Ты настоящий мастер упаковки!",
+                            "Спасибо! Я уверен, близкому человеку очень понравится!"
+                        };
                     break;
                 default:
-                    phrases = new[]
-                    {
-                        "Спасибо! Получилось очень аккуратно.",
-                        "Получилось просто замечательно!",
-                        "Спасибо, я очень доволен подарком!"
-                    };
+                    phrases = femaleCustomer
+                        ? new[]
+                        {
+                            "Спасибо! Получилось очень аккуратно.",
+                            "Получилось просто замечательно!",
+                            "Спасибо, я очень довольна подарком!"
+                        }
+                        : new[]
+                        {
+                            "Спасибо! Получилось очень аккуратно.",
+                            "Получилось просто замечательно!",
+                            "Спасибо, я очень доволен подарком!"
+                        };
                     break;
             }
 
@@ -2669,7 +2698,7 @@ namespace TheLastGift.UI
             for (int i = 0; i < coinCount; i++)
             {
                 float anchorX = 0.39f + (i % 5) * 0.055f;
-                const float anchorY = 0.31f;
+                const float anchorY = 0.42f;
                 Text token = ChildLabel(successCard, "●", 20, gold,
                     new Vector2(anchorX, anchorY), new Vector2(anchorX, anchorY),
                     TextAnchor.MiddleCenter);
@@ -2695,7 +2724,7 @@ namespace TheLastGift.UI
                 {
                     float scale = Mathf.Lerp(0.84f, 1f, eased);
                     bool blink = elapsed > 0.46f && elapsed < 0.54f;
-                    portraitRect.localScale = new Vector3(scale, scale * (blink ? 0.94f : 1f), scale);
+                    portraitRect.localScale = new Vector3(scale, scale * (blink ? 0.88f : 1f), scale);
                     float nodStrength = lastResultReactionTier == CustomerReactionTier.Perfect
                         ? 2.4f : lastResultReactionTier == CustomerReactionTier.Delighted ? 1.8f : 1.2f;
                     portraitRect.localRotation = Quaternion.Euler(
