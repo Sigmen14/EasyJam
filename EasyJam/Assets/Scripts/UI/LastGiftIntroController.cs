@@ -631,22 +631,35 @@ namespace TheLastGift.UI
             AddImage(boyRoot, "Letter wax seal", new Vector2(54f, -13f), new Vector2(11f, 11f),
                 new Color32(165, 48, 45, 255), softCircleSprite);
 
-            // Draw the hat last with standard UI Images so it stays visible above the hair.
-            // The broad brim sits across the forehead; the pompom overlaps the crown's tip.
-            Image hatCrown = AddImage(boyRoot, "Boy winter hat crown",
-                new Vector2(-1f, 164f), new Vector2(78f, 38f),
+            // A compact, rounded knit cap fitted to the boy's head.
+            // Build the crown as a tapered polygon instead of a tilted rectangle.
+            AddPolygon(boyRoot, "Boy winter hat crown",
+                new Vector2(0f, 170f), new Vector2(75f, 45f),
+                new[]
+                {
+                    new Vector2(-0.50f, -0.46f),
+                    new Vector2( 0.50f, -0.46f),
+                    new Vector2( 0.46f, -0.08f),
+                    new Vector2( 0.32f,  0.24f),
+                    new Vector2( 0.12f,  0.45f),
+                    new Vector2(-0.10f,  0.48f),
+                    new Vector2(-0.33f,  0.31f),
+                    new Vector2(-0.46f,  0.04f)
+                },
                 new Color32(164, 54, 49, 255));
-            hatCrown.rectTransform.localRotation = Quaternion.Euler(0f, 0f, -8f);
-            Image hatBrim = AddImage(boyRoot, "Boy winter hat brim",
-                new Vector2(0f, 146f), new Vector2(91f, 13f),
-                new Color32(126, 39, 38, 255));
-            hatBrim.rectTransform.localRotation = Quaternion.Euler(0f, 0f, -2f);
-            Image hatPompom = AddImage(boyRoot, "Boy hat pompom",
-                new Vector2(34f, 181f), new Vector2(19f, 19f),
-                new Color32(245, 236, 218, 255), softCircleSprite);
-            hatCrown.transform.SetAsLastSibling();
-            hatBrim.transform.SetAsLastSibling();
-            hatPompom.transform.SetAsLastSibling();
+
+            // Soft wool cuff follows the hairline and is narrower than the face.
+            AddImage(boyRoot, "Boy winter hat cuff shadow",
+                new Vector2(0f, 142f), new Vector2(72f, 4f),
+                new Color32(119, 43, 40, 255));
+            AddImage(boyRoot, "Boy winter hat cuff",
+                new Vector2(0f, 148f), new Vector2(78f, 13f),
+                new Color32(231, 215, 188, 255));
+
+            // The pompom overlaps the crown at its peak, not off to the side.
+            AddImage(boyRoot, "Boy hat pompom",
+                new Vector2(1f, 191f), new Vector2(15f, 15f),
+                new Color32(248, 240, 222, 255), softCircleSprite);
         }
 
         private void BuildSnowfall()
