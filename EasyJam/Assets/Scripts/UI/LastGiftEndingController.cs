@@ -131,15 +131,14 @@ namespace TheLastGift.UI
             if (restarting || overlayRoot == null)
                 return;
 
-            // Space acknowledges the currently visible story line only.
-            // Full skipping remains exclusive to the on-screen button.
+            // One Space press completes the visible typewriter line and advances it.
+            // No mouse, Enter, touch, gamepad or on-screen skip control is used.
             if (!finalCardShown && !skipRequested && waitingForCaption
-                && WasDialogueAdvancePressedThisFrame())
+                && Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame)
             {
-                // The first input reveals the whole typewriter line; the next input
-                // acknowledges it. Support desktop, touch devices and gamepads equally.
-                if (dialogueAnimator == null || !dialogueAnimator.CompleteTyping())
-                    captionAdvanceRequested = true;
+                if (dialogueAnimator != null)
+                    dialogueAnimator.CompleteTyping();
+                captionAdvanceRequested = true;
             }
 
             // Freeze the scene and snow while a caption is waiting for the player.
@@ -167,23 +166,6 @@ namespace TheLastGift.UI
 
                 particle.Rect.anchoredPosition = position;
             }
-        }
-
-        private bool WasDialogueAdvancePressedThisFrame()
-        {
-            bool keyboardPressed = Keyboard.current != null
-                && (Keyboard.current.spaceKey.wasPressedThisFrame
-                    || Keyboard.current.enterKey.wasPressedThisFrame
-                    || Keyboard.current.numpadEnterKey.wasPressedThisFrame);
-            bool mousePressed = Mouse.current != null
-                && Mouse.current.leftButton.wasPressedThisFrame;
-            bool touchPressed = Touchscreen.current != null
-                && Touchscreen.current.primaryTouch.press.wasPressedThisFrame;
-            bool gamepadPressed = Gamepad.current != null
-                && (Gamepad.current.buttonSouth.wasPressedThisFrame
-                    || Gamepad.current.startButton.wasPressedThisFrame);
-
-            return keyboardPressed || mousePressed || touchPressed || gamepadPressed;
         }
 
         private IEnumerator PlaySequence()
@@ -317,12 +299,8 @@ namespace TheLastGift.UI
 
             CreateSnow();
             BuildCaption();
-            skipButton = CreateSkipButton();
 
-            // The ending overlay is already the last child of the shop Canvas.
-            // Keep the safe-area container and its skip control above scene layers.
-            safeAreaRoot.transform.SetAsLastSibling();
-            skipButton.transform.SetAsLastSibling();
+            // Dialogue is advanced with Space only; keep no clickable skip control.
         }
 
         private void BuildEndingScene()
@@ -403,11 +381,9 @@ namespace TheLastGift.UI
             streetBackground = streetImage.rectTransform;
             streetBackground.localScale = Vector3.one * 1.06f;
 
-            // The store is visible in the street artwork; the sign makes its closure
-            // legible without covering the facade with a dark rectangle.
-            CreateText(streetGroup, "Вывеска закрытой лавки", "ЗАКРЫТО",
-                24, WarmCream, new Vector2(0.31f, 0.61f), new Vector2(0.48f, 0.69f),
-                TextAnchor.MiddleCenter);
+            // A real hanging plaque is mounted directly above the shop door,
+            // not over the window. Its wooden frame and inset face are separate shapes.
+            CreateClosedShopPlaque();
             RectTransform shopGlow = CreateCenteredRect(streetGroup, "Последний свет в окне лавки",
                 new Vector2(0.40f, 0.53f), new Vector2(210f, 155f));
             badStreetShopGlow = AddImage(shopGlow, "Тёплый свет окна",
@@ -424,9 +400,31 @@ namespace TheLastGift.UI
 
             CreateSnow();
             BuildCaption();
-            skipButton = CreateSkipButton();
-            safeAreaRoot.transform.SetAsLastSibling();
-            skipButton.transform.SetAsLastSibling();
+
+            // Dialogue is advanced with Space only; keep no clickable skip control.
+        }
+
+        private void CreateClosedShopPlaque()
+        {
+            RectTransform plaque = CreateCenteredRect(streetGroup,
+                "Деревянная табличка ЗАКРЫТО над дверью",
+                new Vector2(0.615f, 0.655f), new Vector2(174f, 48f));
+            AddImage(plaque, "Основа деревянной таблички", whiteSprite,
+                new Color32(74, 43, 31, 255), false);
+
+            RectTransform inner = CreateCenteredRect(plaque,
+                "Внутренняя латунная рамка", new Vector2(0.5f, 0.5f),
+                new Vector2(164f, 38f));
+            AddImage(inner, "Латунная окантовка", whiteSprite,
+                new Color32(196, 148, 76, 255), false);
+
+            RectTransform face = CreateCenteredRect(plaque,
+                "Тёмная деревянная поверхность таблички", new Vector2(0.5f, 0.5f),
+                new Vector2(156f, 30f));
+            AddImage(face, "Поверхность таблички", whiteSprite,
+                new Color32(103, 48, 39, 255), false);
+            CreateText(face, "Надпись на табличке", "ЗАКРЫТО",
+                20, WarmCream, Vector2.zero, Vector2.one, TextAnchor.MiddleCenter);
         }
 
         private void BuildBadEndingDisplayScarf()
@@ -1476,8 +1474,7 @@ namespace TheLastGift.UI
 
             waitingForCaption = true;
 
-            // The scene and snow remain paused until the typewriter is complete and
-            // a fresh Space acknowledges this line, or the dedicated skip button is used.
+            // The scene and snow remain paused until Space advances this line.
             while (!captionAdvanceRequested && !skipRequested && !finalCardShown)
                 yield return null;
 
