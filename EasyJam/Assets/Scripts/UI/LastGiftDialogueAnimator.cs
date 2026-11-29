@@ -594,6 +594,14 @@ namespace TheLastGift.UI
                     new Vector2(19f, 8f), new Color32(174, 169, 153, 255), true);
                 AddCharacterPart(head, "Усы справа", new Vector2(10f, -17f),
                     new Vector2(19f, 8f), new Color32(174, 169, 153, 255), true);
+                RectTransform smileLeft = AddCharacterPart(head, "Уголок улыбки слева",
+                    new Vector2(-7f, -22f), new Vector2(9f, 3f),
+                    new Color32(103, 53, 49, 255));
+                RectTransform smileRight = AddCharacterPart(head, "Уголок улыбки справа",
+                    new Vector2(7f, -22f), new Vector2(9f, 3f),
+                    new Color32(103, 53, 49, 255));
+                smileLeft.localRotation = Quaternion.Euler(0f, 0f, -18f);
+                smileRight.localRotation = Quaternion.Euler(0f, 0f, 18f);
             }
 
             RectTransform leftEye = AddCharacterPart(head, "Левый глаз",
@@ -698,6 +706,14 @@ namespace TheLastGift.UI
                         new Vector2(45f, 18f), new Color32(174, 169, 153, 255), true);
                     AddCharacterPart(head, "Усы диалога", new Vector2(0f, -16f),
                         new Vector2(25f, 7f), new Color32(174, 169, 153, 255), true);
+                    RectTransform smileLeft = AddCharacterPart(head, "Уголок улыбки слева",
+                        new Vector2(-7f, -23f), new Vector2(9f, 3f),
+                        new Color32(103, 53, 49, 255));
+                    RectTransform smileRight = AddCharacterPart(head, "Уголок улыбки справа",
+                        new Vector2(7f, -23f), new Vector2(9f, 3f),
+                        new Color32(103, 53, 49, 255));
+                    smileLeft.localRotation = Quaternion.Euler(0f, 0f, -18f);
+                    smileRight.localRotation = Quaternion.Euler(0f, 0f, 18f);
                 }
                 mouth = AddCharacterPart(head, "Рот диалога", new Vector2(0f, -25f),
                     new Vector2(18f, 7f), new Color32(103, 53, 49, 255), true);
