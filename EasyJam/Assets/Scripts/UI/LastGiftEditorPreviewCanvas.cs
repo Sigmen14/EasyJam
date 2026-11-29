@@ -8,11 +8,35 @@ namespace TheLastGift.UI
     /// so every preview object remains in the Hierarchy and editable in the Inspector.
     /// </summary>
     [ExecuteAlways]
+    [DefaultExecutionOrder(-32000)]
     [DisallowMultipleComponent]
     [RequireComponent(typeof(Canvas))]
     public sealed class LastGiftEditorPreviewCanvas : MonoBehaviour
     {
         private Canvas previewCanvas;
+
+        // Runs after the first scene is loaded but before Start/first-frame rendering.
+        // This also covers Play Mode sessions where Unity skips a domain or scene reload.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        private static void HidePreviewCanvasesAfterSceneLoad()
+        {
+            if (!Application.isPlaying)
+                return;
+
+            LastGiftEditorPreviewCanvas[] previews =
+                Resources.FindObjectsOfTypeAll<LastGiftEditorPreviewCanvas>();
+
+            for (int i = 0; i < previews.Length; i++)
+            {
+                LastGiftEditorPreviewCanvas preview = previews[i];
+                if (preview == null
+                    || !preview.gameObject.scene.IsValid()
+                    || !preview.gameObject.scene.isLoaded)
+                    continue;
+
+                preview.ApplyPlayModeVisibility();
+            }
+        }
 
         private void OnEnable()
         {
@@ -24,6 +48,11 @@ namespace TheLastGift.UI
             ApplyPlayModeVisibility();
         }
 
+        private void Start()
+        {
+            ApplyPlayModeVisibility();
+        }
+
         private void OnValidate()
         {
             ApplyPlayModeVisibility();
@@ -31,7 +60,8 @@ namespace TheLastGift.UI
 
         private void Update()
         {
-            // Also covers Enter Play Mode configurations without a domain reload.
+            // Keep the runtime Canvas hidden if another component tries to re-enable it.
+            // In Edit Mode this restores the preview after leaving Play Mode.
             ApplyPlayModeVisibility();
         }
 
@@ -40,8 +70,11 @@ namespace TheLastGift.UI
             if (previewCanvas == null)
                 previewCanvas = GetComponent<Canvas>();
 
+            if (previewCanvas == null)
+                return;
+
             bool shouldRender = !Application.isPlaying;
-            if (previewCanvas != null && previewCanvas.enabled != shouldRender)
+            if (previewCanvas.enabled != shouldRender)
                 previewCanvas.enabled = shouldRender;
         }
     }
