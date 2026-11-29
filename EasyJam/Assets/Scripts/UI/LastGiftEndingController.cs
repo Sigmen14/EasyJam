@@ -42,6 +42,7 @@ namespace TheLastGift.UI
         private RectTransform badDisplayScarf;
         private RectTransform badShopDoor;
         private Image badShopAmbient;
+        private Text badShopStatusText;
         private Image badStreetShopGlow;
         private Canvas canvas;
         private GameObject overlayRoot;
@@ -370,14 +371,24 @@ namespace TheLastGift.UI
                 new Color32(112, 103, 91, 210));
             crumpledWrapping.localRotation = Quaternion.Euler(0f, 0f, 17f);
 
-            badDisplayScarf = CreateCenteredRect(interiorGroup, "Шарф за стеклом витрины",
-                new Vector2(0.80f, 0.54f), new Vector2(230f, 44f));
-            AddImage(badDisplayScarf, "Красный шарф за стеклом", whiteSprite,
+            // The scarf is deliberately unfinished: it is not a wrapped gift Misha can take.
+            badDisplayScarf = CreateCenteredRect(interiorGroup, "Незаконченный шарф за стеклом",
+                new Vector2(0.79f, 0.55f), new Vector2(168f, 34f));
+            AddImage(badDisplayScarf, "Незаконченная красная вязка", whiteSprite,
                 new Color32(135, 49, 53, 255), true);
-            AddShape(badDisplayScarf, "Золотая бахрома шарфа", new Vector2(0.93f, 0.5f),
-                new Vector2(12f, 54f), new Color32(190, 151, 92, 255));
+            AddShape(badDisplayScarf, "Золотая бахрома шарфа", new Vector2(0.94f, 0.5f),
+                new Vector2(9f, 42f), new Color32(190, 151, 92, 255));
+            RectTransform looseYarn = CreateCenteredRect(interiorGroup, "Клубок недовязанной пряжи",
+                new Vector2(0.90f, 0.50f), new Vector2(34f, 34f));
+            AddImage(looseYarn, "Красный клубок шерсти", circleSprite,
+                new Color32(151, 48, 47, 255), true);
+            AddShape(interiorGroup, "Спица рядом с шарфом", new Vector2(0.72f, 0.49f),
+                new Vector2(54f, 3f), new Color32(190, 177, 151, 255));
             AddShape(interiorGroup, "Стекло витрины", new Vector2(0.80f, 0.54f),
                 new Vector2(286f, 112f), new Color(0.56f, 0.69f, 0.78f, 0.12f));
+            CreateText(interiorGroup, "Бирка незаконченного шарфа", "НЕ ГОТОВ",
+                22, WarmCream, new Vector2(0.69f, 0.405f), new Vector2(0.91f, 0.455f),
+                TextAnchor.MiddleCenter);
 
             badShopDoor = CreateCenteredRect(interiorGroup, "Дверь закрывающейся лавки",
                 new Vector2(0.925f, 0.34f), new Vector2(72f, 174f));
@@ -419,6 +430,11 @@ namespace TheLastGift.UI
             badShopAmbient = AddImage(interiorGroup, "Холодная тень пустой лавки",
                 whiteSprite, new Color(0.07f, 0.12f, 0.20f, 0.30f), true);
             Stretch(badShopAmbient.rectTransform);
+            badShopStatusText = CreateText(interiorGroup, "Статус рождественской лавки",
+                "ЛАВКА ЗАКРЫВАЕТСЯ", 28, WarmCream,
+                new Vector2(0.12f, 0.905f), new Vector2(0.88f, 0.975f),
+                TextAnchor.MiddleCenter);
+            badShopStatusText.fontStyle = FontStyle.Bold;
 
             streetGroup = CreateLayer(overlayRoot.transform, "Одинокая зимняя улица");
             CanvasGroup streetCanvas = streetGroup.gameObject.AddComponent<CanvasGroup>();
@@ -439,6 +455,9 @@ namespace TheLastGift.UI
             AddShape(streetGroup, "Тёмная витрина за Мишей",
                 new Vector2(0.41f, 0.56f), new Vector2(190f, 125f),
                 new Color32(20, 32, 45, 255));
+            CreateText(streetGroup, "Надпись на закрытой лавке", "ЗАКРЫТО",
+                25, WarmCream, new Vector2(0.29f, 0.69f), new Vector2(0.54f, 0.77f),
+                TextAnchor.MiddleCenter);
             RectTransform shopGlow = CreateCenteredRect(streetGroup, "Последний свет в окне лавки",
                 new Vector2(0.41f, 0.57f), new Vector2(280f, 190f));
             badStreetShopGlow = AddImage(shopGlow, "Затухающий свет витрины",
@@ -540,48 +559,64 @@ namespace TheLastGift.UI
                 image.color = color;
         }
 
+        private string BuildBadEndingRecapLine()
+        {
+            if (campaignSummary == null)
+                return "Ошибки в заказах и недовольство покупателей лишили лавку доверия и выручки. Хозяин больше не может продолжать работу.";
+
+            int totalOrders = Mathf.Max(0, campaignSummary.OrdersTotal);
+            int completedOrders = Mathf.Clamp(campaignSummary.OrdersCompleted, 0, totalOrders);
+            int dissatisfiedCustomers = Mathf.Max(0, campaignSummary.DissatisfiedCustomers);
+            string orders = totalOrders > 0
+                ? "За день завершено заказов: " + completedOrders + " из " + totalOrders + "."
+                : "Часть заказов так и не была закончена.";
+            return orders + " Недовольных покупателей: " + dissatisfiedCustomers
+                + ". Ошибки подорвали доверие, а выручки больше не хватает, чтобы держать лавку открытой.";
+        }
+
         private IEnumerator PlayBadEndingSequence()
         {
             yield return WaitForCaption("Рассказчик",
-                "Вечер 24 декабря. В этот раз рождественская лавка почти пуста, а за окнами сгущаются зимние сумерки.");
+                "Вечер 24 декабря. Лавка почти опустела. На витрине лежит незаконченный шарф, который хозяин обещал Мише к Рождеству.");
             yield return WaitForCaption("Хозяин лавки",
-                "Сегодня почти никто не вернулся за покупками...");
+                "После жалоб и возвратов покупатели перестали нам доверять. Посмотри на пустую кассу...");
             yield return OwnerLooksAtRegister();
-            yield return WaitForCaption("Хозяин лавки",
-                "Многие покупатели остались недовольны. Некоторые ушли, так и не дождавшись своих заказов. В кассе почти ничего не осталось.");
+            yield return WaitForCaption("Рассказчик", BuildBadEndingRecapLine());
 
             yield return WalkMishaIntoShop();
             yield return WaitForCaption("Миша",
-                "Здравствуйте! Я пришёл за шарфом для мамы. Он уже готов?");
-            yield return Hold(0.85f);
+                "Здравствуйте. Вы обещали, что шарф для мамы будет готов сегодня. Она скоро заканчивает смену. Можно его забрать?");
+            yield return Hold(0.55f);
             yield return WaitForCaption("Хозяин лавки",
-                "Миша... Мне очень жаль. Лавка потеряла слишком много денег и больше не может позволить себе рождественскую скидку.");
-            yield return WaitForCaption("Хозяин лавки",
-                "Я должен закрыть магазин. Прости, я правда хотел помочь исполнить твоё желание.");
+                "Миша, прости. Из-за ошибок с заказами и возвратов лавка потеряла выручку. Я не успел закончить твой шарф.");
             yield return MishaLooksAtScarf();
-            yield return WaitForCaption("Миша",
-                "Но я так долго копил... Я мечтал подарить маме этот шарф после её смены.");
             yield return WaitForCaption("Рассказчик",
-                "За стеклом витрины всё ещё лежал тот самый шарф. Миша мог только смотреть на него.");
+                "За стеклом только незаконченная вязка: клубок ниток и пустая упаковка. Такой подарок нельзя вручить маме.");
             yield return WaitForCaption("Миша",
-                "Я понимаю. Спасибо, что пытались помочь. До свидания...");
+                "Но я весь год копил на него... Я хотел, чтобы мама надела его после смены.");
+            yield return WaitForCaption("Хозяин лавки",
+                "Мне нечем закончить работу и нечего тебе вручить. Сегодня лавка закрывается. Я подвёл тебя.");
+            yield return WaitForCaption("Миша",
+                "Понимаю... Жаль, что не успели. С Рождеством.");
             yield return LeaveEmptyHanded();
 
             if (shopBoy != null)
                 shopBoy.gameObject.SetActive(false);
             yield return WaitForCaption("Рассказчик",
-                "Когда за мальчиком закрылась дверь, хозяин остался один посреди пустой лавки.");
+                "Миша уходит без подарка. Хозяин остаётся один в пустой лавке.");
             yield return OwnerClosesShop();
+            if (badShopStatusText != null)
+                badShopStatusText.text = "ЗАКРЫТО";
             yield return WaitForCaption("Рассказчик",
-                "Он выключил гирлянды, погасил свет и запер дверь магазина.");
+                "Хозяин гасит гирлянды, гасит свет и закрывает дверь в последний раз.");
             yield return CrossToStreet();
             yield return WaitForCaption("Рассказчик",
-                "Миша медленно идёт по заснеженной улице. В окне за его спиной ещё теплится последний огонёк.");
+                "На улице Миша останавливается и оглядывается на тёмное окно лавки.");
             if (dialogueAnimator != null && dialogueAnimator.IsVisible)
                 yield return dialogueAnimator.HideAndWait(0.22f);
             yield return WalkAwayAlone();
             yield return WaitForCaption("Рассказчик",
-                "В тот вечер Миша так и не смог исполнить своё желание. А маленькая рождественская лавка, которая когда-то дарила радость другим, закрыла свои двери");
+                "Подарок для мамы так и остался незавершённым. Лавка, потерявшая доверие покупателей, больше не откроется.");
         }
 
         private IEnumerator OwnerLooksAtRegister()
@@ -711,6 +746,8 @@ namespace TheLastGift.UI
                 }
                 yield return null;
             }
+            if (badShopStatusText != null)
+                badShopStatusText.text = "ЗАКРЫТО";
             yield return Hold(0.5f);
         }
 
@@ -1313,7 +1350,7 @@ namespace TheLastGift.UI
 
             int customers = campaignSummary.SatisfiedCustomers + campaignSummary.DissatisfiedCustomers;
             string recap =
-                "Обслужено покупателей: " + campaignSummary.OrdersCompleted + "\n" +
+                "Покупателей обслужено: " + customers + "\n" +
                 "Довольны покупатели: " + campaignSummary.SatisfiedCustomers + " из " + customers + "\n" +
                 "Выполнено заказов: " + campaignSummary.OrdersCompleted + " из " + campaignSummary.OrdersTotal + "\n" +
                 "Репутация лавки: " + campaignSummary.ReputationEarned;
@@ -1395,11 +1432,11 @@ namespace TheLastGift.UI
             CreateText(card, "Название игры", "THE LAST GIFT",
                 43, Burgundy, new Vector2(0.20f, 0.82f), new Vector2(0.80f, 0.91f),
                 TextAnchor.MiddleCenter);
-            CreateText(card, "Название концовки", goodEnding ? "A CHRISTMAS MIRACLE" : "THE LAST CHRISTMAS",
+            CreateText(card, "Название концовки", goodEnding ? "A CHRISTMAS MIRACLE" : "ПОСЛЕДНЕЕ РОЖДЕСТВО",
                 28, Evergreen, new Vector2(0.20f, 0.755f), new Vector2(0.80f, 0.82f),
                 TextAnchor.MiddleCenter);
             if (!goodEnding)
-                CreateText(card, "Метка плохой концовки", "BAD ENDING",
+                CreateText(card, "Метка плохой концовки", "ПЛОХАЯ КОНЦОВКА",
                     23, Burgundy, new Vector2(0.30f, 0.705f), new Vector2(0.70f, 0.755f),
                     TextAnchor.MiddleCenter);
             CreateText(card, "Рождественский орнамент",
@@ -1413,7 +1450,7 @@ namespace TheLastGift.UI
             quoteGroup.alpha = 0f;
             string finalMessage = goodEnding
                 ? "«Иногда самый дорогой подарок — не тот, который стоит больше всего.\nА тот, в который вложили любовь»."
-                : "В тот вечер Миша так и не смог исполнить своё желание.\nА маленькая рождественская лавка, которая когда-то дарила\nрадость другим, закрыла свои двери.";
+                : "Ошибки и недовольные покупатели лишили лавку выручки и доверия.\nШарф для мамы остался незавершённым: Миша ушёл без подарка,\nа маленькая рождественская лавка закрылась навсегда.";
             CreateText(quoteRoot.transform, goodEnding ? "Финальная цитата" : "Текст плохой концовки",
                 finalMessage, goodEnding ? 34 : 29,
                 goodEnding ? new Color32(74, 49, 37, 255) : new Color32(43, 53, 65, 255),
