@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
@@ -75,6 +76,8 @@ namespace TheLastGift.UI
         private readonly List<Text> displayedQueueWaitLabels = new List<Text>();
         private Sprite scarfSprite;
         private Texture2D scarfTexture;
+        private LastGiftDialogueAnimator storyDialogueAnimator;
+        private Action storyDialogueContinue;
 
         private static readonly string[] SortingEventGiftNames =
         {
@@ -194,6 +197,16 @@ namespace TheLastGift.UI
             SetupCanvas();
             InitializeDisplaySettings();
             MainMenu();
+        }
+
+        private void Update()
+        {
+            if (storyDialogueAnimator == null || storyDialogueContinue == null)
+                return;
+
+            Keyboard keyboard = Keyboard.current;
+            if (keyboard != null && keyboard.spaceKey.wasPressedThisFrame)
+                AdvanceStoryDialogue();
         }
 
         private void OnDestroy()
@@ -426,6 +439,12 @@ namespace TheLastGift.UI
         private void Build(string screenName)
         {
             activeUrgencyLabel = null;
+            storyDialogueContinue = null;
+            if (storyDialogueAnimator != null)
+            {
+                Destroy(storyDialogueAnimator);
+                storyDialogueAnimator = null;
+            }
 
             if (wrappingRoot != null)
             {
@@ -1623,16 +1642,105 @@ namespace TheLastGift.UI
 
         public void ShowStoryDialogue(string speaker, string line, Action onContinue)
         {
+            if (storyDialogueAnimator == null)
+                BuildStoryDialogueUI();
+
+            storyDialogueContinue = onContinue;
+            if (storyDialogueAnimator.IsVisible)
+                storyDialogueAnimator.SetLine(speaker, line);
+            else
+                storyDialogueAnimator.Show(speaker, line);
+        }
+
+        public void HideStoryDialogue(Action onHidden)
+        {
+            storyDialogueContinue = null;
+            if (storyDialogueAnimator != null && storyDialogueAnimator.IsVisible)
+                storyDialogueAnimator.Hide(onHidden);
+            else
+                onHidden?.Invoke();
+        }
+
+        private void AdvanceStoryDialogue()
+        {
+            if (storyDialogueAnimator == null)
+                return;
+
+            // First Space completes the typewriter. The next one advances the story.
+            if (storyDialogueAnimator.CompleteTyping())
+                return;
+
+            Action onContinue = storyDialogueContinue;
+            storyDialogueContinue = null;
+            onContinue?.Invoke();
+        }
+
+        private void BuildStoryDialogueUI()
+        {
             Build("Сюжетный диалог");
-            FestivePanel(root.transform, "Праздничная карточка диалога",
-                new Vector2(0.12f, 0.18f), new Vector2(0.88f, 0.86f), paper);
-            FestiveHeader(root.transform, "Заголовок реплики", speaker.ToUpperInvariant(),
-                new Vector2(0.18f, 0.70f), new Vector2(0.82f, 0.81f), red, 26);
-            CreateText(root.transform, line, 25, brown,
-                new Vector2(0.19f, 0.39f), new Vector2(0.81f, 0.68f),
-                TextAnchor.MiddleCenter, Vector2.zero);
-            ButtonAt("ПРОДОЛЖИТЬ", green, () => onContinue?.Invoke(),
-                new Vector2(0.34f, 0.07f), new Vector2(0.66f, 0.16f));
+
+            Rect safePixels = Screen.safeArea;
+            Vector2 safeMin = new Vector2(
+                Mathf.Clamp01(safePixels.xMin / Mathf.Max(1f, Screen.width)),
+                Mathf.Clamp01(safePixels.yMin / Mathf.Max(1f, Screen.height)));
+            Vector2 safeMax = new Vector2(
+                Mathf.Clamp01(safePixels.xMax / Mathf.Max(1f, Screen.width)),
+                Mathf.Clamp01(safePixels.yMax / Mathf.Max(1f, Screen.height)));
+
+            GameObject safeAreaObject = new GameObject("Безопасная область сюжетного диалога",
+                typeof(RectTransform));
+            safeAreaObject.transform.SetParent(root.transform, false);
+            RectTransform safeArea = safeAreaObject.GetComponent<RectTransform>();
+            safeArea.anchorMin = safeMin;
+            safeArea.anchorMax = safeMax;
+            safeArea.offsetMin = Vector2.zero;
+            safeArea.offsetMax = Vector2.zero;
+
+            RectTransform dialoguePanel = Panel(safeArea, "Золотая рамка сюжетного диалога",
+                new Vector2(0.025f, 0.055f), new Vector2(0.975f, 0.405f), gold);
+            Panel(dialoguePanel, "Деревянная поверхность сюжетного диалога",
+                new Vector2(0.008f, 0.025f), new Vector2(0.992f, 0.975f), wood);
+            Panel(dialoguePanel, "Кремовая подложка сюжетного диалога",
+                new Vector2(0.018f, 0.055f), new Vector2(0.982f, 0.945f), paper);
+
+            GameObject portraitAreaObject = new GameObject("Область портрета говорящего",
+                typeof(RectTransform));
+            portraitAreaObject.transform.SetParent(dialoguePanel, false);
+            RectTransform portraitArea = portraitAreaObject.GetComponent<RectTransform>();
+            portraitArea.anchorMin = new Vector2(0.035f, 0.14f);
+            portraitArea.anchorMax = new Vector2(0.18f, 0.86f);
+            portraitArea.offsetMin = Vector2.zero;
+            portraitArea.offsetMax = Vector2.zero;
+
+            Text speakerLabel = CreateText(dialoguePanel, string.Empty, 23, brown,
+                new Vector2(0.205f, 0.69f), new Vector2(0.955f, 0.90f),
+                TextAnchor.MiddleLeft, Vector2.zero);
+            speakerLabel.fontStyle = FontStyle.Bold;
+
+            Text bodyLabel = CreateText(dialoguePanel, string.Empty, 24, brown,
+                new Vector2(0.205f, 0.255f), new Vector2(0.955f, 0.67f),
+                TextAnchor.MiddleLeft, Vector2.zero);
+            bodyLabel.verticalOverflow = VerticalWrapMode.Truncate;
+            bodyLabel.gameObject.AddComponent<RectMask2D>();
+
+            GameObject promptObject = new GameObject("Подсказка продолжения диалога",
+                typeof(RectTransform));
+            promptObject.transform.SetParent(dialoguePanel, false);
+            RectTransform prompt = promptObject.GetComponent<RectTransform>();
+            prompt.anchorMin = new Vector2(0.205f, 0.055f);
+            prompt.anchorMax = new Vector2(0.965f, 0.225f);
+            prompt.offsetMin = Vector2.zero;
+            prompt.offsetMax = Vector2.zero;
+
+            Text promptLabel = CreateText(prompt, "ПРОБЕЛ — продолжить", 16, wood,
+                new Vector2(0.01f, 0.08f), new Vector2(0.54f, 0.92f),
+                TextAnchor.MiddleRight, Vector2.zero);
+            promptLabel.fontStyle = FontStyle.Bold;
+            ButtonAtOnParent(prompt, "ПРОДОЛЖИТЬ", green, AdvanceStoryDialogue,
+                new Vector2(0.60f, 0.08f), new Vector2(0.99f, 0.92f));
+
+            storyDialogueAnimator = gameObject.AddComponent<LastGiftDialogueAnimator>();
+            storyDialogueAnimator.Initialize(dialoguePanel, speakerLabel, bodyLabel, prompt, portraitArea);
         }
 
         public void ShowWorkshopScreen()
