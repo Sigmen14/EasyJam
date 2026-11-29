@@ -108,8 +108,22 @@ namespace TheLastGift.UI
             CreateRuntimeSprites();
             BuildEndingScene();
             BuildCampaignSummaryCard();
+
+            // The ending is a full-screen cinematic above the ordinary UI. Keep its
+            // root above the "Финал" screen and any delayed screen-transition roots.
+            overlayRoot.transform.SetAsLastSibling();
             LastGiftGlobalUIAnimator.Attach(overlayRoot).AttachContentOnly();
             sequence = StartCoroutine(PlaySequence());
+        }
+
+        private void LateUpdate()
+        {
+            if (overlayRoot != null && canvas != null
+                && overlayRoot.transform.parent == canvas.transform
+                && overlayRoot.transform.GetSiblingIndex() != canvas.transform.childCount - 1)
+            {
+                overlayRoot.transform.SetAsLastSibling();
+            }
         }
 
         private void Update()
