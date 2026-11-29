@@ -134,7 +134,7 @@ namespace TheLastGift.UI
             // Keep the outgoing screen fully visible underneath the incoming one.
             // Fading both roots simultaneously lets the camera/background show through.
             outgoingGroup.interactable = false;
-            outgoingGroup.blocksRaycasts = false;
+            outgoingGroup.blocksRaycasts = true;
 
             transitionRoutine = StartCoroutine(CrossFade(
                 outgoingRoot, incomingGroup,
@@ -150,7 +150,7 @@ namespace TheLastGift.UI
 
             CanvasGroup group = GetScreenGroup();
             group.interactable = false;
-            group.blocksRaycasts = false;
+            group.blocksRaycasts = true;
             transitionRoutine = StartCoroutine(FadeOutAndContinue(group,
                 Mathf.Max(0.08f, duration), onCompleted));
         }
