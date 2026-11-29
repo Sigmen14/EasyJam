@@ -494,7 +494,7 @@ namespace TheLastGift.UI
             Transform parent = target.parent;
             Vector2 center = (target.anchorMin + target.anchorMax) * 0.5f;
             tapeStrip = AddImage(parent, "Прозрачная полоска скотча",
-                center, center, new Color(1f, 0.97f, 0.82f, 0.92f));
+                center, center, new Color(1f, 0.97f, 0.82f, 0.92f)).rectTransform;
             tapeStrip.preserveAspect = false;
             tapeStrip.rectTransform.sizeDelta = compactLayout
                 ? new Vector2(118f, 14f) : new Vector2(154f, 17f);
@@ -504,7 +504,7 @@ namespace TheLastGift.UI
 
             tapeGlint = AddImage(tapeStrip.transform, "Блик на скотче",
                 new Vector2(0.15f, 0.1f), new Vector2(0.31f, 0.9f),
-                new Color(1f, 1f, 1f, 0f));
+                new Color(1f, 1f, 1f, 0f)).rectTransform;
             tapeRoll = AddImage(parent, "Рулон прозрачного скотча",
                 center + new Vector2(0.15f, 0.09f), center + new Vector2(0.15f, 0.09f),
                 new Color32(230, 190, 112, 255), GetRingSprite()).rectTransform;
@@ -516,19 +516,19 @@ namespace TheLastGift.UI
 
         private IEnumerator TapeApplicationRoutine(Vector2 center)
         {
-            Vector2 rollStart = center + new Vector2(0.15f, 0.09f);
-            Vector2 rollEnd = center + new Vector2(0.06f, 0.015f);
+            Vector2 rollRest = Vector2.zero;
+            Vector2 rollEnd = new Vector2(-62f, -34f);
 
             yield return Tween(0.36f, t =>
             {
                 tapeStrip.localScale = new Vector3(Mathf.Lerp(0.01f, 1f, t), 1f, 1f);
-                tapeRoll.anchoredPosition = Vector2.Lerp(rollStart * 0f, rollEnd, t);
+                tapeRoll.anchoredPosition = Vector2.Lerp(rollRest, rollEnd, t);
                 tapeRoll.localRotation = Quaternion.Euler(0f, 0f, Mathf.Lerp(0f, 270f, t));
             });
 
             yield return Tween(0.18f, t =>
             {
-                tapeRoll.anchoredPosition = Vector2.Lerp(rollEnd, rollStart, t);
+                tapeRoll.anchoredPosition = Vector2.Lerp(rollEnd, rollRest, t);
                 tapeRoll.localScale = Vector3.one * Mathf.Lerp(1f, 0.9f, t);
             });
 
