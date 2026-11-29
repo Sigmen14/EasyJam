@@ -131,8 +131,8 @@ namespace TheLastGift.UI
             if (restarting || overlayRoot == null)
                 return;
 
-            // One Space press completes the visible typewriter line and advances it.
-            // No mouse, Enter, touch, gamepad or on-screen skip control is used.
+            // Space is the only dialogue control: first press completes typing,
+            // second press advances to the next line.
             if (!finalCardShown && !skipRequested && waitingForCaption
                 && Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame)
             {
