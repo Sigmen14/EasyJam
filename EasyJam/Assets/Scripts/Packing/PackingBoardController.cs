@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -70,6 +71,22 @@ namespace TheLastGift.Packing
         private Texture2D completionButtonTexture;
         private Texture2D completionButtonHoverTexture;
 
+        private sealed class GuiButtonAnimationState
+        {
+            public float Elapsed;
+            public float RevealDelay;
+            public float Scale = 0.9f;
+            public Color Tint = Color.white;
+            public bool Pressed;
+        }
+
+        private readonly Dictionary<string, GuiButtonAnimationState> guiButtonAnimations =
+            new Dictionary<string, GuiButtonAnimationState>();
+        private float sceneTransitionAlpha = 1f;
+        private bool returningToShop;
+        private float puzzleHeadingElapsed;
+        private float completionHeadingElapsed;
+
         public int Width => width;
         public int Height => height;
         public IReadOnlyList<GiftPieceView> Gifts => pieces;
@@ -105,6 +122,9 @@ namespace TheLastGift.Packing
                 if (runDemoOnStart) SetupBoard(defaultWidth, defaultHeight, CreateDemoGifts());
                 else SetupBoard(defaultWidth, defaultHeight, new List<GiftDefinition>());
             }
+
+            sceneTransitionAlpha = 1f;
+            StartCoroutine(AnimateSceneTransition(1f, 0f, 0.34f));
         }
 
 
@@ -148,6 +168,7 @@ namespace TheLastGift.Packing
         private void Update()
         {
             UpdateSnowfall();
+            UpdateGuiButtonAnimations();
 
             // Validation must work even on platforms without a mouse device.
             if (Keyboard.current != null && Keyboard.current.vKey.wasPressedThisFrame)
@@ -155,7 +176,13 @@ namespace TheLastGift.Packing
 
             // Once solved, keep the completed board visible until the player chooses
             // to start a new round from the completion panel.
-            if (puzzleCompleted) return;
+            if (puzzleCompleted)
+            {
+                completionHeadingElapsed = Mathf.Min(1f, completionHeadingElapsed + Time.unscaledDeltaTime);
+                return;
+            }
+
+            puzzleHeadingElapsed = Mathf.Min(1f, puzzleHeadingElapsed + Time.unscaledDeltaTime);
 
             var mouse = Mouse.current;
             if (mouse == null || targetCamera == null) return;
@@ -181,7 +208,11 @@ namespace TheLastGift.Packing
 
         private void OnGUI()
         {
-            if (pieces.Count == 0 || width <= 0 || height <= 0) return;
+            if (pieces.Count == 0 || width <= 0 || height <= 0)
+            {
+                DrawSceneTransitionOverlay();
+                return;
+            }
 
             EnsureGuiStyles();
             DrawTopHud();
@@ -190,6 +221,7 @@ namespace TheLastGift.Packing
                 DrawCompletionOverlay();
 
             DrawReturnToShopButton();
+            DrawSceneTransitionOverlay();
         }
 
         private void EnsureGuiStyles()
@@ -279,6 +311,8 @@ namespace TheLastGift.Packing
                     new Color(1f, 0.76f, 0.32f, 1f),
                     new Color(1f, 1f, 0.9f, 1f));
             completionButtonStyle.active.background = completionButtonTexture;
+            completionButtonStyle.focused.background = completionButtonHoverTexture;
+            completionButtonStyle.onFocused.background = completionButtonHoverTexture;
 
             hudPanelShadowTexture = CreateRoundedUiTexture(512, 160, 26, 1,
                 new Color(0.12f, 0.075f, 0.05f, 0.32f),
@@ -441,8 +475,22 @@ namespace TheLastGift.Packing
                 panel.width * 0.68f,
                 34f * fontScale);
             GUI.DrawTexture(titleRibbon, hudRibbonTexture);
-            GUI.Label(new Rect(panel.x + 16f, panel.y + 7f * fontScale, panel.width - 32f, 27f * fontScale),
-                "ПОСЛЕДНИЙ ПОДАРОК", hudTitleStyle);
+            Rect titleRect = new Rect(
+                panel.x + 16f, panel.y + 7f * fontScale,
+                panel.width - 32f, 27f * fontScale);
+            float titleProgress = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(puzzleHeadingElapsed / 0.62f));
+            float titleScale = Mathf.Lerp(0.94f, 1f, titleProgress);
+            float titleBob = puzzleHeadingElapsed >= 0.62f
+                ? Mathf.Sin(Time.unscaledTime * 0.78f) * 1.15f
+                : 0f;
+            Matrix4x4 oldMatrix = GUI.matrix;
+            Color oldColor = GUI.color;
+            GUIUtility.ScaleAroundPivot(new Vector2(titleScale, titleScale), titleRect.center);
+            GUI.color = new Color(oldColor.r, oldColor.g, oldColor.b, oldColor.a * titleProgress);
+            titleRect.y += titleBob;
+            GUI.Label(titleRect, "ПОСЛЕДНИЙ ПОДАРОК", hudTitleStyle);
+            GUI.matrix = oldMatrix;
+            GUI.color = oldColor;
 
             var cells = CountPlacedCells();
             var placed = CountPlacedPieces();
@@ -491,8 +539,9 @@ namespace TheLastGift.Packing
                 buttonWidth,
                 buttonHeight);
 
-            if (GUI.Button(buttonRect, buttonCaption, returnToShopButtonStyle))
-                LastGiftUIController.ReturnFromPackingMiniGame();
+            if (DrawAnimatedGuiButton("return-to-shop", buttonRect, buttonCaption,
+                returnToShopButtonStyle, 0.02f) && !returningToShop)
+                StartCoroutine(ReturnToShopWithFade());
         }
 
         private void DrawCompletionOverlay()
@@ -532,8 +581,23 @@ namespace TheLastGift.Packing
 
             GUI.Label(new Rect(panel.x + 28f, panel.y + 28f * scale, panel.width - 56f, 32f * scale),
                 "ПРАЗДНИЧНЫЙ УСПЕХ", completionKickerStyle);
-            GUI.Label(new Rect(panel.x + 24f, panel.y + 76f * scale, panel.width - 48f, 58f * scale),
-                "ПОЗДРАВЛЯЕМ!", completionTitleStyle);
+            Rect completionTitleRect = new Rect(
+                panel.x + 24f, panel.y + 76f * scale,
+                panel.width - 48f, 58f * scale);
+            float completionProgress = Mathf.SmoothStep(0f, 1f,
+                Mathf.Clamp01(completionHeadingElapsed / 0.62f));
+            Matrix4x4 oldMatrix = GUI.matrix;
+            Color oldColor = GUI.color;
+            float completionScale = Mathf.Lerp(0.94f, 1f, completionProgress);
+            GUIUtility.ScaleAroundPivot(
+                new Vector2(completionScale, completionScale), completionTitleRect.center);
+            GUI.color = new Color(oldColor.r, oldColor.g, oldColor.b,
+                oldColor.a * completionProgress);
+            completionTitleRect.y += completionHeadingElapsed >= 0.62f
+                ? Mathf.Sin(Time.unscaledTime * 0.78f) * 1.15f : 0f;
+            GUI.Label(completionTitleRect, "ПОЗДРАВЛЯЕМ!", completionTitleStyle);
+            GUI.matrix = oldMatrix;
+            GUI.color = oldColor;
             GUI.Label(new Rect(panel.x + 28f, panel.y + 137f * scale, panel.width - 56f, 40f * scale),
                 "КОРОБКА ЗАПОЛНЕНА", completionSubtitleStyle);
             GUI.Label(new Rect(panel.x + 42f, panel.y + 183f * scale, panel.width - 84f, 54f * scale),
@@ -545,14 +609,120 @@ namespace TheLastGift.Packing
 
             var button = new Rect(panel.x + panel.width * 0.18f, panel.y + 296f * scale,
                 panel.width * 0.64f, 44f * scale);
-            if (GUI.Button(button, "СЫГРАТЬ ЕЩЁ РАЗ", completionButtonStyle))
+            if (DrawAnimatedGuiButton("replay", button, "СЫГРАТЬ ЕЩЁ РАЗ",
+                completionButtonStyle, 0.16f))
                 RestartPuzzle();
+        }
+
+        private bool DrawAnimatedGuiButton(
+            string controlId,
+            Rect rect,
+            string caption,
+            GUIStyle style,
+            float revealDelay)
+        {
+            if (!guiButtonAnimations.TryGetValue(controlId, out GuiButtonAnimationState state))
+            {
+                state = new GuiButtonAnimationState
+                {
+                    Elapsed = 0f,
+                    RevealDelay = revealDelay,
+                    Scale = 0.90f,
+                    Tint = Color.white
+                };
+                guiButtonAnimations.Add(controlId, state);
+            }
+
+            Event currentEvent = Event.current;
+            bool hovered = rect.Contains(currentEvent.mousePosition);
+            if (currentEvent.type == EventType.MouseDown && currentEvent.button == 0 && hovered)
+                state.Pressed = true;
+            else if (currentEvent.type == EventType.MouseUp && currentEvent.button == 0)
+                state.Pressed = false;
+
+            string name = "LastGift_IMGUI_" + controlId;
+            bool focused = GUI.GetNameOfFocusedControl() == name;
+            float targetScale = state.Pressed ? 0.955f : hovered || focused ? 1.045f : 1f;
+            Color targetTint = state.Pressed
+                ? new Color(0.88f, 0.83f, 0.72f, 1f)
+                : hovered || focused
+                    ? new Color(1f, 0.96f, 0.86f, 1f)
+                    : Color.white;
+            float blend = 1f - Mathf.Exp(-20f * Time.unscaledDeltaTime);
+            state.Scale = Mathf.Lerp(state.Scale, targetScale, blend);
+            state.Tint = Color.Lerp(state.Tint, targetTint, blend);
+
+            float progress = Mathf.Clamp01((state.Elapsed - state.RevealDelay) / 0.34f);
+            float alpha = 1f - Mathf.Pow(1f - progress, 3f);
+            Matrix4x4 oldMatrix = GUI.matrix;
+            Color oldColor = GUI.color;
+            bool oldEnabled = GUI.enabled;
+
+            GUIUtility.ScaleAroundPivot(new Vector2(state.Scale, state.Scale), rect.center);
+            GUI.color = new Color(oldColor.r * state.Tint.r,
+                oldColor.g * state.Tint.g, oldColor.b * state.Tint.b,
+                oldColor.a * alpha);
+            GUI.enabled = oldEnabled && alpha >= 0.99f
+                && sceneTransitionAlpha <= 0.02f && !returningToShop;
+            GUI.SetNextControlName(name);
+            bool clicked = GUI.Button(rect, caption, style);
+
+            GUI.enabled = oldEnabled;
+            GUI.color = oldColor;
+            GUI.matrix = oldMatrix;
+            return clicked;
+        }
+
+        private void UpdateGuiButtonAnimations()
+        {
+            float delta = Time.unscaledDeltaTime;
+            foreach (GuiButtonAnimationState state in guiButtonAnimations.Values)
+                state.Elapsed += delta;
+        }
+
+        private IEnumerator AnimateSceneTransition(float from, float to, float duration)
+        {
+            sceneTransitionAlpha = from;
+            float elapsed = 0f;
+            while (elapsed < duration)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                sceneTransitionAlpha = Mathf.Lerp(from, to,
+                    Mathf.SmoothStep(0f, 1f, elapsed / duration));
+                yield return null;
+            }
+
+            sceneTransitionAlpha = to;
+        }
+
+        private void DrawSceneTransitionOverlay()
+        {
+            if (sceneTransitionAlpha <= 0.001f)
+                return;
+
+            Color oldColor = GUI.color;
+            GUI.color = new Color(0f, 0f, 0f, sceneTransitionAlpha);
+            GUI.DrawTexture(new Rect(0f, 0f, Screen.width, Screen.height), Texture2D.whiteTexture);
+            GUI.color = oldColor;
+        }
+
+        private IEnumerator ReturnToShopWithFade()
+        {
+            returningToShop = true;
+            yield return AnimateSceneTransition(sceneTransitionAlpha, 1f, 0.24f);
+            LastGiftUIController.ReturnFromPackingMiniGame();
         }
 
         private void RestartPuzzle()
         {
             LastGiftUIController.CancelQueuedQualityCheckFromPackingMiniGame();
+            guiButtonAnimations.Clear();
+            completionHeadingElapsed = 0f;
+            puzzleHeadingElapsed = 0f;
+            returningToShop = false;
             SetupBoard(width, height, CreateDemoGifts());
+            sceneTransitionAlpha = 1f;
+            StartCoroutine(AnimateSceneTransition(1f, 0f, 0.24f));
         }
 
         public void SetupBoard(int boardWidth, int boardHeight, List<GiftDefinition> gifts)
