@@ -4,7 +4,6 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using TheLastGift.UI;
 using TheLastGift.Audio;
-using TheLastGift.UI;
 
 namespace TheLastGift.Packing
 {
