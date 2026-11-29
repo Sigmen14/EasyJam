@@ -42,7 +42,6 @@ namespace TheLastGift.UI
         private RectTransform badDisplayScarf;
         private RectTransform badShopDoor;
         private Image badShopAmbient;
-        private Text badShopStatusText;
         private Image badStreetShopGlow;
         private Canvas canvas;
         private GameObject overlayRoot;
@@ -339,13 +338,7 @@ namespace TheLastGift.UI
             LastGiftShopAtmosphere.AttachToScreen(interiorGroup);
             ui.SetShopCatEndingPresentation(false, interiorGroup);
 
-            // A simple unobtrusive caption identifies the location; no extra shelf
-            // bars, dark counters, fake door panels or floating labels are added.
-            badShopStatusText = CreateText(interiorGroup, "Место действия плохой концовки",
-                "РОЖДЕСТВЕНСКАЯ ЛАВКА  •  24 ДЕКАБРЯ", 26, WarmCream,
-                new Vector2(0.12f, 0.91f), new Vector2(0.88f, 0.98f),
-                TextAnchor.MiddleCenter);
-            badShopStatusText.fontStyle = FontStyle.Bold;
+            // No floating location/closed label is placed over the shop interior.
 
             shopkeeper = CreateCharacter(interiorGroup, "Усталый хозяин лавки",
                 new Vector2(0.68f, 0.34f), 0.88f, true);
@@ -571,7 +564,7 @@ namespace TheLastGift.UI
             yield return WaitForCaption("Рассказчик",
                 "На витрине остался только недовязанный шарф и клубок ниток рядом. До подарка, который можно вручить маме, ещё далеко.");
             yield return WaitForCaption("Миша",
-                "Но я весь год копил на него... Я хотел, чтобы мама надела его после смены.");
+                "Я так долго ждал этот шарф... Хотел, чтобы мама надела его после смены.");
             yield return WaitForCaption("Хозяин лавки",
                 "Мне нечем закончить работу и нечего тебе вручить. Сегодня лавка закрывается. Я подвёл тебя.");
             yield return WaitForCaption("Миша",
@@ -722,8 +715,6 @@ namespace TheLastGift.UI
                 }
                 yield return null;
             }
-            if (badShopStatusText != null)
-                badShopStatusText.text = "ЗАКРЫТО";
             yield return Hold(0.5f);
         }
 
@@ -843,14 +834,21 @@ namespace TheLastGift.UI
             captionText.resizeTextMaxSize = captionText.fontSize;
             captionText.verticalOverflow = VerticalWrapMode.Truncate;
 
-            // No on-screen continue hint: dialogue is advanced with Space only.
+            // Keep the input instruction visible without a panel or touch wording.
+            RectTransform spacePrompt = CreateRect(
+                captionUiRoot,
+                "Подсказка продолжения — пробел",
+                new Vector2(0.32f, 0.004f),
+                new Vector2(0.68f, 0.045f));
+            CreateText(spacePrompt, "Надпись подсказки пробела", "ПРОБЕЛ — ДАЛЕЕ",
+                21, WarmCream, Vector2.zero, Vector2.one, TextAnchor.MiddleCenter);
 
             // Keep the ending presenter on its own UI root. The progression object
             // already owns the campaign dialogue presenter, and the animator disallows
             // multiple instances on the same GameObject.
             dialogueAnimator = captionUiRoot.gameObject.AddComponent<LastGiftDialogueAnimator>();
             dialogueAnimator.Initialize(captionPanel, captionSpeakerText, captionText,
-                null, captionPortraitArea, false);
+                spacePrompt, captionPortraitArea, false);
         }
 
         private void CreateSnow()
@@ -1379,18 +1377,18 @@ namespace TheLastGift.UI
                 goodEnding ? WarmCream : new Color32(205, 211, 216, 255));
 
             CreateText(card, "Название игры", "THE LAST GIFT",
-                43, Burgundy, new Vector2(0.20f, 0.73f), new Vector2(0.80f, 0.82f),
+                43, Burgundy, new Vector2(0.20f, 0.69f), new Vector2(0.80f, 0.78f),
                 TextAnchor.MiddleCenter);
             CreateText(card, "Название концовки", goodEnding ? "A CHRISTMAS MIRACLE" : "ПОСЛЕДНЕЕ РОЖДЕСТВО",
-                28, Evergreen, new Vector2(0.20f, 0.67f), new Vector2(0.80f, 0.73f),
+                28, Evergreen, new Vector2(0.20f, 0.63f), new Vector2(0.80f, 0.69f),
                 TextAnchor.MiddleCenter);
             if (!goodEnding)
                 CreateText(card, "Метка плохой концовки", "ПЛОХАЯ КОНЦОВКА",
-                    23, Burgundy, new Vector2(0.30f, 0.62f), new Vector2(0.70f, 0.67f),
+                    23, Burgundy, new Vector2(0.30f, 0.58f), new Vector2(0.70f, 0.63f),
                     TextAnchor.MiddleCenter);
             CreateText(card, "Рождественский орнамент",
                 "✦     ❄     ✧     ❄     ✦",
-                22, Burgundy, new Vector2(0.28f, 0.575f), new Vector2(0.72f, 0.615f),
+                22, Burgundy, new Vector2(0.28f, 0.535f), new Vector2(0.72f, 0.575f),
                 TextAnchor.MiddleCenter);
 
             RectTransform quoteRoot = CreateGroup(card, "Главная мысль", new Vector2(0.5f, 0.51f));
