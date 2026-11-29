@@ -56,6 +56,10 @@ namespace TheLastGift.UI
         [Tooltip("Необязательно: собственный шрифт. Если поле пустое, используется встроенный шрифт Unity.")]
         private Font customFont;
 
+        [SerializeField]
+        [Tooltip("Неактивный дочерний объект пролога. Его копия отображает крышу над прилавком, а исходник остаётся редактируемым в Hierarchy.")]
+        private RectTransform prologueCounterRoofPrefab;
+
         private Canvas canvas;
         private Font font;
         private Texture2D christmasBackgroundTexture;
@@ -546,7 +550,7 @@ namespace TheLastGift.UI
                 introTransitionPending = false;
                 introCompleted = true;
                 ContinueStartGameFlow();
-            });
+            }, prologueCounterRoofPrefab);
 
             if (!started)
                 introTransitionPending = false;

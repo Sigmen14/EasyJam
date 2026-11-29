@@ -48,6 +48,7 @@ namespace TheLastGift.UI
         private RectTransform boyRoot;
         private RectTransform shopkeeperArm;
         private RectTransform doorLeaf;
+        private RectTransform counterRoofPrefab;
         private Image windowGlow;
         private Image envelope;
         private Image fadeCurtain;
@@ -89,7 +90,7 @@ namespace TheLastGift.UI
         /// Starts the intro only when the menu explicitly requests it.
         /// The callback resumes the existing tutorial/gameplay flow after the fade.
         /// </summary>
-        public static bool TryPlay(Action onCompleted)
+        public static bool TryPlay(Action onCompleted, RectTransform counterRoofPrefab)
         {
             if (activeIntro != null)
                 return false;
@@ -97,6 +98,7 @@ namespace TheLastGift.UI
             GameObject introObject = new GameObject("The Last Gift — Christmas Eve Intro");
             LastGiftIntroController intro = introObject.AddComponent<LastGiftIntroController>();
             intro.completionCallback = onCompleted;
+            intro.counterRoofPrefab = counterRoofPrefab;
             activeIntro = intro;
             return true;
         }
@@ -523,6 +525,7 @@ namespace TheLastGift.UI
                 new Color32(91, 60, 43, 255));
             AddImage(worldRoot, "Shop snowy awning", new Vector2(0f, 205f), new Vector2(1070f, 22f),
                 new Color32(227, 234, 224, 245));
+            BuildCounterRoof();
 
             for (int i = 0; i < 13; i++)
             {
@@ -542,6 +545,30 @@ namespace TheLastGift.UI
             }
 
             BuildBoy();
+        }
+
+        private void BuildCounterRoof()
+        {
+            if (counterRoofPrefab == null)
+            {
+                Debug.LogWarning(
+                    "The prologue counter roof prefab is not assigned on LastGiftUIController.",
+                    this);
+                return;
+            }
+
+            // The authored prefab stays in the scene hierarchy for editing; the intro
+            // uses a temporary copy under its own canvas so the main UI remains untouched.
+            RectTransform roof = Instantiate(counterRoofPrefab, worldRoot, false);
+            roof.name = "Counter roof";
+            roof.anchorMin = new Vector2(0.5f, 0.5f);
+            roof.anchorMax = new Vector2(0.5f, 0.5f);
+            roof.pivot = new Vector2(0.5f, 0.5f);
+            roof.anchoredPosition = new Vector2(-245f, 260f);
+            roof.sizeDelta = new Vector2(560f, 86f);
+            roof.localRotation = Quaternion.identity;
+            roof.localScale = Vector3.one;
+            roof.gameObject.SetActive(true);
         }
 
         private void BuildShopkeeper()
