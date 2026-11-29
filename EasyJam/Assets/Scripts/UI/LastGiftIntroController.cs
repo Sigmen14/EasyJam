@@ -557,26 +557,40 @@ namespace TheLastGift.UI
         private void BuildShopkeeper()
         {
             Color32 skin = new Color32(225, 168, 126, 255);
-            AddImage(worldRoot, "Shopkeeper body", new Vector2(-330f, -5f), new Vector2(82f, 135f),
-                new Color32(45, 82, 65, 255));
+            Color32 coat = new Color32(45, 82, 65, 255);
+
+            // Both arms are built first so their shoulders tuck naturally behind the coat.
+            RectTransform leftArm = CreateRect(worldRoot, "Shopkeeper left arm",
+                new Vector2(-369f, 42f), new Vector2(30f, 104f));
+            leftArm.pivot = new Vector2(0.5f, 0.9f);
+            leftArm.localRotation = Quaternion.Euler(0f, 0f, 18f);
+            AddImage(leftArm, "Shopkeeper left sleeve", Vector2.zero, new Vector2(25f, 108f), coat);
+            AddImage(leftArm, "Shopkeeper left hand", new Vector2(0f, -54f),
+                new Vector2(22f, 20f), skin);
+
+            shopkeeperArm = CreateRect(worldRoot, "Shopkeeper moving arm",
+                new Vector2(-291f, 42f), new Vector2(30f, 104f));
+            shopkeeperArm.pivot = new Vector2(0.5f, 0.9f);
+            AddImage(shopkeeperArm, "Shopkeeper sleeve", Vector2.zero, new Vector2(25f, 108f), coat);
+            AddImage(shopkeeperArm, "Shopkeeper hand", new Vector2(0f, -54f),
+                new Vector2(22f, 20f), skin);
+
+            AddImage(worldRoot, "Shopkeeper body", new Vector2(-330f, -5f), new Vector2(82f, 135f), coat);
             AddImage(worldRoot, "Shopkeeper apron", new Vector2(-330f, -28f), new Vector2(55f, 84f),
                 new Color32(238, 220, 181, 255));
-            AddImage(worldRoot, "Shopkeeper neck", new Vector2(-330f, 70f), new Vector2(30f, 34f), skin, softCircleSprite);
-            AddImage(worldRoot, "Shopkeeper head", new Vector2(-330f, 118f), new Vector2(84f, 84f), skin, softCircleSprite);
+
+            // A short, squared neck connects the head to the collar without a floating round shape.
+            AddImage(worldRoot, "Shopkeeper neck", new Vector2(-330f, 76f), new Vector2(22f, 27f), skin);
+            AddImage(worldRoot, "Shopkeeper head", new Vector2(-330f, 118f), new Vector2(84f, 84f),
+                skin, softCircleSprite);
             AddImage(worldRoot, "Shopkeeper hair", new Vector2(-330f, 154f), new Vector2(91f, 44f),
                 new Color32(72, 50, 41, 255), softCircleSprite);
-            AddImage(worldRoot, "Shopkeeper face", new Vector2(-330f, 106f), new Vector2(68f, 56f), skin, softCircleSprite);
+            AddImage(worldRoot, "Shopkeeper face", new Vector2(-330f, 106f), new Vector2(68f, 56f),
+                skin, softCircleSprite);
             AddImage(worldRoot, "Shopkeeper left eye", new Vector2(-347f, 112f), new Vector2(6f, 6f),
                 new Color32(61, 46, 39, 255), softCircleSprite);
             AddImage(worldRoot, "Shopkeeper right eye", new Vector2(-318f, 112f), new Vector2(6f, 6f),
                 new Color32(61, 46, 39, 255), softCircleSprite);
-            // The arm's top pivot is embedded in the shopkeeper's right shoulder.
-            shopkeeperArm = CreateRect(worldRoot, "Shopkeeper moving arm",
-                new Vector2(-291f, 42f), new Vector2(32f, 108f));
-            shopkeeperArm.pivot = new Vector2(0.5f, 0.9f);
-            AddImage(shopkeeperArm, "Shopkeeper sleeve", Vector2.zero, new Vector2(27f, 112f),
-                new Color32(45, 82, 65, 255));
-            AddImage(shopkeeperArm, "Shopkeeper hand", new Vector2(0f, -56f), new Vector2(25f, 24f), skin, softCircleSprite);
         }
 
         private void BuildBoy()
@@ -631,34 +645,26 @@ namespace TheLastGift.UI
             AddImage(boyRoot, "Letter wax seal", new Vector2(54f, -13f), new Vector2(11f, 11f),
                 new Color32(165, 48, 45, 255), softCircleSprite);
 
-            // A compact, rounded knit cap fitted to the boy's head.
-            // Build the crown as a tapered polygon instead of a tilted rectangle.
-            AddPolygon(boyRoot, "Boy winter hat crown",
-                new Vector2(0f, 170f), new Vector2(75f, 45f),
+            //             // A simple red knit cap with a clear crown, snug cuff and attached pompom.
+            AddImage(boyRoot, "Boy winter hat crown base",
+                new Vector2(0f, 164f), new Vector2(76f, 31f),
+                new Color32(164, 54, 49, 255));
+            AddPolygon(boyRoot, "Boy winter hat crown top",
+                new Vector2(0f, 180f), new Vector2(76f, 27f),
                 new[]
                 {
-                    new Vector2(-0.50f, -0.46f),
-                    new Vector2( 0.50f, -0.46f),
-                    new Vector2( 0.46f, -0.08f),
-                    new Vector2( 0.32f,  0.24f),
-                    new Vector2( 0.12f,  0.45f),
-                    new Vector2(-0.10f,  0.48f),
-                    new Vector2(-0.33f,  0.31f),
-                    new Vector2(-0.46f,  0.04f)
+                    new Vector2(-0.50f, -0.50f),
+                    new Vector2( 0.50f, -0.50f),
+                    new Vector2( 0.34f,  0.18f),
+                    new Vector2( 0.00f,  0.50f),
+                    new Vector2(-0.34f,  0.18f)
                 },
                 new Color32(164, 54, 49, 255));
-
-            // Soft wool cuff follows the hairline and is narrower than the face.
-            AddImage(boyRoot, "Boy winter hat cuff shadow",
-                new Vector2(0f, 142f), new Vector2(72f, 4f),
-                new Color32(119, 43, 40, 255));
             AddImage(boyRoot, "Boy winter hat cuff",
-                new Vector2(0f, 148f), new Vector2(78f, 13f),
+                new Vector2(0f, 148f), new Vector2(80f, 11f),
                 new Color32(231, 215, 188, 255));
-
-            // The pompom overlaps the crown at its peak, not off to the side.
             AddImage(boyRoot, "Boy hat pompom",
-                new Vector2(1f, 191f), new Vector2(15f, 15f),
+                new Vector2(0f, 195f), new Vector2(14f, 14f),
                 new Color32(248, 240, 222, 255), softCircleSprite);
         }
 
