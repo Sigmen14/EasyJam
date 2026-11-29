@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -5,14 +6,14 @@ using UnityEngine.UI;
 namespace TheLastGift.UI
 {
     /// <summary>
-    /// Adds a subtle, smooth scale animation to UI buttons while they are hovered
-    /// with a pointer or focused through keyboard/gamepad navigation.
-    /// Uses unscaled time so it remains responsive while the game is paused.
+    /// Adds smooth hover, press and staggered entrance animations to runtime UI buttons.
+    /// Uses unscaled time so the feedback remains responsive while the game is paused.
     /// </summary>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(Button))]
     public sealed class LastGiftButtonHover : MonoBehaviour,
-        IPointerEnterHandler, IPointerExitHandler, ISelectHandler, IDeselectHandler
+        IPointerEnterHandler, IPointerExitHandler, ISelectHandler, IDeselectHandler,
+        IPointerDownHandler, IPointerUpHandler, ISubmitHandler
     {
         [SerializeField, Range(1.01f, 1.15f)]
         private float hoverScale = 1.055f;
@@ -20,19 +21,30 @@ namespace TheLastGift.UI
         [SerializeField, Range(4f, 30f)]
         private float animationSharpness = 18f;
 
+        [SerializeField, Range(0.85f, 0.99f)]
+        private float pressedScale = 0.95f;
+
         private Vector3 baseScale;
         private bool pointerInside;
         private bool selected;
+        private bool pressed;
+        private float entranceScale = 1f;
+        private CanvasGroup entranceGroup;
+        private Coroutine entranceRoutine;
+        private Coroutine submitRoutine;
 
         private void Awake()
         {
             baseScale = transform.localScale;
+            entranceGroup = GetComponent<CanvasGroup>();
         }
 
         private void OnEnable()
         {
             pointerInside = false;
             selected = false;
+            pressed = false;
+
             if (baseScale == Vector3.zero)
                 baseScale = transform.localScale;
         }
@@ -41,15 +53,76 @@ namespace TheLastGift.UI
         {
             pointerInside = false;
             selected = false;
+            pressed = false;
+            entranceScale = 1f;
             transform.localScale = baseScale;
+
+            if (entranceGroup != null)
+            {
+                entranceGroup.alpha = 1f;
+                entranceGroup.interactable = true;
+                entranceGroup.blocksRaycasts = true;
+            }
         }
 
         private void Update()
         {
-            float targetMultiplier = pointerInside || selected ? hoverScale : 1f;
-            Vector3 targetScale = baseScale * targetMultiplier;
+            float hoverMultiplier = pointerInside || selected ? hoverScale : 1f;
+            float pressMultiplier = pressed ? pressedScale : 1f;
+            Vector3 targetScale = baseScale * hoverMultiplier * pressMultiplier * entranceScale;
             float blend = 1f - Mathf.Exp(-animationSharpness * Time.unscaledDeltaTime);
             transform.localScale = Vector3.Lerp(transform.localScale, targetScale, blend);
+        }
+
+        /// <summary>
+        /// Fades and settles a button after the menu is built.
+        /// Interaction is enabled only when the entrance has finished.
+        /// </summary>
+        public void PlayEntrance(float delay, float duration)
+        {
+            if (!isActiveAndEnabled)
+                return;
+
+            if (entranceRoutine != null)
+                StopCoroutine(entranceRoutine);
+
+            if (entranceGroup == null)
+                entranceGroup = gameObject.AddComponent<CanvasGroup>();
+
+            entranceGroup.alpha = 0f;
+            entranceGroup.interactable = false;
+            entranceGroup.blocksRaycasts = false;
+            entranceScale = 0.9f;
+            pressed = false;
+            entranceRoutine = StartCoroutine(AnimateEntrance(
+                Mathf.Max(0f, delay), Mathf.Max(0.05f, duration)));
+        }
+
+        private IEnumerator AnimateEntrance(float delay, float duration)
+        {
+            float wait = 0f;
+            while (wait < delay)
+            {
+                wait += Time.unscaledDeltaTime;
+                yield return null;
+            }
+
+            float elapsed = 0f;
+            while (elapsed < duration)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                float progress = Mathf.Clamp01(elapsed / duration);
+                float eased = 1f - Mathf.Pow(1f - progress, 3f);
+                entranceGroup.alpha = eased;
+                entranceScale = Mathf.Lerp(0.9f, 1f, eased);
+                yield return null;
+            }
+
+            entranceGroup.alpha = 1f;
+            entranceGroup.interactable = true;
+            entranceGroup.blocksRaycasts = true;
+            entranceScale = 1f;
+            entranceRoutine = null;
         }
 
         public void OnPointerEnter(PointerEventData eventData)
@@ -60,6 +133,17 @@ namespace TheLastGift.UI
         public void OnPointerExit(PointerEventData eventData)
         {
             pointerInside = false;
+            pressed = false;
+        }
+
+        public void OnPointerDown(PointerEventData eventData)
+        {
+            pressed = true;
+        }
+
+        public void OnPointerUp(PointerEventData eventData)
+        {
+            pressed = false;
         }
 
         public void OnSelect(BaseEventData eventData)
@@ -70,6 +154,22 @@ namespace TheLastGift.UI
         public void OnDeselect(BaseEventData eventData)
         {
             selected = false;
+            pressed = false;
+        }
+
+        public void OnSubmit(BaseEventData eventData)
+        {
+            if (submitRoutine != null)
+                StopCoroutine(submitRoutine);
+            submitRoutine = StartCoroutine(AnimateSubmitPress());
+        }
+
+        private IEnumerator AnimateSubmitPress()
+        {
+            pressed = true;
+            yield return new WaitForSecondsRealtime(0.09f);
+            pressed = false;
+            submitRoutine = null;
         }
 
         public static void Attach(Button button)
