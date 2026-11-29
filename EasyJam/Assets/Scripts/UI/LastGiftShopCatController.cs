@@ -69,7 +69,6 @@ namespace TheLastGift.UI
         private float endingElapsed;
         private float endingStartX;
         private bool initialized;
-        private bool bringToFront;
 
         private Vector2 bodyTargetPosition;
         private Vector2 headTargetPosition;
@@ -159,7 +158,9 @@ namespace TheLastGift.UI
             rootRect.anchoredPosition = Vector2.zero;
             rootRect.localScale = Vector3.one * characterScale;
             rootRect.localRotation = Quaternion.identity;
-            bringToFront = true;
+            // Keep the cat behind every subsequently-created panel, label and button.
+            // The background is explicitly inserted at index zero by the screen builder.
+            rootRect.SetAsFirstSibling();
         }
 
         /// <summary>Customer arrival: the cat looks up and turns its ears toward the door.</summary>
@@ -208,7 +209,6 @@ namespace TheLastGift.UI
             rootRect.localScale = Vector3.one;
             endingElapsed = 0f;
             endingStartX = rootRect.anchorMin.x;
-            bringToFront = false;
 
             if (goodEnding)
             {
@@ -241,15 +241,6 @@ namespace TheLastGift.UI
             SetPose(CatPose.Petted, 1.8f, true);
             if (purrClip != null)
                 LastGiftAudioManager.PlaySfx(purrClip);
-        }
-
-        private void LateUpdate()
-        {
-            if (bringToFront && rootRect != null && rootRect.parent != null)
-            {
-                rootRect.SetAsLastSibling();
-                bringToFront = false;
-            }
         }
 
         private void Update()
