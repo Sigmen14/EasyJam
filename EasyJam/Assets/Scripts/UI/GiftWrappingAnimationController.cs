@@ -227,15 +227,17 @@ namespace TheLastGift.UI
                 new Color32(252, 239, 211, 255)).rectTransform;
             postcard.localRotation = Quaternion.Euler(0f, 0f, -10f);
 
-            AddImage(postcardGroup.transform, "Золотая рамка открытки",
-                new Vector2(0.695f, 0.565f), new Vector2(0.955f, 0.785f),
+            // Keep the frame, seal and message inside the card transform so every
+            // child follows the same flip, slide and final attachment sway.
+            AddImage(postcard, "Золотая рамка открытки",
+                new Vector2(0.05f, 0.06f), new Vector2(0.95f, 0.94f),
                 new Color(0.88f, 0.64f, 0.29f, 0.45f));
-            postcardMessage = AddText(postcardGroup.transform, "Послание на открытке",
+            postcardMessage = AddText(postcard, "Послание на открытке",
                 string.Empty, 14, new Color32(82, 52, 36, 255),
-                new Vector2(0.71f, 0.585f), new Vector2(0.94f, 0.755f));
-            AddText(postcardGroup.transform, "Печать на открытке", "✦", 12,
+                new Vector2(0.10f, 0.14f), new Vector2(0.90f, 0.82f));
+            AddText(postcard, "Печать на открытке", "✦", 12,
                 new Color32(159, 52, 48, 255),
-                new Vector2(0.90f, 0.565f), new Vector2(0.95f, 0.645f));
+                new Vector2(0.76f, 0.06f), new Vector2(0.94f, 0.38f));
             postcardFullMessage = cardText ?? string.Empty;
             if (postcardMessage != null)
                 postcardMessage.text = postcardFullMessage;
