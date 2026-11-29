@@ -83,6 +83,7 @@ namespace TheLastGift.UI
 
             CreateRuntimeSprites();
             BuildEndingScene();
+            LastGiftGlobalUIAnimator.Attach(overlayRoot).AttachContentOnly();
             sequence = StartCoroutine(PlaySequence());
         }
 

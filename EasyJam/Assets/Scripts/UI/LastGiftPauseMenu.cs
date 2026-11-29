@@ -34,6 +34,7 @@ namespace TheLastGift.UI
         private bool rootWasActiveBeforePause;
         private bool wrappingWasActiveBeforePause;
         private bool qualityCheckWasActiveBeforePause;
+        private bool pauseClosing;
 
         private readonly List<Resolution> supportedDisplayResolutions = new List<Resolution>();
         private int selectedDisplayResolutionIndex;
@@ -101,18 +102,12 @@ namespace TheLastGift.UI
             // gameplay timers, physics, animations and scaled coroutines.
             Time.timeScale = 0f;
 
-            // The shop canvas is normally disabled while the packing scene is open.
-            // Re-enable it only for the modal pause overlay, hiding its previous UI.
+            // Leave the active screen visible underneath the modal while its backdrop fades in.
+            // The input-blocking CanvasGroup prevents interaction during the transition.
             canvas.enabled = true;
-            if (root != null)
-                root.SetActive(false);
-            if (wrappingRoot != null)
-                wrappingRoot.SetActive(false);
-            if (qualityCheckRoot != null)
-                qualityCheckRoot.SetActive(false);
 
             pauseOverlayRoot = new GameObject("Меню паузы The Last Gift",
-                typeof(RectTransform), typeof(Image));
+                typeof(RectTransform), typeof(Image), typeof(CanvasGroup));
             pauseOverlayRoot.transform.SetParent(canvas.transform, false);
             pauseOverlayRoot.transform.SetAsLastSibling();
 
@@ -126,6 +121,13 @@ namespace TheLastGift.UI
             backdrop.color = new Color(0.055f, 0.075f, 0.065f, 0.78f);
             backdrop.raycastTarget = true;
 
+            CanvasGroup pauseGroup = pauseOverlayRoot.GetComponent<CanvasGroup>();
+            pauseGroup.alpha = 0f;
+            pauseGroup.interactable = false;
+            pauseGroup.blocksRaycasts = true;
+            StartCoroutine(FadePauseOverlayIn(pauseGroup));
+
+            pauseClosing = false;
             ShowPauseMenu();
         }
 
@@ -191,9 +193,7 @@ namespace TheLastGift.UI
 
         private void CreatePauseContent()
         {
-            if (pauseContentRoot != null)
-                Destroy(pauseContentRoot);
-
+            GameObject previousContentRoot = pauseContentRoot;
             pauseContentRoot = new GameObject("Содержимое паузы", typeof(RectTransform));
             pauseContentRoot.transform.SetParent(pauseOverlayRoot.transform, false);
 
@@ -202,13 +202,52 @@ namespace TheLastGift.UI
             rect.anchorMax = Vector2.one;
             rect.offsetMin = Vector2.zero;
             rect.offsetMax = Vector2.zero;
+
+            LastGiftGlobalUIAnimator.Attach(pauseContentRoot)
+                .PlayScreenTransition(previousContentRoot);
         }
 
         private void ResumeFromPause()
         {
-            if (pauseView == PauseView.None)
+            if (pauseView == PauseView.None || pauseClosing)
                 return;
 
+            pauseClosing = true;
+            PreparePausedScreenForResume();
+            StartCoroutine(FadePauseOverlayOut(CompleteResumeFromPause));
+        }
+
+        private void PreparePausedScreenForResume()
+        {
+            if (rootWasActiveBeforePause && root != null)
+            {
+                root.SetActive(true);
+                if (screenAnimator != null)
+                    screenAnimator.PlayEntrance();
+            }
+
+            if (wrappingWasActiveBeforePause && wrappingRoot != null)
+            {
+                wrappingRoot.SetActive(true);
+                LastGiftScreenAnimator animator =
+                    wrappingRoot.GetComponent<LastGiftScreenAnimator>();
+                if (animator != null)
+                    animator.PlayEntrance();
+            }
+
+            if (qualityCheckWasActiveBeforePause && qualityCheckRoot != null)
+            {
+                qualityCheckRoot.SetActive(true);
+                LastGiftGlobalUIAnimator animator =
+                    qualityCheckRoot.GetComponent<LastGiftGlobalUIAnimator>();
+                if (animator != null)
+                    animator.PlayScreenTransition(null);
+            }
+        }
+
+        private void CompleteResumeFromPause()
+        {
+            pauseClosing = false;
             if (pauseOverlayRoot != null)
             {
                 pauseOverlayRoot.SetActive(false);
@@ -234,9 +273,16 @@ namespace TheLastGift.UI
 
         private void ConfirmReturnToMainMenu()
         {
-            if (pauseView == PauseView.None)
+            if (pauseView == PauseView.None || pauseClosing)
                 return;
 
+            pauseClosing = true;
+            StartCoroutine(FadePauseOverlayOut(CompleteConfirmReturnToMainMenu));
+        }
+
+        private void CompleteConfirmReturnToMainMenu()
+        {
+            pauseClosing = false;
             if (pauseOverlayRoot != null)
             {
                 pauseOverlayRoot.SetActive(false);
@@ -309,6 +355,57 @@ namespace TheLastGift.UI
                 ResetCampaignState();
                 MainMenu();
             }
+        }
+
+        private IEnumerator FadePauseOverlayIn(CanvasGroup group)
+        {
+            const float duration = 0.22f;
+            float elapsed = 0f;
+            while (elapsed < duration && group != null)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                group.alpha = Mathf.SmoothStep(0f, 1f, elapsed / duration);
+                yield return null;
+            }
+
+            if (group != null)
+            {
+                group.alpha = 1f;
+                group.interactable = true;
+                group.blocksRaycasts = true;
+
+                if (rootWasActiveBeforePause && root != null)
+                    root.SetActive(false);
+                if (wrappingWasActiveBeforePause && wrappingRoot != null)
+                    wrappingRoot.SetActive(false);
+                if (qualityCheckWasActiveBeforePause && qualityCheckRoot != null)
+                    qualityCheckRoot.SetActive(false);
+            }
+        }
+
+        private IEnumerator FadePauseOverlayOut(Action onCompleted)
+        {
+            CanvasGroup group = pauseOverlayRoot != null
+                ? pauseOverlayRoot.GetComponent<CanvasGroup>()
+                : null;
+
+            if (group != null)
+            {
+                group.interactable = false;
+                group.blocksRaycasts = true;
+                float startAlpha = group.alpha;
+                float elapsed = 0f;
+                const float duration = 0.20f;
+                while (elapsed < duration && group != null)
+                {
+                    elapsed += Time.unscaledDeltaTime;
+                    group.alpha = Mathf.Lerp(startAlpha, 0f,
+                        Mathf.SmoothStep(0f, 1f, elapsed / duration));
+                    yield return null;
+                }
+            }
+
+            onCompleted?.Invoke();
         }
 
         private void RestorePausedStateOnDestroy()

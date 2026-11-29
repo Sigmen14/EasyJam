@@ -141,12 +141,8 @@ namespace TheLastGift.UI
                 Destroy(qualityCheckRoot);
             }
 
-            if (wrappingRoot != null)
-            {
-                wrappingRoot.SetActive(false);
-                Destroy(wrappingRoot);
-                wrappingRoot = null;
-            }
+            GameObject outgoingWrappingRoot = wrappingRoot;
+            wrappingRoot = null;
 
             qualityCheckCallback = onCompleted;
             qualityTimeRemaining = QualityCheckDuration;
@@ -171,6 +167,20 @@ namespace TheLastGift.UI
             rootRect.anchorMax = Vector2.one;
             rootRect.offsetMin = Vector2.zero;
             rootRect.offsetMax = Vector2.zero;
+
+            LastGiftGlobalUIAnimator qualityAnimator =
+                LastGiftGlobalUIAnimator.Attach(qualityCheckRoot);
+            qualityAnimator.PlayScreenTransition(null);
+
+            if (outgoingWrappingRoot != null)
+            {
+                LastGiftScreenAnimator outgoingAnimator =
+                    outgoingWrappingRoot.GetComponent<LastGiftScreenAnimator>();
+                if (outgoingAnimator != null)
+                    outgoingAnimator.TransitionOut(() => Destroy(outgoingWrappingRoot));
+                else
+                    Destroy(outgoingWrappingRoot);
+            }
 
             BuildQualityScreenLayout();
             ShowCurrentQualityTask();
@@ -659,6 +669,22 @@ namespace TheLastGift.UI
         }
 
         private void FinishQualityCheckPresentation()
+        {
+            if (qualityCheckRoot == null)
+                return;
+
+            LastGiftGlobalUIAnimator animator =
+                qualityCheckRoot.GetComponent<LastGiftGlobalUIAnimator>();
+            if (animator != null)
+            {
+                animator.TransitionOut(FinishQualityCheckPresentationAfterFade);
+                return;
+            }
+
+            FinishQualityCheckPresentationAfterFade();
+        }
+
+        private void FinishQualityCheckPresentationAfterFade()
         {
             if (qualityCheckRoot == null)
                 return;

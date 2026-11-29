@@ -42,6 +42,8 @@ namespace TheLastGift.UI
         private CanvasGroup canvasGroup;
         private CanvasGroup titleGroup;
         private CanvasGroup boyGroup;
+        private RectTransform titleCardRect;
+        private Vector2 titleCardBasePosition;
         private RectTransform worldRoot;
         private RectTransform boyRoot;
         private RectTransform shopkeeperArm;
@@ -108,6 +110,7 @@ namespace TheLastGift.UI
             BuildFadeCurtain();
             BuildSkipPrompt();
             BuildSkipButton();
+            LastGiftGlobalUIAnimator.Attach(introCanvas.gameObject).AttachContentOnly();
         }
 
         private void Update()
@@ -651,6 +654,8 @@ namespace TheLastGift.UI
         {
             RectTransform canvasRect = transform.Find("Intro Canvas") as RectTransform;
             RectTransform titleRoot = CreateRect(canvasRect, "Title reveal", Vector2.zero, new Vector2(1920f, 1080f));
+            titleCardRect = titleRoot;
+            titleCardBasePosition = titleRoot.anchoredPosition;
             titleGroup = titleRoot.gameObject.AddComponent<CanvasGroup>();
             titleGroup.alpha = 0f;
             titleGroup.interactable = false;
@@ -828,8 +833,21 @@ namespace TheLastGift.UI
 
         private void UpdateTitle()
         {
-            if (titleGroup != null)
-                titleGroup.alpha = Smooth01((elapsed - 17.4f) / 1.55f);
+            if (titleGroup == null)
+                return;
+
+            float progress = Smooth01((elapsed - 17.4f) / 1.55f);
+            titleGroup.alpha = progress;
+
+            if (titleCardRect != null)
+            {
+                float scale = Mathf.Lerp(0.94f, 1f, progress);
+                titleCardRect.localScale = Vector3.one * scale;
+                float bob = progress >= 1f
+                    ? Mathf.Sin(Time.unscaledTime * 0.78f) * 1.2f
+                    : 0f;
+                titleCardRect.anchoredPosition = titleCardBasePosition + Vector2.up * bob;
+            }
         }
 
         private void ShowStoryBeat(int index)
