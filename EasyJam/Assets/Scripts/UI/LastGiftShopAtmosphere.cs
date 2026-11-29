@@ -28,6 +28,7 @@ namespace TheLastGift.UI
         {
             public RectTransform Rect;
             public Image Image;
+            public Vector2 Anchor;
             public float FallSpeed;
             public float Drift;
             public float Phase;
@@ -422,6 +423,7 @@ namespace TheLastGift.UI
                 {
                     Rect = rect,
                     Image = image,
+                    Anchor = new Vector2(x, y),
                     FallSpeed = 12f + (float)random.NextDouble() * 18f,
                     Drift = 5f + (float)random.NextDouble() * 12f,
                     Phase = (float)random.NextDouble() * Mathf.PI * 2f
@@ -556,7 +558,10 @@ namespace TheLastGift.UI
             for (int i = 0; i < snowflakes.Count; i++)
             {
                 Snowflake snow = snowflakes[i];
-                Vector2 position = snow.Rect.anchoredPosition;
+                Vector2 anchorOffset = new Vector2(
+                    (snow.Anchor.x - 0.5f) * windowArea.rect.width,
+                    (snow.Anchor.y - 0.5f) * windowArea.rect.height);
+                Vector2 position = snow.Rect.anchoredPosition + anchorOffset;
                 position.y -= snow.FallSpeed * delta;
                 position.x += (gust + Mathf.Sin(Time.unscaledTime * 0.6f + snow.Phase) * snow.Drift) * delta;
 
@@ -571,7 +576,7 @@ namespace TheLastGift.UI
                 else if (position.x > halfWidth + 8f)
                     position.x = -halfWidth - 8f;
 
-                snow.Rect.anchoredPosition = position;
+                snow.Rect.anchoredPosition = position - anchorOffset;
             }
         }
 
