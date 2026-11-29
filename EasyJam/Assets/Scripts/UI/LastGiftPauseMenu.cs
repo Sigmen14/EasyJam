@@ -493,11 +493,11 @@ namespace TheLastGift.UI
             CreateLanguageControl(card);
 
             CreateVolumeControl(card, "ОБЩАЯ ГРОМКОСТЬ",
-                LastGiftAudioManager.MasterVolume, 0.72f, LastGiftAudioManager.SetMasterVolume);
+                LastGiftAudioManager.MasterVolume, 0.77f, LastGiftAudioManager.SetMasterVolume);
             CreateVolumeControl(card, "МУЗЫКА",
-                LastGiftAudioManager.MusicVolume, 0.57f, LastGiftAudioManager.SetMusicVolume);
+                LastGiftAudioManager.MusicVolume, 0.62f, LastGiftAudioManager.SetMusicVolume);
             CreateVolumeControl(card, "ЗВУКОВЫЕ ЭФФЕКТЫ",
-                LastGiftAudioManager.SfxVolume, 0.42f, LastGiftAudioManager.SetSfxVolume);
+                LastGiftAudioManager.SfxVolume, 0.47f, LastGiftAudioManager.SetSfxVolume);
 
             CreateFullscreenControl(card);
             CreateResolutionControl(card);
@@ -510,17 +510,17 @@ namespace TheLastGift.UI
         private void CreateLanguageControl(Transform parent)
         {
             ChildLabel(parent, "ЯЗЫК", 18, brown,
-                new Vector2(0.14f, 0.325f), new Vector2(0.46f, 0.405f),
+                new Vector2(0.14f, 0.285f), new Vector2(0.46f, 0.355f),
                 TextAnchor.MiddleLeft);
 
             languageValueLabel = ChildLabel(parent, LastGiftLocalization.CurrentLanguageLabel, 17, brown,
-                new Vector2(0.56f, 0.325f), new Vector2(0.82f, 0.405f),
+                new Vector2(0.56f, 0.285f), new Vector2(0.82f, 0.355f),
                 TextAnchor.MiddleCenter);
 
             ButtonAtOnParent(parent, "‹", gold, ToggleSettingsLanguage,
-                new Vector2(0.47f, 0.33f), new Vector2(0.55f, 0.40f));
+                new Vector2(0.47f, 0.29f), new Vector2(0.55f, 0.35f));
             ButtonAtOnParent(parent, "›", gold, ToggleSettingsLanguage,
-                new Vector2(0.83f, 0.33f), new Vector2(0.91f, 0.40f));
+                new Vector2(0.83f, 0.29f), new Vector2(0.91f, 0.35f));
         }
 
         private void ToggleSettingsLanguage()
@@ -583,7 +583,7 @@ namespace TheLastGift.UI
         private void CreateFullscreenControl(Transform parent)
         {
             Text fullscreenLabel = ChildLabel(parent, "ПОЛНОЭКРАННЫЙ РЕЖИМ", 18, brown,
-                new Vector2(0.14f, 0.225f), new Vector2(0.70f, 0.315f),
+                new Vector2(0.14f, 0.195f), new Vector2(0.70f, 0.275f),
                 TextAnchor.MiddleLeft);
 
             GameObject toggleObject = new GameObject("Переключатель полноэкранного режима",
@@ -602,8 +602,8 @@ namespace TheLastGift.UI
                 : 0.36f;
             toggleLeft = Mathf.Clamp(toggleLeft, 0.28f, 0.70f);
 
-            toggleRect.anchorMin = new Vector2(toggleLeft, 0.235f);
-            toggleRect.anchorMax = new Vector2(toggleLeft + 0.08f, 0.32f);
+            toggleRect.anchorMin = new Vector2(toggleLeft, 0.20f);
+            toggleRect.anchorMax = new Vector2(toggleLeft + 0.08f, 0.275f);
             toggleRect.offsetMin = Vector2.zero;
             toggleRect.offsetMax = Vector2.zero;
 
@@ -645,19 +645,19 @@ namespace TheLastGift.UI
         private void CreateResolutionControl(Transform parent)
         {
             ChildLabel(parent, "РАЗРЕШЕНИЕ ЭКРАНА", 18, brown,
-                new Vector2(0.14f, 0.115f), new Vector2(0.46f, 0.205f),
+                new Vector2(0.14f, 0.10f), new Vector2(0.46f, 0.18f),
                 TextAnchor.MiddleLeft);
 
             resolutionValueLabel = ChildLabel(parent, string.Empty, 17, brown,
-                new Vector2(0.56f, 0.115f), new Vector2(0.82f, 0.205f),
+                new Vector2(0.56f, 0.10f), new Vector2(0.82f, 0.18f),
                 TextAnchor.MiddleCenter);
 
             if (supportedDisplayResolutions.Count > 1)
             {
                 ButtonAtOnParent(parent, "‹", gold, () => ChangeDisplayResolution(-1),
-                    new Vector2(0.47f, 0.12f), new Vector2(0.55f, 0.20f));
+                    new Vector2(0.47f, 0.105f), new Vector2(0.55f, 0.18f));
                 ButtonAtOnParent(parent, "›", gold, () => ChangeDisplayResolution(1),
-                    new Vector2(0.83f, 0.12f), new Vector2(0.91f, 0.20f));
+                    new Vector2(0.83f, 0.105f), new Vector2(0.91f, 0.18f));
             }
 
             UpdateResolutionLabel();
