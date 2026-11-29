@@ -120,6 +120,12 @@ namespace TheLastGift.UI
             if (string.IsNullOrEmpty(value))
                 return value;
 
+            // Keep the actual game brand unchanged in either language. The intro
+            // card uses a separate, translatable caption ("THE FINAL GIFT").
+            string titleCandidate = value.Trim().Trim('✦').Trim();
+            if (string.Equals(titleCandidate, "THE LAST GIFT", StringComparison.Ordinal))
+                return value;
+
             Dictionary<string, string> translations = IsEnglish
                 ? RussianToEnglish
                 : EnglishToRussian;
@@ -136,6 +142,18 @@ namespace TheLastGift.UI
             {
                 if (result.IndexOf(pair.Key, StringComparison.Ordinal) >= 0)
                     result = result.Replace(pair.Key, pair.Value);
+            }
+
+            // The timer suffix is a Cyrillic "С" in Russian and a Latin "S" in English.
+            if (IsEnglish && result.StartsWith("TIME LEFT: ", StringComparison.Ordinal)
+                && result.EndsWith(" С", StringComparison.Ordinal))
+            {
+                result = result.Substring(0, result.Length - 2) + " S";
+            }
+            else if (!IsEnglish && result.StartsWith("ОСТАЛОСЬ: ", StringComparison.Ordinal)
+                && result.EndsWith(" S", StringComparison.Ordinal))
+            {
+                result = result.Substring(0, result.Length - 2) + " С";
             }
 
             return result;
