@@ -310,8 +310,8 @@ namespace TheLastGift.UI
             Vector2 frontMax = qualityCompactLayout ? new Vector2(0.63f, 0.555f) : new Vector2(0.79f, 0.575f);
             Vector2 sideMin = qualityCompactLayout ? new Vector2(0.61f, 0.335f) : new Vector2(0.775f, 0.345f);
             Vector2 sideMax = qualityCompactLayout ? new Vector2(0.69f, 0.565f) : new Vector2(0.845f, 0.59f);
-            Vector2 topMin = qualityCompactLayout ? new Vector2(0.32f, 0.545f) : new Vector2(0.57f, 0.56f);
-            Vector2 topMax = qualityCompactLayout ? new Vector2(0.69f, 0.685f) : new Vector2(0.85f, 0.70f);
+            Vector2 topMin = qualityCompactLayout ? new Vector2(0.32f, 0.535f) : new Vector2(0.57f, 0.56f);
+            Vector2 topMax = qualityCompactLayout ? new Vector2(0.69f, 0.635f) : new Vector2(0.85f, 0.70f);
 
             // The same three-plane construction used by the wrapping preview:
             // a shaded side, a broad front face and a lighter lid/top plane.
@@ -328,19 +328,19 @@ namespace TheLastGift.UI
 
             // A slim darker lip makes the lid read as a separate, fitted piece.
             Panel(qualityCheckRoot.transform, "Передний торец крышки",
-                qualityCompactLayout ? new Vector2(0.34f, 0.535f) : new Vector2(0.59f, 0.55f),
-                qualityCompactLayout ? new Vector2(0.63f, 0.565f) : new Vector2(0.80f, 0.582f),
+                qualityCompactLayout ? new Vector2(0.34f, 0.525f) : new Vector2(0.59f, 0.55f),
+                qualityCompactLayout ? new Vector2(0.63f, 0.555f) : new Vector2(0.80f, 0.582f),
                 edge);
             Panel(qualityCheckRoot.transform, "Боковой торец крышки",
-                qualityCompactLayout ? new Vector2(0.62f, 0.55f) : new Vector2(0.785f, 0.565f),
-                qualityCompactLayout ? new Vector2(0.69f, 0.58f) : new Vector2(0.845f, 0.60f),
+                qualityCompactLayout ? new Vector2(0.62f, 0.54f) : new Vector2(0.785f, 0.565f),
+                qualityCompactLayout ? new Vector2(0.69f, 0.57f) : new Vector2(0.845f, 0.60f),
                 side);
 
             // Subtle paper highlights and a couple of printed stars add depth
             // without competing with the ribbon or the quality-check task.
             Panel(qualityCheckRoot.transform, "Блик на верхней грани",
-                qualityCompactLayout ? new Vector2(0.34f, 0.665f) : new Vector2(0.59f, 0.68f),
-                qualityCompactLayout ? new Vector2(0.66f, 0.675f) : new Vector2(0.82f, 0.69f),
+                qualityCompactLayout ? new Vector2(0.34f, 0.615f) : new Vector2(0.59f, 0.68f),
+                qualityCompactLayout ? new Vector2(0.66f, 0.625f) : new Vector2(0.82f, 0.69f),
                 new Color(1f, 1f, 1f, 0.16f));
             ChildLabel(qualityCheckRoot.transform, "✦", 15,
                 new Color(1f, 0.94f, 0.79f, 0.72f),
@@ -360,16 +360,16 @@ namespace TheLastGift.UI
                 qualityCompactLayout ? new Vector2(0.515f, 0.555f) : new Vector2(0.715f, 0.575f),
                 ribbon);
             Panel(qualityCheckRoot.transform, "Вертикальная лента на крышке",
-                qualityCompactLayout ? new Vector2(0.485f, 0.565f) : new Vector2(0.685f, 0.58f),
-                qualityCompactLayout ? new Vector2(0.515f, 0.685f) : new Vector2(0.715f, 0.70f),
+                qualityCompactLayout ? new Vector2(0.485f, 0.555f) : new Vector2(0.685f, 0.58f),
+                qualityCompactLayout ? new Vector2(0.515f, 0.635f) : new Vector2(0.715f, 0.70f),
                 ribbon);
             Panel(qualityCheckRoot.transform, "Горизонтальная лента на передней грани",
                 qualityCompactLayout ? new Vector2(0.34f, 0.425f) : new Vector2(0.59f, 0.435f),
                 qualityCompactLayout ? new Vector2(0.63f, 0.46f) : new Vector2(0.79f, 0.47f),
                 ribbonShadow);
             Panel(qualityCheckRoot.transform, "Горизонтальная лента на крышке",
-                qualityCompactLayout ? new Vector2(0.32f, 0.605f) : new Vector2(0.57f, 0.615f),
-                qualityCompactLayout ? new Vector2(0.69f, 0.635f) : new Vector2(0.85f, 0.65f),
+                qualityCompactLayout ? new Vector2(0.32f, 0.585f) : new Vector2(0.57f, 0.615f),
+                qualityCompactLayout ? new Vector2(0.69f, 0.615f) : new Vector2(0.85f, 0.65f),
                 ribbonHighlight);
             Panel(qualityCheckRoot.transform, "Блик на вертикальной ленте",
                 qualityCompactLayout ? new Vector2(0.489f, 0.32f) : new Vector2(0.689f, 0.33f),
@@ -408,10 +408,10 @@ namespace TheLastGift.UI
                     qualityTaskHint.text = "ПОПРАВЬ БАНТИК";
                     qualityTaskDescription.text = "Перетащи бантик на пересечение лент сверху крышки.";
                     Vector2 targetMin = qualityCompactLayout
-                        ? new Vector2(0.465f, 0.625f)
+                        ? new Vector2(0.465f, 0.585f)
                         : new Vector2(0.675f, 0.625f);
                     Vector2 targetMax = qualityCompactLayout
-                        ? new Vector2(0.535f, 0.695f)
+                        ? new Vector2(0.535f, 0.645f)
                         : new Vector2(0.745f, 0.695f);
                     qualityTaskTarget = Panel(qualityCheckRoot.transform, "Место для бантика на крышке",
                         targetMin, targetMax, new Color(1f, 0.86f, 0.45f, 0.18f));
@@ -452,10 +452,10 @@ namespace TheLastGift.UI
                     qualityTaskHint.text = "ЗАКЛЕЙ СТЫК КРЫШКИ";
                     qualityTaskDescription.text = "Нажми на отметку, чтобы закрепить скотч на ребре коробки.";
                     Vector2 targetMin = qualityCompactLayout
-                        ? new Vector2(0.465f, 0.535f)
+                        ? new Vector2(0.465f, 0.515f)
                         : new Vector2(0.665f, 0.545f);
                     Vector2 targetMax = qualityCompactLayout
-                        ? new Vector2(0.535f, 0.615f)
+                        ? new Vector2(0.535f, 0.585f)
                         : new Vector2(0.755f, 0.625f);
                     qualityTaskTarget = Panel(qualityCheckRoot.transform, "Место скотча на стыке крышки",
                         targetMin, targetMax, new Color(1f, 0.86f, 0.48f, 0.20f));
