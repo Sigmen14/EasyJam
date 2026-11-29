@@ -47,7 +47,7 @@ namespace TheLastGift.Packing
                 return dollSprite != null ? dollSprite : (dollSprite = CreateDoll());
             if (key.Contains("леден") || key.Contains("сладост") || key.Contains("конфет") || key.Contains("candy"))
                 return sweetsSprite != null ? sweetsSprite : (sweetsSprite = CreateSweets());
-            if (key.Contains("подар") || key.Contains("gift"))
+            if (key.Contains("подар") || key.Contains("коробк") || key.Contains("gift"))
                 return giftBoxSprite != null ? giftBoxSprite : (giftBoxSprite = CreateGiftBox());
             if (key.Contains("поезд") || key.Contains("train"))
                 return trainSprite != null ? trainSprite : (trainSprite = CreateTrain());
