@@ -284,11 +284,10 @@ namespace TheLastGift.UI
             AddImage(storyAccent, "Золотая линия сюжетного текста", whiteSprite, Gold, true);
 
             captionPortraitArea = CreateRect(
-                captionUiRoot,
-                "Сцена персонажей финальной заставки",
-                new Vector2(0f, 0.29f),
-                new Vector2(1f, 0.81f));
-            captionPortraitArea.SetAsFirstSibling();
+                captionPanel,
+                "Область портрета говорящего",
+                new Vector2(0.035f, 0.13f),
+                new Vector2(0.175f, 0.88f));
 
             captionSpeakerText = CreateText(
                 captionPanel,
@@ -349,7 +348,7 @@ namespace TheLastGift.UI
             // multiple instances on the same GameObject.
             dialogueAnimator = captionUiRoot.gameObject.AddComponent<LastGiftDialogueAnimator>();
             dialogueAnimator.Initialize(captionPanel, captionSpeakerText, captionText,
-                hintPanel, captionPortraitArea, shopBoy, shopkeeper);
+                hintPanel, captionPortraitArea, false);
         }
 
         private void CreateSnow()
