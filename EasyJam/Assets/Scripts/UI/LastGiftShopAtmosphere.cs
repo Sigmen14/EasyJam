@@ -483,26 +483,28 @@ namespace TheLastGift.UI
             float badEnding = Mathf.Clamp01(-endingMood);
             float progress = Mathf.Clamp01(currentProgress);
 
+            // A failed ending should feel quieter, not disappear into a near-black overlay.
+            // Keep the illustrated shop and characters readable throughout the scene.
             nightTint.color = new Color(
                 0.025f, 0.055f, 0.12f,
-                Mathf.Clamp01(0.035f + progress * 0.24f + badEnding * 0.68f - goodEnding * 0.025f));
+                Mathf.Clamp01(0.025f + progress * 0.10f + badEnding * 0.12f - goodEnding * 0.025f));
 
             windowTint.color = new Color(
                 0.035f, 0.075f, 0.16f,
-                Mathf.Clamp01(0.025f + progress * 0.29f + badEnding * 0.20f));
+                Mathf.Clamp01(0.02f + progress * 0.12f + badEnding * 0.05f));
 
             float housePower = Mathf.Clamp01(
-                (0.08f + progress * 0.58f + goodEnding * 0.12f) * (1f - badEnding * 0.96f));
+                (0.08f + progress * 0.58f + goodEnding * 0.12f) * (1f - badEnding * 0.55f));
             for (int i = 0; i < houseLights.Count; i++)
                 SetAlpha(houseLights[i], housePower * 0.75f);
 
             float lampPower = Mathf.Clamp01(
-                (0.06f + progress * 0.43f + goodEnding * 0.14f) * (1f - badEnding * 0.72f));
+                (0.06f + progress * 0.43f + goodEnding * 0.14f) * (1f - badEnding * 0.35f));
             SetAlpha(leftStreetLamp, lampPower * (0.82f + Mathf.Sin(Time.unscaledTime * 0.7f) * 0.05f));
             SetAlpha(rightStreetLamp, lampPower * (0.78f + Mathf.Sin(Time.unscaledTime * 0.7f + 1.4f) * 0.05f));
 
             float firePower = Mathf.Clamp01(
-                (0.26f + progress * 0.43f + goodEnding * 0.22f) * (1f - badEnding * 0.95f));
+                (0.26f + progress * 0.43f + goodEnding * 0.22f) * (1f - badEnding * 0.65f));
             SetAlpha(fireplaceGlow, firePower * 0.78f);
             SetAlpha(flameOuter, firePower * 0.82f);
             SetAlpha(flameInner, firePower * 0.94f);
@@ -523,7 +525,7 @@ namespace TheLastGift.UI
                     * (0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * bulb.Speed + bulb.Phase));
                 float power = Mathf.Clamp01(
                     (0.35f + progress * 0.42f + goodEnding * 0.28f)
-                    * (1f - badEnding * 0.92f) * pulse);
+                    * (1f - badEnding * 0.55f) * pulse);
                 Color animatedColor = bulb.BaseColor;
                 if (i % 3 == 0)
                 {
