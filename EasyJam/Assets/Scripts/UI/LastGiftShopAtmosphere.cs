@@ -21,6 +21,7 @@ namespace TheLastGift.UI
         private sealed class Snowflake
         {
             public RectTransform Rect;
+            public Image Image;
             public float FallSpeed;
             public float Drift;
             public float Phase;
@@ -243,6 +244,24 @@ namespace TheLastGift.UI
             if (effectsRoot != null)
                 Destroy(effectsRoot.gameObject);
 
+            // The previous UI root may still be awaiting Unity's deferred Destroy.
+            // Drop every screen-local reference now so collections remain bounded
+            // and no later frame attempts to update destroyed UI objects.
+            effectsRoot = null;
+            snowflakes.Clear();
+            garlandBulbs.Clear();
+            houseLights.Clear();
+            fireplaceSparks.Clear();
+            nightTint = null;
+            windowTint = null;
+            windowArea = null;
+            bellPivot = null;
+            fireplaceGlow = null;
+            flameOuter = null;
+            flameInner = null;
+            leftStreetLamp = null;
+            rightStreetLamp = null;
+
             RectTransform rootRect = screenRoot as RectTransform;
             if (rootRect == null)
             {
@@ -401,6 +420,7 @@ namespace TheLastGift.UI
                 snowflakes.Add(new Snowflake
                 {
                     Rect = rect,
+                    Image = image,
                     FallSpeed = 12f + (float)random.NextDouble() * 18f,
                     Drift = 5f + (float)random.NextDouble() * 12f,
                     Phase = (float)random.NextDouble() * Mathf.PI * 2f
@@ -450,7 +470,6 @@ namespace TheLastGift.UI
 
             ApplyVisuals();
             UpdateSnow(delta);
-            UpdateGarland(delta);
             UpdateFireplace(delta);
             UpdateBell(delta);
         }
@@ -488,9 +507,10 @@ namespace TheLastGift.UI
             float snowPower = Mathf.Lerp(0.32f, 0.82f, progress) * (1f - badEnding * 0.23f);
             for (int i = 0; i < snowflakes.Count; i++)
             {
-                Color color = snowflakes[i].Rect.GetComponent<Image>().color;
+                Image image = snowflakes[i].Image;
+                Color color = image.color;
                 color.a = snowPower * (0.62f + (i % 5) * 0.08f);
-                snowflakes[i].Rect.GetComponent<Image>().color = color;
+                image.color = color;
             }
 
             for (int i = 0; i < garlandBulbs.Count; i++)
@@ -541,12 +561,6 @@ namespace TheLastGift.UI
 
                 snow.Rect.anchoredPosition = position;
             }
-        }
-
-        private void UpdateGarland(float delta)
-        {
-            // Light bulbs are updated by ApplyVisuals; this method is kept as a small
-            // hook so all time-based decorative motion shares the same unscaled clock.
         }
 
         private void UpdateFireplace(float delta)
