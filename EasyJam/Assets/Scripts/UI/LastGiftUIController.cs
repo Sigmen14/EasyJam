@@ -1691,14 +1691,15 @@ namespace TheLastGift.UI
             Panel(dialoguePanel, "Кремовая подложка сюжетного диалога",
                 new Vector2(0.018f, 0.055f), new Vector2(0.982f, 0.945f), paper);
 
-            GameObject portraitAreaObject = new GameObject("Область портрета говорящего",
+            GameObject portraitAreaObject = new GameObject("Сцена персонажей сюжетного диалога",
                 typeof(RectTransform));
-            portraitAreaObject.transform.SetParent(dialoguePanel, false);
+            portraitAreaObject.transform.SetParent(safeArea, false);
             RectTransform portraitArea = portraitAreaObject.GetComponent<RectTransform>();
-            portraitArea.anchorMin = new Vector2(0.035f, 0.14f);
-            portraitArea.anchorMax = new Vector2(0.18f, 0.86f);
+            portraitArea.anchorMin = new Vector2(0f, 0.25f);
+            portraitArea.anchorMax = new Vector2(1f, 0.77f);
             portraitArea.offsetMin = Vector2.zero;
             portraitArea.offsetMax = Vector2.zero;
+            portraitArea.SetAsFirstSibling();
 
             Text speakerLabel = CreateText(dialoguePanel, string.Empty, 23, brown,
                 new Vector2(0.205f, 0.69f), new Vector2(0.955f, 0.90f),
