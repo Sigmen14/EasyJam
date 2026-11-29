@@ -1409,19 +1409,21 @@ namespace TheLastGift.UI
                 new Vector2(0.5f, 0.515f), new Vector2(1332f, 592f),
                 goodEnding ? WarmCream : new Color32(205, 211, 216, 255));
 
+            // Keep the ending title and decorative row in separate, readable bands.
+            // The ornament sits above the quote and immediately above the bad-ending tag.
             CreateText(card, "Название игры", "THE LAST GIFT",
-                43, Burgundy, new Vector2(0.20f, 0.69f), new Vector2(0.80f, 0.78f),
+                43, Burgundy, new Vector2(0.20f, 0.77f), new Vector2(0.80f, 0.835f),
                 TextAnchor.MiddleCenter);
             CreateText(card, "Название концовки", goodEnding ? "A CHRISTMAS MIRACLE" : "ПОСЛЕДНЕЕ РОЖДЕСТВО",
-                28, Evergreen, new Vector2(0.20f, 0.63f), new Vector2(0.80f, 0.69f),
+                28, Evergreen, new Vector2(0.20f, 0.70f), new Vector2(0.80f, 0.755f),
                 TextAnchor.MiddleCenter);
             if (!goodEnding)
                 CreateText(card, "Метка плохой концовки", "ПЛОХАЯ КОНЦОВКА",
-                    23, Burgundy, new Vector2(0.30f, 0.58f), new Vector2(0.70f, 0.63f),
+                    23, Burgundy, new Vector2(0.30f, 0.60f), new Vector2(0.70f, 0.645f),
                     TextAnchor.MiddleCenter);
             CreateText(card, "Рождественский орнамент",
                 "✦     ❄     ✧     ❄     ✦",
-                22, Burgundy, new Vector2(0.28f, 0.535f), new Vector2(0.72f, 0.575f),
+                22, Burgundy, new Vector2(0.28f, 0.65f), new Vector2(0.72f, 0.69f),
                 TextAnchor.MiddleCenter);
 
             RectTransform quoteRoot = CreateGroup(card, "Главная мысль", new Vector2(0.5f, 0.51f));
