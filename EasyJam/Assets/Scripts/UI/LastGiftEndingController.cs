@@ -52,6 +52,7 @@ namespace TheLastGift.UI
         private RectTransform streetGroup;
         private RectTransform streetBackground;
         private RectTransform streetBoy;
+        private RectTransform streetShopkeeper;
         private RectTransform gift;
         private RectTransform safeAreaRoot;
         private RectTransform captionUiRoot;
@@ -208,7 +209,7 @@ namespace TheLastGift.UI
                     if (dialogueAnimator != null && dialogueAnimator.IsVisible)
                         yield return dialogueAnimator.HideAndWait(0.22f);
                     yield return MeetMotherAndHug();
-                    yield return WaitForCaption("Мама", "Какой тёплый и красивый шарф... Спасибо, мой родной!");
+                    yield return WaitForCaption("Мама", "Как же он мне идёт. Спасибо, мой родной!");
                     yield return WaitForCaption("Рассказчик", "Мама крепко обнимает Мишу. Хозяин лавки смотрит на них издалека и улыбается.");
                 }
             }
@@ -270,6 +271,15 @@ namespace TheLastGift.UI
             streetGift = CreateGift(streetBoy, new Vector2(0.82f, 0.42f), 0.52f, "Упакованный шарф");
             streetMother = CreateMotherCharacter(streetGroup, new Vector2(0.87f, 0.31f));
             streetMother.gameObject.SetActive(false);
+            streetShopkeeper = CreateCharacter(streetGroup, "Хозяин лавки наблюдает издалека",
+                new Vector2(0.18f, 0.29f), 0.38f, true);
+            Color32 ownerSmile = new Color32(112, 55, 48, 255);
+            AddActorPart(streetShopkeeper, "Улыбка — левая часть",
+                new Vector2(-5f, 96f), new Vector2(8f, 3f), ownerSmile);
+            AddActorPart(streetShopkeeper, "Улыбка — центр",
+                new Vector2(0f, 94f), new Vector2(7f, 3f), ownerSmile);
+            AddActorPart(streetShopkeeper, "Улыбка — правая часть",
+                new Vector2(5f, 96f), new Vector2(8f, 3f), ownerSmile);
 
             CreateSnow();
             BuildCaption();
@@ -331,6 +341,14 @@ namespace TheLastGift.UI
                 new Vector2(102f, 36f), new Color32(25, 38, 42, 255));
             AddShape(interiorGroup, "Пустой ящик кассы", new Vector2(0.23f, 0.235f),
                 new Vector2(126f, 20f), new Color32(35, 32, 31, 255));
+            RectTransform discardedBox = AddShape(interiorGroup, "Забытая пустая коробка",
+                new Vector2(0.43f, 0.255f), new Vector2(88f, 46f),
+                new Color32(91, 77, 67, 255));
+            discardedBox.localRotation = Quaternion.Euler(0f, 0f, -13f);
+            RectTransform crumpledWrapping = AddShape(interiorGroup, "Скомканная бумага у стойки",
+                new Vector2(0.53f, 0.245f), new Vector2(66f, 24f),
+                new Color32(112, 103, 91, 210));
+            crumpledWrapping.localRotation = Quaternion.Euler(0f, 0f, 17f);
 
             badDisplayScarf = CreateCenteredRect(interiorGroup, "Шарф за стеклом витрины",
                 new Vector2(0.80f, 0.54f), new Vector2(230f, 44f));
@@ -461,8 +479,10 @@ namespace TheLastGift.UI
             TintActorPart(mother, "Пальто", new Color32(133, 61, 58, 255));
             TintActorPart(mother, "Левый рукав", new Color32(133, 61, 58, 255));
             TintActorPart(mother, "Правый рукав", new Color32(133, 61, 58, 255));
-            TintActorPart(mother, "Шарф", new Color32(219, 180, 103, 255));
-            TintActorPart(mother, "Свисающий конец шарфа", new Color32(219, 180, 103, 255));
+            // The mother arrives in her old muted scarf. The golden scarf is put on
+            // only after Misha hands her the gift during the ending animation.
+            TintActorPart(mother, "Шарф", new Color32(91, 105, 118, 255));
+            TintActorPart(mother, "Свисающий конец шарфа", new Color32(91, 105, 118, 255));
             TintActorPart(mother, "Волосы", new Color32(103, 63, 48, 255));
             TintActorPart(mother, "Левая прядь", new Color32(103, 63, 48, 255));
             TintActorPart(mother, "Правая прядь", new Color32(103, 63, 48, 255));
@@ -1077,15 +1097,17 @@ namespace TheLastGift.UI
             if (skipRequested)
                 yield break;
 
+            yield return MotherReactsWithSurprise();
+            yield return WaitForCaption("Мама", "Миша? Ты принёс мне подарок?");
+
             // Move the existing scarf gift from Misha's hands to his mother's hands.
             Vector3 giftWorldPosition = streetGift.position;
             streetGift.SetParent(streetGroup, true);
             streetGift.position = giftWorldPosition;
-            Vector2 giftStart = streetGift.anchoredPosition;
-            streetGift.anchorMin = streetGift.anchorMax = new Vector2(0.84f, 0.43f);
-            Vector2 giftEnd = streetGift.anchoredPosition;
-            streetGift.anchorMin = streetGift.anchorMax = new Vector2(0.79f, 0.42f);
-            streetGift.anchoredPosition = giftStart;
+            Vector2 giftStartAnchor = new Vector2(0.79f, 0.42f);
+            Vector2 giftEndAnchor = new Vector2(0.85f, 0.43f);
+            streetGift.anchorMin = streetGift.anchorMax = giftStartAnchor;
+            streetGift.anchoredPosition = Vector2.zero;
             streetGift.localScale = Vector3.one * 0.42f;
 
             elapsed = 0f;
@@ -1094,14 +1116,18 @@ namespace TheLastGift.UI
             {
                 elapsed += Time.unscaledDeltaTime;
                 float t = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / handoverDuration));
-                streetGift.anchorMin = streetGift.anchorMax = Vector2.Lerp(
-                    new Vector2(0.79f, 0.42f), new Vector2(0.85f, 0.43f), t);
+                streetGift.anchorMin = streetGift.anchorMax = Vector2.Lerp(giftStartAnchor, giftEndAnchor, t);
+                streetGift.anchoredPosition = Vector2.zero;
                 streetGift.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(t * Mathf.PI) * -8f);
                 yield return null;
             }
-            streetGift.anchorMin = streetGift.anchorMax = new Vector2(0.85f, 0.43f);
+            streetGift.anchorMin = streetGift.anchorMax = giftEndAnchor;
             streetGift.anchoredPosition = Vector2.zero;
             streetGift.localRotation = Quaternion.identity;
+
+            yield return WaitForCaption("Мама", "Какой красивый шарф! Я сейчас его надену...");
+            SetCharacterSmile(streetMother, true);
+            yield return MotherPutsOnScarf();
 
             RectTransform boyLeftHand = streetBoy.Find("Левая рука") as RectTransform;
             RectTransform boyRightHand = streetBoy.Find("Правая рука") as RectTransform;
@@ -1130,6 +1156,109 @@ namespace TheLastGift.UI
 
             streetBoy.localRotation = Quaternion.identity;
             streetMother.localRotation = Quaternion.identity;
+
+            // The shopkeeper remains visible in the distance and waves as Misha's
+            // mother admires the gift. This makes his final reaction part of the scene.
+            if (streetShopkeeper != null)
+            {
+                RectTransform ownerHand = streetShopkeeper.Find("Правая рука") as RectTransform;
+                Vector2 ownerPosition = streetShopkeeper.anchoredPosition;
+                elapsed = 0f;
+                const float waveDuration = 1.35f;
+                while (elapsed < waveDuration && !skipRequested)
+                {
+                    elapsed += Time.unscaledDeltaTime;
+                    float t = Mathf.Clamp01(elapsed / waveDuration);
+                    float wave = Mathf.Sin(t * Mathf.PI * 5f) * 18f;
+                    if (ownerHand != null)
+                        ownerHand.localRotation = Quaternion.Euler(0f, 0f, wave);
+                    streetShopkeeper.anchoredPosition = ownerPosition
+                        + new Vector2(0f, Mathf.Sin(t * Mathf.PI * 2f) * 2.5f);
+                    yield return null;
+                }
+                streetShopkeeper.anchoredPosition = ownerPosition;
+                if (ownerHand != null)
+                    ownerHand.localRotation = Quaternion.identity;
+            }
+        }
+
+        private IEnumerator MotherReactsWithSurprise()
+        {
+            if (streetMother == null)
+                yield break;
+
+            SetCharacterSmile(streetMother, false);
+            RectTransform head = streetMother.Find("Голова") as RectTransform;
+            List<RectTransform> eyes = new List<RectTransform>();
+            for (int i = 0; i < streetMother.childCount; i++)
+            {
+                Transform child = streetMother.GetChild(i);
+                if (child.name == "Глаз" && child is RectTransform)
+                    eyes.Add((RectTransform)child);
+            }
+
+            Vector3 headRotation = head == null ? Vector3.zero : head.localEulerAngles;
+            float elapsed = 0f;
+            const float duration = 0.72f;
+            while (elapsed < duration && !skipRequested)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                float t = Mathf.Clamp01(elapsed / duration);
+                float surprise = Mathf.Sin(t * Mathf.PI);
+                if (head != null)
+                    head.localRotation = Quaternion.Euler(0f, 0f, Mathf.Lerp(-4f, 7f, surprise));
+                for (int i = 0; i < eyes.Count; i++)
+                    eyes[i].localScale = new Vector3(1f, 1f + surprise * 0.28f, 1f);
+                yield return null;
+            }
+
+            if (head != null)
+                head.localEulerAngles = headRotation;
+            for (int i = 0; i < eyes.Count; i++)
+                eyes[i].localScale = Vector3.one;
+        }
+
+        private IEnumerator MotherPutsOnScarf()
+        {
+            if (streetMother == null)
+                yield break;
+
+            Transform scarfPart = streetMother.Find("Шарф");
+            Transform scarfTailPart = streetMother.Find("Свисающий конец шарфа");
+            Image scarfImage = scarfPart == null ? null
+                : scarfPart.Find("Шарф изображение")?.GetComponent<Image>();
+            Image scarfTailImage = scarfTailPart == null ? null
+                : scarfTailPart.Find("Свисающий конец шарфа изображение")?.GetComponent<Image>();
+            if (scarfImage == null || scarfTailImage == null)
+                yield break;
+
+            Color oldScarf = scarfImage.color;
+            Color oldTail = scarfTailImage.color;
+            Color newScarf = new Color32(219, 180, 103, 255);
+            Color newTail = new Color32(219, 180, 103, 255);
+            RectTransform scarfRect = scarfPart as RectTransform;
+            Vector3 oldRotation = scarfRect == null ? Vector3.zero : scarfRect.localEulerAngles;
+
+            float elapsed = 0f;
+            const float duration = 1.15f;
+            while (elapsed < duration && !skipRequested)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                float t = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / duration));
+                scarfImage.color = Color.Lerp(oldScarf, newScarf, t);
+                scarfTailImage.color = Color.Lerp(oldTail, newTail, t);
+                if (scarfRect != null)
+                {
+                    float settling = Mathf.Sin(t * Mathf.PI * 3f) * 5f * (1f - t);
+                    scarfRect.localRotation = Quaternion.Euler(0f, 0f, settling);
+                }
+                yield return null;
+            }
+
+            scarfImage.color = newScarf;
+            scarfTailImage.color = newTail;
+            if (scarfRect != null)
+                scarfRect.localEulerAngles = oldRotation;
         }
 
         private IEnumerator ShowCampaignSummary()
@@ -1414,6 +1543,12 @@ namespace TheLastGift.UI
 
             restarting = true;
             LastGiftUIController controller = ui;
+
+            // The cat is owned by the UI controller but currently parented to this
+            // temporary ending overlay. Reparent it before destroying the overlay,
+            // otherwise the next campaign would lose the persistent shop companion.
+            if (controller != null)
+                controller.RestoreShopCatToShop();
 
             if (sequence != null)
             {

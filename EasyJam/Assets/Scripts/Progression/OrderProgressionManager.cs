@@ -747,6 +747,15 @@ public class OrderProgressionManager : MonoBehaviour
         if (!campaignStarted || IsCompleted)
             return false;
 
+        // Early narrative completion still closes the active day through its normal
+        // event before raising GameCompleted, preserving progression subscribers.
+        if (CurrentDayData != null)
+        {
+            int dayOrdersTotal = CurrentDayData.Orders == null ? 0 : CurrentDayData.Orders.Count;
+            DayCompleted?.Invoke(new DaySummaryData(
+                CurrentDay, dayOrdersTotal, DayOrdersCompleted, DayCoinsEarned, CurrentCoins));
+        }
+
         IsCompleted = true;
         awaitingResultContinue = false;
         awaitingDayContinue = false;

@@ -162,11 +162,13 @@ public static class CampaignEndingSmokeTest
                 manager.ReturnToMenu();
                 manager.StartGame();
                 int earlyFinishEvents = 0;
+                int earlyDayFinishEvents = 0;
                 manager.GameCompleted += summary => earlyFinishEvents++;
+                manager.DayCompleted += summary => earlyDayFinishEvents++;
                 Require(manager.FinishCampaignEarly(), "The campaign could not end before the scarf order.");
                 Require(!manager.FinishCampaignEarly(), "The early ending could be triggered more than once.");
-                Require(earlyFinishEvents == 1 && manager.IsCompleted,
-                    "Early completion must raise GameCompleted exactly once.");
+                Require(earlyFinishEvents == 1 && earlyDayFinishEvents == 1 && manager.IsCompleted,
+                    "Early completion must raise DayCompleted and GameCompleted exactly once.");
                 report.Add("Bad-ending gate: early completion is idempotent and uses GameCompleted: OK");
 
                 manager.ReturnToMenu();
