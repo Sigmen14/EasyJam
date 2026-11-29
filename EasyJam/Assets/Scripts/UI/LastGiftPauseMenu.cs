@@ -40,6 +40,7 @@ namespace TheLastGift.UI
         private int selectedDisplayResolutionIndex;
         private bool fullscreenEnabled;
         private Text resolutionValueLabel;
+        private Text languageValueLabel;
 
         private void Update()
         {
@@ -489,6 +490,8 @@ namespace TheLastGift.UI
             FestiveHeader(card, "Лента настроек", "НАСТРОЙКИ",
                 new Vector2(0.08f, 0.855f), new Vector2(0.92f, 0.98f), red, 30);
 
+            CreateLanguageControl(card);
+
             CreateVolumeControl(card, "ОБЩАЯ ГРОМКОСТЬ",
                 LastGiftAudioManager.MasterVolume, 0.72f, LastGiftAudioManager.SetMasterVolume);
             CreateVolumeControl(card, "МУЗЫКА",
@@ -501,6 +504,30 @@ namespace TheLastGift.UI
 
             ButtonAtOnParent(card, backCaption, wood, backAction,
                 new Vector2(0.36f, 0.015f), new Vector2(0.64f, 0.095f));
+        }
+
+
+        private void CreateLanguageControl(Transform parent)
+        {
+            ChildLabel(parent, "ЯЗЫК", 18, brown,
+                new Vector2(0.14f, 0.325f), new Vector2(0.46f, 0.405f),
+                TextAnchor.MiddleLeft);
+
+            languageValueLabel = ChildLabel(parent, LastGiftLocalization.CurrentLanguageLabel, 17, brown,
+                new Vector2(0.56f, 0.325f), new Vector2(0.82f, 0.405f),
+                TextAnchor.MiddleCenter);
+
+            ButtonAtOnParent(parent, "‹", gold, ToggleSettingsLanguage,
+                new Vector2(0.47f, 0.33f), new Vector2(0.55f, 0.40f));
+            ButtonAtOnParent(parent, "›", gold, ToggleSettingsLanguage,
+                new Vector2(0.83f, 0.33f), new Vector2(0.91f, 0.40f));
+        }
+
+        private void ToggleSettingsLanguage()
+        {
+            LastGiftLocalization.ToggleLanguage();
+            if (languageValueLabel != null)
+                languageValueLabel.text = LastGiftLocalization.CurrentLanguageLabel;
         }
 
         private void InitializeDisplaySettings()
