@@ -270,6 +270,9 @@ namespace TheLastGift.UI
 
             streetGroup = CreateLayer(overlayRoot.transform, "Снежная улица");
             streetGroup.gameObject.AddComponent<CanvasGroup>().alpha = 0f;
+            // Scale the complete street composition as one camera layer. Scaling only
+            // the background makes foreground characters appear to slide across it.
+            streetGroup.localScale = Vector3.one * 1.12f;
             streetTexture = CreateStreetTexture();
             streetSprite = Sprite.Create(
                 streetTexture,
@@ -278,7 +281,7 @@ namespace TheLastGift.UI
                 100f);
             Image streetImage = AddImage(streetGroup, "Заснеженная рождественская улица", streetSprite, Color.white, true);
             streetBackground = streetImage.rectTransform;
-            streetBackground.localScale = Vector3.one * 1.12f;
+            streetBackground.localScale = Vector3.one;
 
             RectTransform warmPool = CreateCenteredRect(streetGroup, "Тёплый свет фонаря",
                 new Vector2(0.86f, 0.42f), new Vector2(360f, 360f));
@@ -1063,11 +1066,11 @@ namespace TheLastGift.UI
                 streetBoy.anchorMin = position;
                 streetBoy.anchorMax = position;
                 streetBoy.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(t * Mathf.PI * 10f) * -2.2f);
-                streetBackground.localScale = Vector3.one * Mathf.Lerp(1.12f, 1f, t);
+                streetGroup.localScale = Vector3.one * Mathf.Lerp(1.12f, 1f, t);
                 yield return null;
             }
 
-            streetBackground.localScale = Vector3.one;
+            streetGroup.localScale = Vector3.one;
             if (streetBoy != null)
                 streetBoy.localRotation = Quaternion.identity;
         }
