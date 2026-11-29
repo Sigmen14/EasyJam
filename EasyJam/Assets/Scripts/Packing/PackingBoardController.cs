@@ -585,7 +585,7 @@ namespace TheLastGift.Packing
                 panel.x + 24f, panel.y + 76f * scale,
                 panel.width - 48f, 58f * scale);
             float completionProgress = Mathf.SmoothStep(0f, 1f,
-                Mathf.Clamp01(completionHeadingElapsed / 0.62f));
+                Mathf.Clamp01(completionHeadingElapsed / 0.34f));
             Matrix4x4 oldMatrix = GUI.matrix;
             Color oldColor = GUI.color;
             float completionScale = Mathf.Lerp(0.94f, 1f, completionProgress);
@@ -593,7 +593,7 @@ namespace TheLastGift.Packing
                 new Vector2(completionScale, completionScale), completionTitleRect.center);
             GUI.color = new Color(oldColor.r, oldColor.g, oldColor.b,
                 oldColor.a * completionProgress);
-            completionTitleRect.y += completionHeadingElapsed >= 0.62f
+            completionTitleRect.y += completionHeadingElapsed >= 0.34f
                 ? Mathf.Sin(Time.unscaledTime * 0.78f) * 1.15f : 0f;
             GUI.Label(completionTitleRect, "ПОЗДРАВЛЯЕМ!", completionTitleStyle);
             GUI.matrix = oldMatrix;
@@ -610,7 +610,7 @@ namespace TheLastGift.Packing
             var button = new Rect(panel.x + panel.width * 0.18f, panel.y + 296f * scale,
                 panel.width * 0.64f, 44f * scale);
             if (DrawAnimatedGuiButton("replay", button, "СЫГРАТЬ ЕЩЁ РАЗ",
-                completionButtonStyle, 0.16f))
+                completionButtonStyle, 0.06f))
                 RestartPuzzle();
         }
 
@@ -648,11 +648,11 @@ namespace TheLastGift.Packing
                 : hovered || focused
                     ? new Color(1f, 0.96f, 0.86f, 1f)
                     : Color.white;
-            float blend = 1f - Mathf.Exp(-20f * Time.unscaledDeltaTime);
+            float blend = 1f - Mathf.Exp(-30f * Time.unscaledDeltaTime);
             state.Scale = Mathf.Lerp(state.Scale, targetScale, blend);
             state.Tint = Color.Lerp(state.Tint, targetTint, blend);
 
-            float progress = Mathf.Clamp01((state.Elapsed - state.RevealDelay) / 0.34f);
+            float progress = Mathf.Clamp01((state.Elapsed - state.RevealDelay) / 0.20f);
             float alpha = 1f - Mathf.Pow(1f - progress, 3f);
             Matrix4x4 oldMatrix = GUI.matrix;
             Color oldColor = GUI.color;
@@ -709,7 +709,7 @@ namespace TheLastGift.Packing
         private IEnumerator ReturnToShopWithFade()
         {
             returningToShop = true;
-            yield return AnimateSceneTransition(sceneTransitionAlpha, 1f, 0.24f);
+            yield return AnimateSceneTransition(sceneTransitionAlpha, 1f, 0.16f);
             LastGiftUIController.ReturnFromPackingMiniGame();
         }
 
@@ -722,7 +722,7 @@ namespace TheLastGift.Packing
             returningToShop = false;
             SetupBoard(width, height, CreateDemoGifts());
             sceneTransitionAlpha = 1f;
-            StartCoroutine(AnimateSceneTransition(1f, 0f, 0.24f));
+            StartCoroutine(AnimateSceneTransition(1f, 0f, 0.16f));
         }
 
         public void SetupBoard(int boardWidth, int boardHeight, List<GiftDefinition> gifts)
