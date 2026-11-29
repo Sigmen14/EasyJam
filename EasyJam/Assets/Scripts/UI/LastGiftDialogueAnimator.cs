@@ -942,37 +942,7 @@ namespace TheLastGift.UI
                 active == null || active == shopkeeperCharacter ? 1f : 0.91f, true);
         }
 
-        private void ApplyPortraitPalette(string speaker)
-        {
-            CharacterRig actor = GetSpeakingCharacter(speaker);
-            if (actor == null)
-                return;
 
-            string message = (pendingText ?? string.Empty).ToLowerInvariant();
-            bool positive = message.Contains("подар") || message.Contains("шарф")
-                || message.Contains("успею") || message.Contains("рада")
-                || message.Contains("спасибо") || message.Contains("скидк");
-            bool worried = message.Contains("мама") || message.Contains("мам") 
-                || message.Contains("холод") || message.Contains("смен")
-                || message.Contains("не хватает") || message.Contains("не по карману");
-
-            if (actor.IsBoy)
-            {
-                actor.HeadTilt = positive ? 5f : worried ? -10f : 1f;
-                actor.LeftGestureAngle = positive ? -25f : worried ? -3f : -12f;
-                actor.RightGestureAngle = positive ? 25f : worried ? 3f : 12f;
-                actor.GestureDuration = positive ? 1.55f : worried ? 0.8f : 0.95f;
-            }
-            else
-            {
-                actor.HeadTilt = 2.5f;
-                actor.LeftGestureAngle = message.Contains("скидк") || message.Contains("давай") ? -30f : -13f;
-                actor.RightGestureAngle = message.Contains("скидк") || message.Contains("давай") ? 16f : 13f;
-                actor.GestureDuration = 1.7f;
-            }
-
-            actor.GestureStartedAt = Time.unscaledTime;
-        }
 
         private void SetActorsTalking(bool talking)
         {
