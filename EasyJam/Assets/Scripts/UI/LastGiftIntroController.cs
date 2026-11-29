@@ -599,7 +599,7 @@ namespace TheLastGift.UI
             AddPolygon(boyRoot, "Boy winter hat", new Vector2(0f, 153f), new Vector2(88f, 65f),
                 new[] { new Vector2(-0.5f, -0.45f), new Vector2(-0.3f, 0.45f), new Vector2(0.28f, 0.5f), new Vector2(0.5f, -0.45f) },
                 new Color32(164, 54, 49, 255));
-            AddImage(boyRoot, "Boy hat pompom", new Vector2(28f, 180f), new Vector2(18f, 18f),
+            AddImage(boyRoot, "Boy hat pompom", new Vector2(10f, 190f), new Vector2(18f, 18f),
                 new Color32(245, 236, 218, 255), softCircleSprite);
 
             // Clear, high-contrast facial features remain readable at the final camera scale.
