@@ -51,9 +51,6 @@ namespace TheLastGift.UI
         private Coroutine activeRoutine;
         private AnimationStage activeStage;
         private bool hasActiveStage;
-        private Color currentPaperColor;
-        private Color currentRibbonColor;
-        private GiftWrappingRibbon currentRibbonStyle;
 
         private static Sprite roundedSprite;
         private static Sprite ellipseSprite;
@@ -75,10 +72,6 @@ namespace TheLastGift.UI
                 "Анимированная сцена подарка",
                 new Vector2(0.69f, 0.32f),
                 new Vector2(0.92f, 0.685f));
-
-            currentPaperColor = paperColor;
-            currentRibbonColor = ribbonColor;
-            currentRibbonStyle = ribbonStyle;
 
             BuildBox(paperColor);
             BuildPaperLayer(paperColor);
@@ -108,6 +101,8 @@ namespace TheLastGift.UI
 
             if (activeRoutine != null)
                 StopCoroutine(activeRoutine);
+            activeStage = stage;
+            hasActiveStage = true;
             activeRoutine = StartCoroutine(PlayStage(stage));
         }
 
@@ -132,9 +127,6 @@ namespace TheLastGift.UI
                 activeRoutine = null;
             }
 
-            currentPaperColor = paperColor;
-            currentRibbonColor = ribbonColor;
-            currentRibbonStyle = ribbonStyle;
             ApplyPaperColors(paperColor);
             ApplyRibbonColorsAndStyle(ribbonColor, ribbonStyle);
             postcardFullMessage = cardText ?? string.Empty;
