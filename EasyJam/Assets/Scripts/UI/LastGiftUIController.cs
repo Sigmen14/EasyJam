@@ -1059,35 +1059,42 @@ namespace TheLastGift.UI
                 ? currentOrder.Definition.WrappingHint
                 : string.Empty;
             if (string.IsNullOrWhiteSpace(hint))
-                hint = "Подбери бумагу, ленту и открытку, чтобы порадовать покупателя.";
+            {
+                hint = currentOrder.Definition != null
+                    ? BuildWrappingPreferenceHint(currentOrder.Definition)
+                    : "Покупатель не указал предпочтения по оформлению. Выбери подходящий вариант самостоятельно.";
+            }
             FestivePanel(wrappingRoot.transform, "Карточка пожелания покупателя",
                 new Vector2(0.065f, 0.778f), new Vector2(0.635f, 0.852f), cream);
             CreateText(wrappingRoot.transform, currentOrder.CustomerName + ": " + hint, 20, brown,
                 new Vector2(0.075f, 0.785f), new Vector2(0.625f, 0.85f), TextAnchor.MiddleCenter, Vector2.zero);
 
             FestiveHeader(wrappingRoot.transform, "Заголовок выбора бумаги", "УПАКОВОЧНАЯ БУМАГА",
-                new Vector2(0.07f, 0.705f), new Vector2(0.62f, 0.76f), green, 15, false);
+                new Vector2(0.07f, 0.705f), new Vector2(0.635f, 0.76f), green, 15, false);
             GiftWrappingPaper[] papers = {
                 GiftWrappingPaper.Red, GiftWrappingPaper.Green, GiftWrappingPaper.Blue,
                 GiftWrappingPaper.Gold, GiftWrappingPaper.Blush
             };
-            string[] paperNames = { "КРАСНАЯ", "ЗЕЛЁНАЯ", "СИНЯЯ", "ЗОЛОТАЯ", "НЕЖНАЯ" };
+            string[] paperNames = { "КРАСНАЯ", "ЗЕЛЁНАЯ", "СИНЯЯ", "ЗОЛОТАЯ", "РОЗОВАЯ" };
             for (int i = 0; i < papers.Length; i++)
             {
                 GiftWrappingPaper option = papers[i];
-                float left = 0.07f + i * 0.112f;
+                float left = 0.07f + i * 0.114f;
                 wrappingPaperButtons[i] = CreateWrappingOptionButton(wrappingRoot.transform, paperNames[i], GetWrappingPaperColor(option),
-                    new Vector2(left, 0.605f), new Vector2(left + 0.102f, 0.695f),
+                    new Vector2(left, 0.605f), new Vector2(left + 0.108f, 0.695f),
                     selectedPaper == option, () => { selectedPaper = option; RefreshWrappingScreen(GiftWrappingAnimationController.AnimationStage.Paper); });
             }
 
             FestiveHeader(wrappingRoot.transform, "Заголовок выбора ленты", "ЛЕНТА И СТИЛЬ",
-                new Vector2(0.07f, 0.505f), new Vector2(0.62f, 0.56f), red, 15, false);
+                new Vector2(0.07f, 0.505f), new Vector2(0.635f, 0.56f), red, 15, false);
             GiftWrappingRibbon[] ribbons = {
                 GiftWrappingRibbon.BigRed, GiftWrappingRibbon.BigGold, GiftWrappingRibbon.ClassicGreen,
                 GiftWrappingRibbon.ThinBlue, GiftWrappingRibbon.SoftPink
             };
-            string[] ribbonNames = { "БОЛЬШАЯ", "БОЛЬШАЯ", "КЛАССИКА", "ТОНКАЯ", "НЕЖНАЯ" };
+            string[] ribbonNames = {
+                "БОЛЬШАЯ\nКРАСНАЯ", "БОЛЬШАЯ\nЗОЛОТАЯ", "ЗЕЛЁНАЯ\nКЛАССИЧЕСКАЯ",
+                "ТОНКАЯ\nСИНЯЯ", "НЕЖНО-\nРОЗОВАЯ"
+            };
             for (int i = 0; i < ribbons.Length; i++)
             {
                 GiftWrappingRibbon option = ribbons[i];
@@ -1098,7 +1105,7 @@ namespace TheLastGift.UI
             }
 
             FestiveHeader(wrappingRoot.transform, "Заголовок выбора открытки", "ПРАЗДНИЧНАЯ ОТКРЫТКА",
-                new Vector2(0.07f, 0.305f), new Vector2(0.62f, 0.36f), green, 15, false);
+                new Vector2(0.07f, 0.305f), new Vector2(0.635f, 0.36f), green, 15, false);
             GiftWrappingCard[] cards = {
                 GiftWrappingCard.MerryChristmas, GiftWrappingCard.WarmWishes,
                 GiftWrappingCard.DreamsComeTrue, GiftWrappingCard.WithLove,
@@ -1272,6 +1279,8 @@ namespace TheLastGift.UI
             Color labelColor = color.grayscale > 0.72f ? brown : paper;
             Text label = ChildLabel(buttonObject.transform, caption, 13, labelColor,
                 new Vector2(0.02f, 0.02f), new Vector2(0.98f, 0.98f), TextAnchor.MiddleCenter);
+            label.resizeTextMinSize = 14f;
+            label.resizeTextMaxSize = label.fontSize;
             label.raycastTarget = false;
             return button;
         }
@@ -1345,6 +1354,40 @@ namespace TheLastGift.UI
                     return 0.65f;
                 default:
                     return 0.82f;
+            }
+        }
+
+        private string BuildWrappingPreferenceHint(GiftOrderDefinition definition)
+        {
+            if (definition == null)
+                return "Покупатель не указал предпочтения по оформлению. Выбери подходящий вариант самостоятельно.";
+
+            return "Нужны " + GetWrappingPaperPreferenceText(definition.PreferredWrappingPaper)
+                + " бумага, " + GetWrappingRibbonPreferenceText(definition.PreferredWrappingRibbon)
+                + " лента и открытка «" + GetWrappingCardText(definition.PreferredWrappingCard) + "».";
+        }
+
+        private static string GetWrappingPaperPreferenceText(GiftWrappingPaper option)
+        {
+            switch (option)
+            {
+                case GiftWrappingPaper.Red: return "красная";
+                case GiftWrappingPaper.Green: return "зелёная";
+                case GiftWrappingPaper.Blue: return "синяя";
+                case GiftWrappingPaper.Gold: return "золотая";
+                default: return "нежно-розовая";
+            }
+        }
+
+        private static string GetWrappingRibbonPreferenceText(GiftWrappingRibbon option)
+        {
+            switch (option)
+            {
+                case GiftWrappingRibbon.BigRed: return "большая красная";
+                case GiftWrappingRibbon.BigGold: return "большая золотая";
+                case GiftWrappingRibbon.ClassicGreen: return "классическая зелёная";
+                case GiftWrappingRibbon.ThinBlue: return "тонкая синяя";
+                default: return "нежно-розовая";
             }
         }
 

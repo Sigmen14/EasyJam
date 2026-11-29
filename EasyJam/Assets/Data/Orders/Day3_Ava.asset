@@ -26,7 +26,7 @@ MonoBehaviour:
   PreferredWrappingPaper: 3
   PreferredWrappingRibbon: 2
   PreferredWrappingCard: 4
-  WrappingHint: "Предпочитает классическую рождественскую упаковку."
+  WrappingHint: "Нужны золотая бумага, классическая зелёная лента и открытка «Радости и чудес!»"
   WrappingBonusCoins: 10
   PerfectWrappingReputationBonus: 1
   SecretWish:
