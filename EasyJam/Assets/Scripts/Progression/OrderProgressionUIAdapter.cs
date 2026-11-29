@@ -184,6 +184,7 @@ public sealed class OrderProgressionUIAdapter : MonoBehaviour
         pendingQualityBonus = 0;
         pendingCustomerReactionTier = CustomerReactionTier.Standard;
         LastGiftAudioManager.PlaySfx(LastGiftSoundEffect.NewOrder);
+        ui.NotifyShopCatCustomerArrived();
         ApplyWorkshopDecorations();
         ApplyOrderAssignmentToUI(ui.SetProgressionOrder, order,
             progression.CurrentDay, progression.CurrentOrderNumber,
@@ -318,6 +319,7 @@ public sealed class OrderProgressionUIAdapter : MonoBehaviour
             + result.UrgencyBonus + qualityBonus + eventBonus;
         CustomerReactionTier reactionTier = pendingCustomerReactionTier;
         pendingCustomerReactionTier = CustomerReactionTier.Standard;
+        ui.NotifyShopCatOrderCompleted(reactionTier);
         bool allowWorkshop = !storyCampaignActive || result.Order == null || !result.Order.IsStoryFinaleOrder;
         ui.OrderSuccess(result.TotalEarned + eventBonus + qualityBonus, result.WrappingBonus,
             result.ReputationBonus, allowWorkshop, result.UrgencyBonus,

@@ -62,6 +62,7 @@ namespace TheLastGift.UI
         private Sprite christmasBackground;
         private GameObject root;
         private LastGiftScreenAnimator screenAnimator;
+        private LastGiftShopCatController shopCat;
         private Text feedback;
         private RectTransform packingRect;
         private Text packingHint;
@@ -208,6 +209,9 @@ namespace TheLastGift.UI
                 new Vector2(0.5f, 0.5f),
                 100f);
             SetupCanvas();
+            shopCat = new GameObject("Рыжий котик рождественской лавки", typeof(RectTransform))
+                .AddComponent<LastGiftShopCatController>();
+            shopCat.Initialize();
             InitializeDisplaySettings();
             MainMenu();
         }
@@ -396,6 +400,10 @@ namespace TheLastGift.UI
 
             root = new GameObject(screenName, typeof(RectTransform));
             root.transform.SetParent(canvas.transform, false);
+            // Reparent the existing cat before the old screen root is destroyed.
+            // Its rig and current idle animation continue running across this rebuild.
+            if (shopCat != null)
+                shopCat.SetScreenRoot(root.transform, screenName);
 
             RectTransform rootRect = root.GetComponent<RectTransform>();
             rootRect.anchorMin = Vector2.zero;
@@ -440,6 +448,38 @@ namespace TheLastGift.UI
                 new Vector2(0.02f, 0.925f), new Vector2(0.98f, 0.985f), TextAnchor.MiddleCenter);
             Label("✦     ❅     ✦     ❄     ✦     ❅     ✦     ❄", 18, green,
                 new Vector2(0.02f, 0.025f), new Vector2(0.98f, 0.075f), TextAnchor.MiddleCenter);
+        }
+
+        public void NotifyShopCatCustomerArrived()
+        {
+            if (shopCat != null)
+                shopCat.ReactToCustomerArrival();
+        }
+
+        public void NotifyShopCatOrderCompleted(CustomerReactionTier reactionTier)
+        {
+            if (shopCat != null)
+                shopCat.ReactToCompletedOrder(
+                    reactionTier == CustomerReactionTier.Delighted
+                    || reactionTier == CustomerReactionTier.Perfect);
+        }
+
+        public void SetShopCatEndingPresentation(bool goodEnding, Transform endingParent)
+        {
+            if (shopCat != null)
+                shopCat.SetEndingPresentation(goodEnding, endingParent);
+        }
+
+        public void NotifyShopCatEndingMoment()
+        {
+            if (shopCat != null)
+                shopCat.ReactToHappyEndingMoment();
+        }
+
+        public void RestoreShopCatToShop()
+        {
+            if (shopCat != null && root != null)
+                shopCat.RestoreToShop(root.transform, root.name);
         }
 
         public void MainMenu()

@@ -146,6 +146,7 @@ namespace TheLastGift.UI
                     yield return dialogueAnimator.HideAndWait(0.22f);
                 yield return HandOverGift();
                 yield return ThankShopkeeper();
+                ui.NotifyShopCatEndingMoment();
             }
 
             if (!skipRequested)
@@ -192,6 +193,8 @@ namespace TheLastGift.UI
                 new Vector2(0.5f, 0.5f),
                 100f);
             AddImage(interiorGroup, "Знакомый интерьер лавки", interiorSprite, Color.white, true);
+            // Keep the shop cat in the ending illustration instead of leaving it on the hidden UI screen.
+            ui.SetShopCatEndingPresentation(true, interiorGroup);
 
             AddShape(interiorGroup, "Стойка из тёплого дерева",
                 new Vector2(0.5f, 0.155f), new Vector2(1120f, 78f), Wood);
@@ -794,6 +797,9 @@ namespace TheLastGift.UI
 
             restarting = true;
             LastGiftUIController controller = ui;
+            // The cat is parented to the ending overlay; move it back before the overlay is destroyed.
+            if (controller != null)
+                controller.RestoreShopCatToShop();
 
             if (sequence != null)
             {
