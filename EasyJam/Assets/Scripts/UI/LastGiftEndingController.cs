@@ -119,10 +119,10 @@ namespace TheLastGift.UI
             // Space acknowledges the currently visible story line only.
             // Full skipping remains exclusive to the on-screen button.
             if (!finalCardShown && !skipRequested && waitingForCaption
-                && Keyboard.current != null
-                && Keyboard.current.spaceKey.wasPressedThisFrame)
+                && WasDialogueAdvancePressedThisFrame())
             {
-                // A first Space reveals the full line; a second Space acknowledges it.
+                // The first input reveals the whole typewriter line; the next input
+                // acknowledges it. Support desktop, touch devices and gamepads equally.
                 if (dialogueAnimator == null || !dialogueAnimator.CompleteTyping())
                     captionAdvanceRequested = true;
             }
@@ -152,6 +152,23 @@ namespace TheLastGift.UI
 
                 particle.Rect.anchoredPosition = position;
             }
+        }
+
+        private bool WasDialogueAdvancePressedThisFrame()
+        {
+            bool keyboardPressed = Keyboard.current != null
+                && (Keyboard.current.spaceKey.wasPressedThisFrame
+                    || Keyboard.current.enterKey.wasPressedThisFrame
+                    || Keyboard.current.numpadEnterKey.wasPressedThisFrame);
+            bool mousePressed = Mouse.current != null
+                && Mouse.current.leftButton.wasPressedThisFrame;
+            bool touchPressed = Touchscreen.current != null
+                && Touchscreen.current.primaryTouch.press.wasPressedThisFrame;
+            bool gamepadPressed = Gamepad.current != null
+                && (Gamepad.current.buttonSouth.wasPressedThisFrame
+                    || Gamepad.current.startButton.wasPressedThisFrame);
+
+            return keyboardPressed || mousePressed || touchPressed || gamepadPressed;
         }
 
         private IEnumerator PlaySequence()
@@ -834,7 +851,7 @@ namespace TheLastGift.UI
             Text hintText = CreateText(
                 hintPanel,
                 "Подсказка клавиши продолжения",
-                "ПРОБЕЛ — продолжить",
+                "ПРОБЕЛ / КАСАНИЕ — ДАЛЕЕ",
                 21,
                 WarmCream,
                 new Vector2(0.03f, 0.06f),
