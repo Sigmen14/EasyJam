@@ -157,16 +157,17 @@ namespace TheLastGift.UI
 
             StopRoutine(ref lineRoutine);
             StopRoutine(ref typingRoutine);
-            StopRoutine(ref revealRoutine);
 
-            completeAfterTransition = false;
-            pendingText = message ?? string.Empty;
-            IsTyping = true;
             bool speakerChanged = !string.Equals(
                 currentSpeaker,
                 speaker ?? string.Empty,
                 StringComparison.Ordinal);
+            if (speakerChanged)
+                StopRoutine(ref revealRoutine);
 
+            completeAfterTransition = false;
+            pendingText = message ?? string.Empty;
+            IsTyping = true;
             lineRoutine = StartCoroutine(SwapLine(speaker ?? string.Empty, speakerChanged));
         }
 
