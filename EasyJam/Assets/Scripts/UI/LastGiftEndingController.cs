@@ -141,6 +141,8 @@ namespace TheLastGift.UI
 
             if (!skipRequested)
             {
+                if (dialogueAnimator != null && dialogueAnimator.IsVisible)
+                    yield return dialogueAnimator.HideAndWait(0.22f);
                 yield return HandOverGift();
                 yield return ThankShopkeeper();
             }
@@ -151,12 +153,16 @@ namespace TheLastGift.UI
             if (!skipRequested)
             {
                 yield return WaitForCaption("Рассказчик", "С подарком в руках он выходит в рождественскую ночь.");
+                if (dialogueAnimator != null && dialogueAnimator.IsVisible)
+                    yield return dialogueAnimator.HideAndWait(0.22f);
                 yield return CrossToStreet();
             }
 
             if (!skipRequested)
             {
                 yield return WaitForCaption("Рассказчик", "Он спешит встретить маму-медсестру после её ночной рождественской смены.");
+                if (dialogueAnimator != null && dialogueAnimator.IsVisible)
+                    yield return dialogueAnimator.HideAndWait(0.22f);
                 yield return WalkIntoNight();
             }
 
