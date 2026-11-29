@@ -1737,8 +1737,10 @@ namespace TheLastGift.UI
             safeArea.offsetMin = Vector2.zero;
             safeArea.offsetMax = Vector2.zero;
 
+            // A shallow lower-third panel keeps the live shop scene visible
+            // while leaving enough room for the portrait, name and wrapped line.
             RectTransform dialoguePanel = Panel(safeArea, "Золотая рамка сюжетного диалога",
-                new Vector2(0.025f, 0.055f), new Vector2(0.975f, 0.405f), gold);
+                new Vector2(0.025f, 0.035f), new Vector2(0.975f, 0.245f), gold);
             Panel(dialoguePanel, "Деревянная поверхность сюжетного диалога",
                 new Vector2(0.008f, 0.025f), new Vector2(0.992f, 0.975f), wood);
             Panel(dialoguePanel, "Кремовая подложка сюжетного диалога",
