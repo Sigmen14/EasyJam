@@ -14,10 +14,10 @@ namespace TheLastGift.UI
     [RequireComponent(typeof(RectTransform))]
     public sealed class LastGiftGlobalUIAnimator : MonoBehaviour
     {
-        private const float ScanInterval = 0.10f;
-        private const float HeadingDuration = 0.62f;
-        private const float ButtonDuration = 0.38f;
-        private const float ScreenDuration = 0.32f;
+        private const float ScanInterval = 0.05f;
+        private const float HeadingDuration = 0.34f;
+        private const float ButtonDuration = 0.23f;
+        private const float ScreenDuration = 0.18f;
 
         private sealed class HeadingMotion
         {
@@ -118,7 +118,7 @@ namespace TheLastGift.UI
         }
 
         /// <summary>Fades a modal screen out before running its existing close callback.</summary>
-        public void TransitionOut(Action onCompleted, float duration = 0.22f)
+        public void TransitionOut(Action onCompleted, float duration = 0.15f)
         {
             if (transitionRoutine != null)
                 StopCoroutine(transitionRoutine);
@@ -209,14 +209,14 @@ namespace TheLastGift.UI
             if (!attachedButtons.Add(instanceId))
                 return;
 
-            float delay = Mathf.Min(buttonSequence * 0.045f, 0.36f);
+            float delay = Mathf.Min(buttonSequence * 0.025f, 0.14f);
             buttonSequence++;
 
             if (button.targetGraphic == null)
                 button.targetGraphic = button.GetComponent<Graphic>();
 
             ColorBlock colors = button.colors;
-            colors.fadeDuration = 0.18f;
+            colors.fadeDuration = 0.10f;
             button.colors = colors;
             if (button.transition == Selectable.Transition.None)
                 button.transition = Selectable.Transition.ColorTint;
