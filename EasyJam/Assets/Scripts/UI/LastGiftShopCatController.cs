@@ -618,7 +618,13 @@ namespace TheLastGift.UI
 
         private void AddWhisker(Transform parent, Vector2 position, float angle)
         {
-            AddImage(parent, "Усик", circleSprite,
+            string whiskerName;
+            if (position.x < 0f)
+                whiskerName = position.y > -15f ? "Усик левый верхний" : "Усик левый нижний";
+            else
+                whiskerName = position.y > -15f ? "Усик правый верхний" : "Усик правый нижний";
+
+            AddImage(parent, whiskerName, circleSprite,
                 new Color32(111, 76, 58, 210), position,
                 new Vector2(23f, 2.2f), angle);
         }
