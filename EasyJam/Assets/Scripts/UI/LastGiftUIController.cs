@@ -1084,6 +1084,19 @@ namespace TheLastGift.UI
             RefreshWrappingOptionHighlights();
         }
 
+        private void FinishGiftWrapping()
+        {
+            if (wrappingSubmitted)
+                return;
+
+            wrappingSubmitted = true;
+            GiftWrappingSelection selection = new GiftWrappingSelection(selectedPaper, selectedRibbon, selectedCard);
+            if (ConfirmWrapping != null)
+                ConfirmWrapping.Invoke(selection);
+            else
+                OrderSuccess(25);
+        }
+
         private void RefreshWrappingOptionHighlights()
         {
             GiftWrappingPaper[] papers =
