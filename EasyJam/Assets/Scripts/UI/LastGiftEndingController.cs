@@ -342,7 +342,10 @@ namespace TheLastGift.UI
                 TextAnchor.MiddleCenter);
             hintText.resizeTextMinSize = GetEndingMinimumFontSize();
 
-            dialogueAnimator = gameObject.AddComponent<LastGiftDialogueAnimator>();
+            // Keep the ending presenter on its own UI root. The progression object
+            // already owns the campaign dialogue presenter, and the animator disallows
+            // multiple instances on the same GameObject.
+            dialogueAnimator = captionUiRoot.gameObject.AddComponent<LastGiftDialogueAnimator>();
             dialogueAnimator.Initialize(captionPanel, captionSpeakerText, captionText,
                 hintPanel, captionPortraitArea);
         }
@@ -693,18 +696,28 @@ namespace TheLastGift.UI
             {
                 overlayRoot.SetActive(false);
                 Destroy(overlayRoot);
+                overlayRoot = null;
             }
 
+            // The ending presenter lives under the overlay, so destroying the
+            // overlay also removes it. Release generated art before returning to UI.
+            dialogueAnimator = null;
             ReleaseRuntimeSprites();
             snowParticles.Clear();
 
             if (controller != null)
             {
-                // Match the existing final-screen flow: reset the campaign first,
-                // then return to the title menu so the player can start from day one.
-                controller.StartGame?.Invoke();
-                controller.MainMenu();
+                // Use the same return-to-menu route as the pause/menu flow. It resets
+                // progression without starting a new campaign behind the title screen.
+                if (controller.LeaveGameplay != null)
+                    controller.LeaveGameplay.Invoke();
+                else
+                    controller.MainMenu();
             }
+
+            // A fresh component is created by the progression adapter for the next run.
+            // This clears the ending's one-shot flags so a replay can show all captions.
+            Destroy(this);
         }
 
         private IEnumerator Hold(float seconds)
