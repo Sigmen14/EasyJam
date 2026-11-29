@@ -46,6 +46,7 @@ namespace TheLastGift.UI
         private Texture2D christmasBackgroundTexture;
         private Sprite christmasBackground;
         private GameObject root;
+        private LastGiftScreenAnimator screenAnimator;
         private Text feedback;
         private RectTransform packingRect;
         private Text packingHint;
@@ -438,6 +439,8 @@ namespace TheLastGift.UI
 
             root = new GameObject(screenName, typeof(RectTransform));
             root.transform.SetParent(canvas.transform, false);
+            screenAnimator = root.AddComponent<LastGiftScreenAnimator>();
+            screenAnimator.PlayEntrance();
 
             RectTransform rootRect = root.GetComponent<RectTransform>();
             rootRect.anchorMin = Vector2.zero;
@@ -475,19 +478,41 @@ namespace TheLastGift.UI
         {
             LastGiftAudioManager.PlayMusic(LastGiftMusicTheme.MainMenu);
             Build("Главное меню");
-            Card(
+            RectTransform menuCard = Card(
                 "Добро пожаловать в «Последний подарок»",
                 "Добро пожаловать в маленькую рождественскую лавку!\nСобирай подарки по пожеланиям покупателей.\nЗа выполненные заказы получай монеты.\nВыбирай подарки и перетаскивай их в коробку мышью.",
                 true);
 
-            ButtonAt("НАЧАТЬ ИГРУ", green, BeginGameFromMenu,
+            ButtonAt("НАЧАТЬ ИГРУ", green, () => TransitionFromMainMenu(BeginGameFromMenu),
                 new Vector2(0.25f, 0.18f), new Vector2(0.49f, 0.275f));
 
-            ButtonAt("НАСТРОЙКИ", wood, SettingsMenu,
+            ButtonAt("НАСТРОЙКИ", wood, () => TransitionFromMainMenu(SettingsMenu),
                 new Vector2(0.51f, 0.18f), new Vector2(0.75f, 0.275f));
 
-            ButtonAt("ВЫЙТИ", wood, Application.Quit,
+            ButtonAt("ВЫЙТИ", wood, () => TransitionFromMainMenu(Application.Quit),
                 new Vector2(0.41f, 0.085f), new Vector2(0.59f, 0.16f));
+
+            Text menuTitle = null;
+            Text[] menuTexts = menuCard.GetComponentsInChildren<Text>(true);
+            for (int i = 0; i < menuTexts.Length; i++)
+            {
+                if (menuTexts[i].text == "Добро пожаловать в «Последний подарок»")
+                {
+                    menuTitle = menuTexts[i];
+                    break;
+                }
+            }
+
+            if (screenAnimator != null)
+                screenAnimator.PlayMainMenu(menuTitle, root.GetComponentsInChildren<Button>(true));
+        }
+
+        private void TransitionFromMainMenu(Action action)
+        {
+            if (screenAnimator != null)
+                screenAnimator.TransitionOut(action);
+            else
+                action?.Invoke();
         }
 
         private void BeginGameFromMenu()
@@ -1190,6 +1215,7 @@ namespace TheLastGift.UI
             colors.highlightedColor = Color.Lerp(color, Color.white, 0.18f);
             colors.pressedColor = Color.Lerp(color, Color.black, 0.18f);
             colors.selectedColor = Color.Lerp(color, Color.white, 0.12f);
+            colors.fadeDuration = 0.2f;
             button.colors = colors;
             button.onClick.AddListener(() => action?.Invoke());
             AddGoldOutline(buttonObject, 2f);
