@@ -137,8 +137,8 @@ namespace TheLastGift.UI
             outgoingGroup.blocksRaycasts = false;
 
             transitionRoutine = StartCoroutine(CrossFade(
-                outgoingRoot, outgoingGroup,
-                incomingGroup, Mathf.Max(0.08f, duration),
+                outgoingRoot, incomingGroup,
+                Mathf.Max(0.08f, duration),
                 destroyOutgoing, deactivateOutgoing));
         }
 
@@ -157,7 +157,6 @@ namespace TheLastGift.UI
 
         private IEnumerator CrossFade(
             GameObject outgoingRoot,
-            CanvasGroup outgoingGroup,
             CanvasGroup incomingGroup,
             float duration,
             bool destroyOutgoing,
