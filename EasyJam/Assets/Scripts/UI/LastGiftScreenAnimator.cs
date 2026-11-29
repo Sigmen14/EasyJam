@@ -204,7 +204,7 @@ namespace TheLastGift.UI
                 RectTransform rect = flakeObject.GetComponent<RectTransform>();
                 float x = (float)random.NextDouble();
                 float y = (float)random.NextDouble();
-                float size = 2.2f + (float)random.NextDouble() * 3.8f;
+                float size = 5f + (float)random.NextDouble() * 5.5f;
                 rect.anchorMin = new Vector2(x, y);
                 rect.anchorMax = new Vector2(x, y);
                 rect.sizeDelta = new Vector2(size, size);
@@ -212,7 +212,7 @@ namespace TheLastGift.UI
                 Image image = flakeObject.GetComponent<Image>();
                 image.sprite = softCircleSprite;
                 image.color = new Color(0.91f, 0.96f, 1f,
-                    0.38f + (float)random.NextDouble() * 0.32f);
+                    0.58f + (float)random.NextDouble() * 0.27f);
                 image.raycastTarget = false;
 
                 snowflakes.Add(new Snowflake
