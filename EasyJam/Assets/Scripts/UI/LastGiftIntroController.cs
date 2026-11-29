@@ -48,7 +48,7 @@ namespace TheLastGift.UI
         private RectTransform boyRoot;
         private RectTransform shopkeeperArm;
         private RectTransform doorLeaf;
-        private RectTransform counterRoofPrefab;
+        private RectTransform houseRoofPrefab;
         private Image windowGlow;
         private Image envelope;
         private Image fadeCurtain;
@@ -90,7 +90,7 @@ namespace TheLastGift.UI
         /// Starts the intro only when the menu explicitly requests it.
         /// The callback resumes the existing tutorial/gameplay flow after the fade.
         /// </summary>
-        public static bool TryPlay(Action onCompleted, RectTransform counterRoofPrefab)
+        public static bool TryPlay(Action onCompleted, RectTransform houseRoofPrefab)
         {
             if (activeIntro != null)
                 return false;
@@ -98,13 +98,13 @@ namespace TheLastGift.UI
             GameObject introObject = new GameObject("The Last Gift — Christmas Eve Intro");
             LastGiftIntroController intro = introObject.AddComponent<LastGiftIntroController>();
             intro.completionCallback = onCompleted;
-            intro.counterRoofPrefab = counterRoofPrefab;
+            intro.houseRoofPrefab = houseRoofPrefab;
             activeIntro = intro;
 
             // AddComponent invokes Awake immediately, before the serialized prefab
             // reference can be assigned. Create the roof now that the scene graph
             // and its Canvas have been built and the prefab reference is available.
-            intro.BuildCounterRoof();
+            intro.BuildHouseRoof();
             return true;
         }
 
@@ -436,12 +436,6 @@ namespace TheLastGift.UI
         {
             AddImage(worldRoot, "Shop cast shadow", new Vector2(0f, 15f), new Vector2(1195f, 710f),
                 new Color(0.035f, 0.025f, 0.03f, 0.38f));
-            AddPolygon(worldRoot, "Shop roof", new Vector2(0f, 385f), new Vector2(1190f, 340f),
-                new[] { new Vector2(-0.5f, -0.5f), new Vector2(0f, 0.5f), new Vector2(0.5f, -0.5f) },
-                new Color32(75, 45, 37, 255));
-            AddPolygon(worldRoot, "Roof snow", new Vector2(0f, 510f), new Vector2(1120f, 65f),
-                new[] { new Vector2(-0.5f, -0.25f), new Vector2(0f, 0.48f), new Vector2(0.5f, -0.25f) },
-                new Color32(238, 241, 229, 245));
             AddImage(worldRoot, "Shop timber facade", new Vector2(0f, 15f), new Vector2(1080f, 580f),
                 new Color32(125, 79, 53, 255));
             AddImage(worldRoot, "Shop left timber", new Vector2(-520f, 15f), new Vector2(24f, 600f),
@@ -551,27 +545,34 @@ namespace TheLastGift.UI
             BuildBoy();
         }
 
-        private void BuildCounterRoof()
+        private void BuildHouseRoof()
         {
-            if (counterRoofPrefab == null)
+            if (houseRoofPrefab == null)
             {
                 Debug.LogWarning(
-                    "The prologue counter roof prefab is not assigned on LastGiftUIController.",
+                    "The prologue house roof prefab is not assigned on LastGiftUIController.",
                     this);
                 return;
             }
 
-            // The authored prefab stays in the scene hierarchy for editing; the intro
-            // uses a temporary copy under its own canvas so the main UI remains untouched.
-            RectTransform roof = Instantiate(counterRoofPrefab, worldRoot, false);
-            roof.name = "Counter roof";
+            // Match the broad snowy gable used by the shop illustration in the ending.
+            // Insert it behind the timber facade so the wall naturally masks the lower edge.
+            RectTransform roof = Instantiate(houseRoofPrefab, worldRoot, false);
+            roof.name = "Shop house roof";
             roof.anchorMin = new Vector2(0.5f, 0.5f);
             roof.anchorMax = new Vector2(0.5f, 0.5f);
             roof.pivot = new Vector2(0.5f, 0.5f);
-            roof.anchoredPosition = new Vector2(-245f, 260f);
-            roof.sizeDelta = new Vector2(560f, 86f);
+            roof.anchoredPosition = new Vector2(0f, 400f);
+            roof.sizeDelta = new Vector2(1190f, 200f);
             roof.localRotation = Quaternion.identity;
             roof.localScale = Vector3.one;
+
+            Transform facade = worldRoot.Find("Shop timber facade");
+            if (facade != null)
+                roof.SetSiblingIndex(facade.GetSiblingIndex());
+            else
+                roof.SetAsFirstSibling();
+
             roof.gameObject.SetActive(true);
         }
 

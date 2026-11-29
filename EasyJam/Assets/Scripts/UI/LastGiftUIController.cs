@@ -57,8 +57,8 @@ namespace TheLastGift.UI
         private Font customFont;
 
         [SerializeField]
-        [Tooltip("Неактивный дочерний объект пролога. Его копия отображает крышу над прилавком, а исходник остаётся редактируемым в Hierarchy.")]
-        private RectTransform prologueCounterRoofPrefab;
+        [Tooltip("Неактивный дочерний объект пролога. Его копия формирует двускатную снежную крышу дома, как в финальной концовке.")]
+        private RectTransform prologueHouseRoofPrefab;
 
         private Canvas canvas;
         private Font font;
@@ -550,7 +550,7 @@ namespace TheLastGift.UI
                 introTransitionPending = false;
                 introCompleted = true;
                 ContinueStartGameFlow();
-            }, prologueCounterRoofPrefab);
+            }, prologueHouseRoofPrefab);
 
             if (!started)
                 introTransitionPending = false;
