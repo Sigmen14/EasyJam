@@ -172,6 +172,14 @@ namespace TheLastGift.UI
         private IEnumerator PlaySequence()
         {
             yield return Fade(overlayGroup, 0f, 1f, 1.0f);
+            if (!skipRequested && goodEnding)
+            {
+                // The boy is already visible as the good-ending shop scene fades in.
+                LastGiftAudioManager.PlaySfx(LastGiftSoundEffect.CustomerDoorbell);
+                if (ui != null)
+                    ui.NotifyShopCatCustomerArrived();
+            }
+
             if (!skipRequested && campaignSummaryGroup != null)
                 yield return ShowCampaignSummary();
 
@@ -185,13 +193,7 @@ namespace TheLastGift.UI
             }
 
             if (!skipRequested)
-            {
-                // The boy is already visible in the first good-ending shop shot.
-                LastGiftAudioManager.PlaySfx(LastGiftSoundEffect.CustomerDoorbell);
-                if (ui != null)
-                    ui.NotifyShopCatCustomerArrived();
                 yield return WaitForCaption("Хозяин лавки", "Вечер 24 декабря. Спасибо за твою заботу и хорошую работу: покупатели довольны, а лавка пережила праздничный день.");
-            }
 
             if (!skipRequested)
                 yield return WaitForCaption("Хозяин лавки", "Этот шарф для мамы Миши теперь готов. Пора помочь ему успеть к концу её ночной смены.");
@@ -626,8 +628,8 @@ namespace TheLastGift.UI
             SetCharacterSmile(shopBoy, true);
             // Misha enters the shop in the bad-ending story branch.
             LastGiftAudioManager.PlaySfx(LastGiftSoundEffect.CustomerDoorbell);
-                if (ui != null)
-                    ui.NotifyShopCatCustomerArrived();
+            if (ui != null)
+                ui.NotifyShopCatCustomerArrived();
             float elapsed = 0f;
             const float duration = 1.9f;
             while (elapsed < duration && !skipRequested)
