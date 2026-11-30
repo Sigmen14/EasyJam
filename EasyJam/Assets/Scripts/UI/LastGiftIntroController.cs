@@ -1011,12 +1011,13 @@ namespace TheLastGift.UI
             float canvasScaleFactor = GetIntroCanvasScaleFactor(introCanvas, scaler);
             int minimumCanvasSize = Mathf.CeilToInt(25f / canvasScaleFactor);
             int readableFontSize = Mathf.Max(minimumCanvasSize, fontSize);
+            string localizedValue = LastGiftLocalization.Tr(value);
             if (label.font != null)
                 label.font.RequestCharactersInTexture(
-                    "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдеёжзийклмнопрстуфхцчшщъыьэюя" + value,
+                    "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдеёжзийклмнопрстуфхцчшщъыьэюя" + localizedValue,
                     readableFontSize,
                     style);
-            label.text = value;
+            label.text = localizedValue;
             label.fontSize = readableFontSize;
             label.color = color;
             label.alignment = alignment;
@@ -1094,12 +1095,13 @@ namespace TheLastGift.UI
                 : fontSize;
             int readableFontSize = Mathf.Max(minimumCanvasSize, preferredFontSize);
             // Request the complete Russian alphabet, including Ё/ё, before setting the label text.
+            string localizedValue = LastGiftLocalization.Tr(value);
             if (label.font != null)
                 label.font.RequestCharactersInTexture(
-                    "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдеёжзийклмнопрстуфхцчшщъыьэюя" + value,
+                    "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдеёжзийклмнопрстуфхцчшщъыьэюя" + localizedValue,
                     readableFontSize,
                     style);
-            label.text = value;
+            label.text = localizedValue;
             label.fontSize = readableFontSize;
             label.color = color;
             label.alignment = alignment;
