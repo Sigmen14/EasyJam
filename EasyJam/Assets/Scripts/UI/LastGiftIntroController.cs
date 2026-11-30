@@ -636,9 +636,9 @@ namespace TheLastGift.UI
             AddImage(shopkeeperArm, "Shopkeeper hand", new Vector2(0f, -52f),
                 new Vector2(21f, 18f), skin, softCircleSprite);
 
-            // Match Misha's rounded neck so both characters share the same visual language.
-            AddImage(worldRoot, "Shopkeeper neck", new Vector2(-330f, 76f),
-                new Vector2(27f, 27f), skin, softCircleSprite);
+            // Use a vertical rectangular neck shape to match the game's character proportions.
+            AddImage(worldRoot, "Shopkeeper neck", new Vector2(-330f, 68f),
+                new Vector2(20f, 30f), skin, whiteSprite);
             AddImage(worldRoot, "Shopkeeper head", new Vector2(-330f, 118f), new Vector2(84f, 84f),
                 skin, softCircleSprite);
             AddImage(worldRoot, "Shopkeeper hair", new Vector2(-330f, 154f), new Vector2(91f, 44f),
@@ -675,7 +675,7 @@ namespace TheLastGift.UI
                 new Color32(169, 54, 49, 255));
             AddImage(boyRoot, "Boy scarf tail", new Vector2(23f, 8f), new Vector2(20f, 58f),
                 new Color32(169, 54, 49, 255));
-            AddImage(boyRoot, "Boy neck", new Vector2(0f, 64f), new Vector2(27f, 27f), skin, softCircleSprite);
+            AddImage(boyRoot, "Boy neck", new Vector2(0f, 64f), new Vector2(19f, 30f), skin, whiteSprite);
             AddImage(boyRoot, "Boy face", new Vector2(0f, 102f), new Vector2(69f, 75f), skin, softCircleSprite);
             AddImage(boyRoot, "Boy hair", new Vector2(0f, 132f), new Vector2(77f, 35f),
                 new Color32(91, 62, 47, 255), softCircleSprite);
