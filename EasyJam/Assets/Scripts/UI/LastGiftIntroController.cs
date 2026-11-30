@@ -308,6 +308,7 @@ namespace TheLastGift.UI
             // the triangular silhouette caused by tapering the neck along its height.
             Color32[] pixels = new Color32[size * size];
             float center = (size - 1) * 0.5f;
+            const float edgeSoftness = 7f;
             for (int y = 0; y < size; y++)
             {
                 float py = Mathf.Abs(y + 0.5f - center);
@@ -321,7 +322,6 @@ namespace TheLastGift.UI
                     float outside = Mathf.Sqrt(outsideX * outsideX + outsideY * outsideY);
                     float inside = Mathf.Min(Mathf.Max(qx, qy), 0f);
                     float signedDistance = outside + inside - cornerRadius;
-                    const float edgeSoftness = 7f;
                     float alpha = Mathf.Clamp01(0.5f - signedDistance / edgeSoftness);
                     pixels[y * size + x] = new Color32(
                         255, 255, 255, (byte)Mathf.RoundToInt(alpha * 255f));
