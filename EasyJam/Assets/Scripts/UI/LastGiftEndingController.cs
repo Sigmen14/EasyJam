@@ -172,6 +172,14 @@ namespace TheLastGift.UI
         private IEnumerator PlaySequence()
         {
             yield return Fade(overlayGroup, 0f, 1f, 1.0f);
+            if (!skipRequested && goodEnding)
+            {
+                // The boy is already visible as the good-ending shop scene fades in.
+                LastGiftAudioManager.PlaySfx(LastGiftSoundEffect.CustomerDoorbell);
+                if (ui != null)
+                    ui.NotifyShopCatCustomerArrived();
+            }
+
             if (!skipRequested && campaignSummaryGroup != null)
                 yield return ShowCampaignSummary();
 
@@ -618,6 +626,10 @@ namespace TheLastGift.UI
                 yield break;
             shopBoy.gameObject.SetActive(true);
             SetCharacterSmile(shopBoy, true);
+            // Misha enters the shop in the bad-ending story branch.
+            LastGiftAudioManager.PlaySfx(LastGiftSoundEffect.CustomerDoorbell);
+            if (ui != null)
+                ui.NotifyShopCatCustomerArrived();
             float elapsed = 0f;
             const float duration = 1.9f;
             while (elapsed < duration && !skipRequested)

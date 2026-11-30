@@ -63,6 +63,7 @@ namespace TheLastGift.UI
         private readonly List<SnowParticle> snowParticles = new List<SnowParticle>();
 
         private float elapsed;
+        private bool doorbellPlayed;
         private bool exiting;
         private bool awaitingStoryAdvance;
         private int storyBeatIndex;
@@ -882,6 +883,13 @@ namespace TheLastGift.UI
             boyGroup.alpha = visible * (1f - Smooth01((elapsed - 17.0f) / 0.9f));
             float openDoor = Smooth01((elapsed - 15.8f) / 1.1f);
             doorLeaf.localRotation = Quaternion.Euler(0f, 0f, -58f * openDoor);
+
+            // Ring once as the shop door starts opening for Misha.
+            if (!doorbellPlayed && elapsed >= 15.8f)
+            {
+                doorbellPlayed = true;
+                LastGiftAudioManager.PlaySfx(LastGiftSoundEffect.CustomerDoorbell);
+            }
 
             if (envelope != null)
             {
