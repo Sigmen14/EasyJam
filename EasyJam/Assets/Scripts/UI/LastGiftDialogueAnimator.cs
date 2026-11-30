@@ -1341,6 +1341,7 @@ namespace TheLastGift.UI
 
             Color32[] neckPixels = new Color32[neckSize * neckSize];
             float neckCenter = (neckSize - 1) * 0.5f;
+            const float neckEdgeSoftness = 7f;
             for (int y = 0; y < neckSize; y++)
             {
                 float py = Mathf.Abs(y + 0.5f - neckCenter);
@@ -1354,7 +1355,6 @@ namespace TheLastGift.UI
                     float outside = Mathf.Sqrt(outsideX * outsideX + outsideY * outsideY);
                     float inside = Mathf.Min(Mathf.Max(qx, qy), 0f);
                     float signedDistance = outside + inside - neckCornerRadius;
-                    const float neckEdgeSoftness = 7f;
                     float alpha = Mathf.Clamp01(0.5f - signedDistance / neckEdgeSoftness);
                     neckPixels[y * neckSize + x] = new Color32(
                         255, 255, 255, (byte)Mathf.RoundToInt(alpha * 255f));
