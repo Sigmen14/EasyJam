@@ -318,11 +318,11 @@ namespace TheLastGift.UI
             effectsRoot.offsetMax = Vector2.zero;
             effectsRoot.SetSiblingIndex(Mathf.Min(1, screenRoot.childCount - 1));
 
-            BuildAtmosphereLayers();
+            BuildAtmosphereLayers(showBell);
             ApplyVisuals();
         }
 
-        private void BuildAtmosphereLayers()
+        private void BuildAtmosphereLayers(bool showBell)
         {
             nightTint = CreateImage(
                 effectsRoot, "Плавное затемнение вечера", whiteSprite, Color.clear,
