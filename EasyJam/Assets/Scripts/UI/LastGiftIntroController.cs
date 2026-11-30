@@ -611,7 +611,8 @@ namespace TheLastGift.UI
 
         private void BuildShopkeeper()
         {
-            Color32 skin = new Color32(225, 168, 126, 255);
+            // Keep the seller's exposed skin consistent with Misha's face, neck and hands.
+            Color32 skin = new Color32(236, 184, 145, 255);
             Color32 coat = new Color32(45, 82, 65, 255);
 
             AddImage(worldRoot, "Shopkeeper body", new Vector2(-330f, -5f), new Vector2(82f, 135f), coat);
@@ -626,17 +627,18 @@ namespace TheLastGift.UI
             leftArm.localRotation = Quaternion.Euler(0f, 0f, 18f);
             AddImage(leftArm, "Shopkeeper left sleeve", Vector2.zero, new Vector2(25f, 104f), coat);
             AddImage(leftArm, "Shopkeeper left hand", new Vector2(0f, -52f),
-                new Vector2(22f, 20f), skin);
+                new Vector2(21f, 18f), skin, softCircleSprite);
 
             shopkeeperArm = CreateRect(worldRoot, "Shopkeeper moving arm",
                 new Vector2(-297f, 40f), new Vector2(28f, 100f));
             shopkeeperArm.pivot = new Vector2(0.5f, 0.9f);
             AddImage(shopkeeperArm, "Shopkeeper sleeve", Vector2.zero, new Vector2(25f, 104f), coat);
             AddImage(shopkeeperArm, "Shopkeeper hand", new Vector2(0f, -52f),
-                new Vector2(22f, 20f), skin);
+                new Vector2(21f, 18f), skin, softCircleSprite);
 
-            // A short, squared neck connects the head to the collar without a floating round shape.
-            AddImage(worldRoot, "Shopkeeper neck", new Vector2(-330f, 76f), new Vector2(22f, 27f), skin);
+            // Match Misha's rounded neck so both characters share the same visual language.
+            AddImage(worldRoot, "Shopkeeper neck", new Vector2(-330f, 76f),
+                new Vector2(27f, 27f), skin, softCircleSprite);
             AddImage(worldRoot, "Shopkeeper head", new Vector2(-330f, 118f), new Vector2(84f, 84f),
                 skin, softCircleSprite);
             AddImage(worldRoot, "Shopkeeper hair", new Vector2(-330f, 154f), new Vector2(91f, 44f),
