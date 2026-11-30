@@ -57,9 +57,11 @@ namespace TheLastGift.UI
         private Image fadeCurtain;
         private Sprite whiteSprite;
         private Sprite softCircleSprite;
+        private Sprite neckSprite;
         private Sprite pineTriangleSprite;
         private Texture2D whiteTexture;
         private Texture2D softCircleTexture;
+        private Texture2D neckTexture;
         private Texture2D pineTriangleTexture;
         private Font introFont;
         private bool ownsIntroFont;
@@ -206,12 +208,16 @@ namespace TheLastGift.UI
                 Destroy(whiteSprite);
             if (softCircleSprite != null)
                 Destroy(softCircleSprite);
+            if (neckSprite != null)
+                Destroy(neckSprite);
             if (pineTriangleSprite != null)
                 Destroy(pineTriangleSprite);
             if (whiteTexture != null)
                 Destroy(whiteTexture);
             if (softCircleTexture != null)
                 Destroy(softCircleTexture);
+            if (neckTexture != null)
+                Destroy(neckTexture);
             if (pineTriangleTexture != null)
                 Destroy(pineTriangleTexture);
             if (ownsIntroFont && introFont != null)
@@ -252,6 +258,52 @@ namespace TheLastGift.UI
                 new Rect(0f, 0f, diameter, diameter),
                 new Vector2(0.5f, 0.5f),
                 100f);
+
+            CreateNaturalNeckSprite();
+
+        private void CreateNaturalNeckSprite()
+        {
+            const int size = 64;
+            const float halfHeight = 29f;
+            const float cornerRadius = 5f;
+
+            neckTexture = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            neckTexture.name = "Last Gift Intro — soft tapered neck";
+            neckTexture.filterMode = FilterMode.Bilinear;
+            neckTexture.wrapMode = TextureWrapMode.Clamp;
+
+            Color32[] pixels = new Color32[size * size];
+            float center = (size - 1) * 0.5f;
+            for (int y = 0; y < size; y++)
+            {
+                float vertical = (y + 0.5f) / size;
+                // Slightly narrower under the jaw and a little wider toward the shoulders.
+                float halfWidth = Mathf.Lerp(29f, 25f, vertical);
+                for (int x = 0; x < size; x++)
+                {
+                    float px = Mathf.Abs(x + 0.5f - center);
+                    float py = Mathf.Abs(y + 0.5f - center);
+                    float qx = px - (halfWidth - cornerRadius);
+                    float qy = py - (halfHeight - cornerRadius);
+                    float outsideX = Mathf.Max(qx, 0f);
+                    float outsideY = Mathf.Max(qy, 0f);
+                    float outside = Mathf.Sqrt(outsideX * outsideX + outsideY * outsideY);
+                    float inside = Mathf.Min(Mathf.Max(qx, qy), 0f);
+                    float signedDistance = outside + inside - cornerRadius;
+                    float alpha = Mathf.Clamp01(0.5f - signedDistance);
+                    pixels[y * size + x] = new Color32(
+                        255, 255, 255, (byte)Mathf.RoundToInt(alpha * 255f));
+                }
+            }
+
+            neckTexture.SetPixels32(pixels);
+            neckTexture.Apply(false, true);
+            neckSprite = Sprite.Create(
+                neckTexture,
+                new Rect(0f, 0f, size, size),
+                new Vector2(0.5f, 0.5f),
+                100f);
+        }
 
             // Standard UI sprite keeps the pine silhouettes fully opaque and stable
             // across render pipelines, unlike the custom polygon graphic.
@@ -636,9 +688,10 @@ namespace TheLastGift.UI
             AddImage(shopkeeperArm, "Shopkeeper hand", new Vector2(0f, -52f),
                 new Vector2(21f, 18f), skin, softCircleSprite);
 
-            // Match Misha's rounded neck so both characters share the same visual language.
-            AddImage(worldRoot, "Shopkeeper neck", new Vector2(-330f, 76f),
-                new Vector2(27f, 27f), skin, softCircleSprite);
+            // Tapered skin shape sits partly behind the head and torso, so it reads as a neck
+            // rather than a separate geometric block.
+            AddImage(worldRoot, "Shopkeeper neck", new Vector2(-330f, 69f),
+                new Vector2(22f, 34f), skin, neckSprite);
             AddImage(worldRoot, "Shopkeeper head", new Vector2(-330f, 118f), new Vector2(84f, 84f),
                 skin, softCircleSprite);
             AddImage(worldRoot, "Shopkeeper hair", new Vector2(-330f, 154f), new Vector2(91f, 44f),
@@ -675,7 +728,7 @@ namespace TheLastGift.UI
                 new Color32(169, 54, 49, 255));
             AddImage(boyRoot, "Boy scarf tail", new Vector2(23f, 8f), new Vector2(20f, 58f),
                 new Color32(169, 54, 49, 255));
-            AddImage(boyRoot, "Boy neck", new Vector2(0f, 64f), new Vector2(27f, 27f), skin, softCircleSprite);
+            AddImage(boyRoot, "Boy neck", new Vector2(0f, 57f), new Vector2(22f, 40f), skin, neckSprite);
             AddImage(boyRoot, "Boy face", new Vector2(0f, 102f), new Vector2(69f, 75f), skin, softCircleSprite);
             AddImage(boyRoot, "Boy hair", new Vector2(0f, 132f), new Vector2(77f, 35f),
                 new Color32(91, 62, 47, 255), softCircleSprite);
