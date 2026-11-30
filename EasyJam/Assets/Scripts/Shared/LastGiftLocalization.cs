@@ -644,7 +644,7 @@ namespace TheLastGift.UI
                 "Последний заказ перед Рождеством: мишка, снежный шар и подарок. Сделай его особенным!", "The last order before Christmas: a teddy bear, a snow globe, and a gift. Make it special!",
                 "Младший брат души не чает в плюшевых друзьях.", "My little brother absolutely adores plush friends.",
                 "Хочу подарить маме-медсестре тёплый шарф. Она всегда отдаёт мне свой, когда на улице холодно.", "I want to give my mother, who is a nurse, a warm scarf. She always gives me hers when it's cold outside.",
-                "Для мамы нужны золотая бумага, большая золотая лента и открытка «С теплом и любовью!»", "For Mom, use gold wrapping paper, a large gold ribbon, and the card \"With warmth and love!\""
+                "Для мамы нужны золотая бумага, большая золотая лента и открытка «С теплом и любовью!»", "For Mom, use gold wrapping paper, a large gold ribbon, and the card \"With warmth and love!\"",
                 "Нужны зелёная бумага, большая красная лента и открытка «Пусть мечты сбываются!»", "I need green wrapping paper, a large red ribbon, and the card \"May your dreams come true!\"",
                 "Нужны золотая бумага, классическая зелёная лента и открытка «Радости и чудес!»", "I need gold wrapping paper, a classic green ribbon, and the card \"Joy and wonder!\"",
                 "Нужны красная бумага, классическая зелёная лента и открытка «Счастливого Рождества!»", "I need red wrapping paper, a classic green ribbon, and the card \"Merry Christmas!\"",
