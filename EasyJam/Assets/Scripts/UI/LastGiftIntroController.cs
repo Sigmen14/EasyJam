@@ -624,8 +624,19 @@ namespace TheLastGift.UI
             boyGroup.alpha = 0f;
 
             Color32 skin = new Color32(236, 184, 145, 255);
+            Color32 coat = new Color32(54, 91, 76, 255);
             AddImage(boyRoot, "Boy coat", new Vector2(0f, -12f), new Vector2(75f, 105f),
-                new Color32(54, 91, 76, 255));
+                coat);
+
+            // The prologue boy is drawn from individual UI shapes. Add the sleeves
+            // explicitly so his hands connect to the coat instead of appearing detached.
+            Image leftSleeve = AddImage(boyRoot, "Boy left sleeve",
+                new Vector2(-43f, -8f), new Vector2(24f, 76f), coat);
+            leftSleeve.rectTransform.localRotation = Quaternion.Euler(0f, 0f, -18f);
+
+            Image rightSleeve = AddImage(boyRoot, "Boy right sleeve",
+                new Vector2(43f, -8f), new Vector2(24f, 76f), coat);
+            rightSleeve.rectTransform.localRotation = Quaternion.Euler(0f, 0f, 18f);
             AddImage(boyRoot, "Boy scarf", new Vector2(0f, 39f), new Vector2(84f, 22f),
                 new Color32(169, 54, 49, 255));
             AddImage(boyRoot, "Boy scarf tail", new Vector2(23f, 8f), new Vector2(20f, 58f),
@@ -668,6 +679,13 @@ namespace TheLastGift.UI
                 new Color32(206, 177, 133, 255));
             AddImage(boyRoot, "Letter wax seal", new Vector2(54f, -13f), new Vector2(11f, 11f),
                 new Color32(165, 48, 45, 255), softCircleSprite);
+
+            // Keep both hands on top of the letter and sleeves so they remain readable
+            // in the wide prologue composition at the camera's final scale.
+            AddImage(boyRoot, "Boy left hand", new Vector2(-55f, -49f),
+                new Vector2(21f, 18f), skin, softCircleSprite);
+            AddImage(boyRoot, "Boy right hand", new Vector2(55f, -49f),
+                new Vector2(21f, 18f), skin, softCircleSprite);
 
             // 
         }
