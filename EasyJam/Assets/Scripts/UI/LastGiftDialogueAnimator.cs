@@ -1331,10 +1331,11 @@ namespace TheLastGift.UI
                 new Vector2(0.5f, 0.5f), 100f);
 
             const int neckSize = 64;
-            const float neckHalfHeight = 29f;
-            const float neckCornerRadius = 5f;
+            const float neckHalfWidth = 26f;
+            const float neckHalfHeight = 30f;
+            const float neckCornerRadius = 6f;
             neckTexture = new Texture2D(neckSize, neckSize, TextureFormat.RGBA32, false);
-            neckTexture.name = "Last Gift dialogue portrait soft tapered neck";
+            neckTexture.name = "Last Gift dialogue portrait soft rounded neck";
             neckTexture.filterMode = FilterMode.Bilinear;
             neckTexture.wrapMode = TextureWrapMode.Clamp;
 
@@ -1342,14 +1343,11 @@ namespace TheLastGift.UI
             float neckCenter = (neckSize - 1) * 0.5f;
             for (int y = 0; y < neckSize; y++)
             {
-                float vertical = (y + 0.5f) / neckSize;
-                // A subtle taper keeps the neck natural without turning it into a circle or a hard block.
-                float halfWidth = Mathf.Lerp(29f, 25f, vertical);
+                float py = Mathf.Abs(y + 0.5f - neckCenter);
                 for (int x = 0; x < neckSize; x++)
                 {
                     float px = Mathf.Abs(x + 0.5f - neckCenter);
-                    float py = Mathf.Abs(y + 0.5f - neckCenter);
-                    float qx = px - (halfWidth - neckCornerRadius);
+                    float qx = px - (neckHalfWidth - neckCornerRadius);
                     float qy = py - (neckHalfHeight - neckCornerRadius);
                     float outsideX = Mathf.Max(qx, 0f);
                     float outsideY = Mathf.Max(qy, 0f);
