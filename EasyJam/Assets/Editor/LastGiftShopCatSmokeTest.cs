@@ -1,4 +1,6 @@
 #if UNITY_EDITOR
+using System;
+using System.Reflection;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UI;
@@ -42,14 +44,25 @@ namespace TheLastGift.UI
 
                 Assert(cat.IsInitialized, "Cat rig initializes.");
                 Assert(cat.transform.childCount >= 10, "Cat rig contains layered body parts.");
+                Assert(cat.HasMischiefDecorations, "All three decorative props are built on the existing cat rig.");
 
                 cat.SetScreenRoot(firstScreen.transform, "Игровой экран");
+                Assert(cat.CanPlayMischief, "Mischief is allowed on the safe shop gameplay screen.");
                 Transform originalInstance = cat.transform;
                 Assert(cat.transform.parent == firstScreen.transform, "Cat is parented to the first screen.");
 
                 cat.SetScreenRoot(secondScreen.transform, "Настройки");
                 Assert(cat.transform == originalInstance, "Screen rebuild reuses the same cat instance.");
                 Assert(cat.transform.parent == secondScreen.transform, "Cat follows the replacement screen.");
+                Assert(!cat.CanPlayMischief, "Mischief is disabled on settings and other non-idle screens.");
+
+                cat.SetScreenRoot(secondScreen.transform, "Сюжетный диалог");
+                Assert(!cat.CanPlayMischief, "Mischief is disabled during story dialogue.");
+                cat.SetScreenRoot(secondScreen.transform, "Игровой экран");
+                cat.SetMischiefPaused(true);
+                Assert(!cat.CanPlayMischief, "Mischief pauses while the 4x4 puzzle is open.");
+                cat.SetMischiefPaused(false);
+                Assert(cat.CanPlayMischief, "Mischief resumes after returning from the puzzle.");
 
                 cat.ReactToCustomerArrival();
                 Assert(cat.CurrentAnimation == "Alert", "Customer arrival selects alert animation.");
@@ -66,8 +79,37 @@ namespace TheLastGift.UI
                 cat.SetEndingPresentation(false, canvas.transform);
                 Assert(cat.CurrentAnimation == "Quiet", "Bad ending API selects a calm animation.");
 
-                cat.RestoreToShop(secondScreen.transform, "Настройки");
+                cat.RestoreToShop(secondScreen.transform, "Игровой экран");
                 Assert(cat.CurrentAnimation == "Sitting", "Cat can be restored to the shop.");
+
+                // Force the real idle scheduler's cooldown to zero to verify that
+                // an event can be selected without adding any player-facing trigger.
+                SetPrivateFloat(cat, "mischiefCooldown", 0f);
+                SetPrivateFloat(cat, "idleTimer", 0f);
+                InvokePrivate(cat, "UpdateIdleSchedule", 0f);
+                Assert(cat.CurrentMischiefAction != "None",
+                    "The calm idle scheduler can randomly start a decorative interaction.");
+                AdvanceMischief(cat);
+                Assert(cat.CurrentMischiefAction == "None" && cat.CurrentAnimation == "Sitting",
+                    "A randomly selected interaction returns the cat to its normal sitting state.");
+                Assert(cat.AreMischiefDecorationsAtRest,
+                    "Decorative ribbon, bow and ornament return to their original positions.");
+
+                AssertMischiefActionLifecycle(cat, "StealRibbon");
+                AssertMischiefActionLifecycle(cat, "ChaseBow");
+                AssertMischiefActionLifecycle(cat, "TapOrnament");
+
+                StartMischiefAction(cat, "StealRibbon");
+                cat.ReactToCustomerArrival();
+                Assert(cat.CurrentMischiefAction == "None" && cat.CurrentAnimation == "Alert",
+                    "An existing customer reaction safely interrupts a mischief animation.");
+                Assert(cat.AreMischiefDecorationsAtRest,
+                    "Interrupting an interaction also restores every decorative prop.");
+
+                cat.SetEndingPresentation(true, canvas.transform);
+                Assert(!cat.CanPlayMischief, "Mischief is disabled during an ending presentation.");
+                cat.RestoreToShop(secondScreen.transform, "Главное меню");
+                Assert(cat.CanPlayMischief, "The idle interaction schedule is restored on the shop menu.");
 
                 Debug.Log("[LastGiftShopCatSmokeTest] All shop-cat smoke checks passed.");
             }
@@ -87,6 +129,66 @@ namespace TheLastGift.UI
                 if (secondScreen != null)
                     Object.DestroyImmediate(secondScreen);
             }
+        }
+
+        private static void AssertMischiefActionLifecycle(LastGiftShopCatController cat, string actionName)
+        {
+            StartMischiefAction(cat, actionName);
+            Assert(cat.CurrentMischiefAction == actionName,
+                actionName + " starts on the existing cat instance.");
+
+            AdvanceMischief(cat);
+            Assert(cat.CurrentMischiefAction == "None" && cat.CurrentAnimation == "Sitting",
+                actionName + " completes and returns the cat to its normal state.");
+            Assert(cat.AreMischiefDecorationsAtRest,
+                actionName + " restores its prop to its original decorative position.");
+        }
+
+        private static void StartMischiefAction(LastGiftShopCatController cat, string actionName)
+        {
+            Type actionType = typeof(LastGiftShopCatController).GetNestedType(
+                "MischiefAction", BindingFlags.NonPublic);
+            MethodInfo start = typeof(LastGiftShopCatController).GetMethod(
+                "StartMischief", BindingFlags.Instance | BindingFlags.NonPublic);
+            if (actionType == null || start == null)
+                throw new MissingMethodException("Mischief action hooks were not found.");
+
+            object action = Enum.Parse(actionType, actionName);
+            start.Invoke(cat, new[] { action });
+        }
+
+        private static void AdvanceMischief(LastGiftShopCatController cat)
+        {
+            MethodInfo updateMischief = typeof(LastGiftShopCatController).GetMethod(
+                "UpdateMischief", BindingFlags.Instance | BindingFlags.NonPublic);
+            MethodInfo updateRig = typeof(LastGiftShopCatController).GetMethod(
+                "UpdateRig", BindingFlags.Instance | BindingFlags.NonPublic);
+            if (updateMischief == null || updateRig == null)
+                throw new MissingMethodException("Mischief update hooks were not found.");
+
+            for (int frame = 0; frame < 50 && cat.CurrentMischiefAction != "None"; frame++)
+            {
+                updateMischief.Invoke(cat, new object[] { 0.2f });
+                updateRig.Invoke(cat, new object[] { 0.2f });
+            }
+        }
+
+        private static void SetPrivateFloat(object target, string fieldName, float value)
+        {
+            FieldInfo field = target.GetType().GetField(
+                fieldName, BindingFlags.Instance | BindingFlags.NonPublic);
+            if (field == null)
+                throw new MissingFieldException(target.GetType().Name, fieldName);
+            field.SetValue(target, value);
+        }
+
+        private static void InvokePrivate(object target, string methodName, float delta)
+        {
+            MethodInfo method = target.GetType().GetMethod(
+                methodName, BindingFlags.Instance | BindingFlags.NonPublic);
+            if (method == null)
+                throw new MissingMethodException(target.GetType().Name, methodName);
+            method.Invoke(target, new object[] { delta });
         }
 
         private static GameObject CreateScreen(Transform parent, string name)
