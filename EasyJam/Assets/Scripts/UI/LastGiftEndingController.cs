@@ -256,6 +256,57 @@ namespace TheLastGift.UI
             sequence = null;
         }
 
+        private void ConfigureOverlayCanvas()
+        {
+            if (overlayRoot == null || canvas == null)
+                return;
+
+            // A nested, high-order canvas keeps stray controls from other UI layers
+            // from appearing through gaps in the cinematic artwork.
+            Canvas endingCanvas = overlayRoot.GetComponent<Canvas>();
+            if (endingCanvas == null)
+                endingCanvas = overlayRoot.AddComponent<Canvas>();
+            endingCanvas.renderMode = canvas.renderMode;
+            endingCanvas.overrideSorting = true;
+            endingCanvas.sortingOrder = Mathf.Max(2000, canvas.sortingOrder + 100);
+            endingCanvas.worldCamera = canvas.worldCamera;
+            endingCanvas.planeDistance = canvas.planeDistance;
+
+            CanvasScaler sourceScaler = canvas.GetComponent<CanvasScaler>();
+            CanvasScaler endingScaler = overlayRoot.GetComponent<CanvasScaler>();
+            if (endingScaler == null)
+                endingScaler = overlayRoot.AddComponent<CanvasScaler>();
+            if (sourceScaler != null)
+            {
+                endingScaler.uiScaleMode = sourceScaler.uiScaleMode;
+                endingScaler.referenceResolution = sourceScaler.referenceResolution;
+                endingScaler.screenMatchMode = sourceScaler.screenMatchMode;
+                endingScaler.matchWidthOrHeight = sourceScaler.matchWidthOrHeight;
+                endingScaler.referencePixelsPerUnit = sourceScaler.referencePixelsPerUnit;
+                endingScaler.fallbackScreenDPI = sourceScaler.fallbackScreenDPI;
+                endingScaler.defaultSpriteDPI = sourceScaler.defaultSpriteDPI;
+            }
+            else
+            {
+                endingScaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+                endingScaler.referenceResolution = new Vector2(1920f, 1080f);
+                endingScaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
+                endingScaler.matchWidthOrHeight = 0.5f;
+            }
+
+            if (overlayRoot.GetComponent<GraphicRaycaster>() == null)
+                overlayRoot.AddComponent<GraphicRaycaster>();
+
+            Image inputBlocker = AddImage(
+                overlayRoot.transform,
+                "Блокировка скрытого интерфейса",
+                whiteSprite,
+                Color.clear,
+                true);
+            inputBlocker.raycastTarget = true;
+            inputBlocker.transform.SetAsFirstSibling();
+        }
+
         private void BuildGoodEndingScene()
         {
             overlayRoot = new GameObject("The Last Gift — финальная заставка", typeof(RectTransform), typeof(CanvasGroup));
@@ -268,6 +319,7 @@ namespace TheLastGift.UI
             overlayGroup.alpha = 0f;
             overlayGroup.interactable = true;
             overlayGroup.blocksRaycasts = true;
+            ConfigureOverlayCanvas();
 
             interiorGroup = CreateLayer(overlayRoot.transform, "Тёплая рождественская лавка");
             interiorTexture = LastGiftChristmasBackground.CreateTexture();
@@ -355,6 +407,7 @@ namespace TheLastGift.UI
             overlayGroup.alpha = 0f;
             overlayGroup.interactable = true;
             overlayGroup.blocksRaycasts = true;
+            ConfigureOverlayCanvas();
 
             // Reuse the exact Christmas shop artwork already used by the main game.
             // This keeps the location immediately recognizable and avoids the dark,
@@ -365,7 +418,8 @@ namespace TheLastGift.UI
                 new Rect(0f, 0f, interiorTexture.width, interiorTexture.height),
                 new Vector2(0.5f, 0.5f), 100f);
             AddImage(interiorGroup, "Знакомый интерьер рождественской лавки", interiorSprite, Color.white, true);
-            LastGiftShopAtmosphere.AttachToScreen(interiorGroup);
+            // The bell belongs to the active shop entrance, not the quiet closed-shop scene.
+            LastGiftShopAtmosphere.AttachToScreen(interiorGroup, false);
             ui.SetShopCatEndingPresentation(false, interiorGroup);
 
             // No floating location/closed label is placed over the shop interior.
@@ -1482,19 +1536,20 @@ namespace TheLastGift.UI
 
             // Keep the ending title and decorative row in separate, readable bands.
             // The ornament sits above the quote and immediately above the bad-ending tag.
+            // Keep the game title fully inside the cream panel, away from the top frame.
             CreateText(card, "Название игры", "THE LAST GIFT",
-                43, Burgundy, new Vector2(0.20f, 0.77f), new Vector2(0.80f, 0.835f),
+                38, Burgundy, new Vector2(0.22f, 0.72f), new Vector2(0.78f, 0.77f),
                 TextAnchor.MiddleCenter);
             CreateText(card, "Название концовки", goodEnding ? "A CHRISTMAS MIRACLE" : "ПОСЛЕДНЕЕ РОЖДЕСТВО",
-                28, Evergreen, new Vector2(0.20f, 0.70f), new Vector2(0.80f, 0.755f),
+                26, Evergreen, new Vector2(0.20f, 0.665f), new Vector2(0.80f, 0.715f),
                 TextAnchor.MiddleCenter);
             if (!goodEnding)
                 CreateText(card, "Метка плохой концовки", "ПЛОХАЯ КОНЦОВКА",
-                    23, Burgundy, new Vector2(0.30f, 0.60f), new Vector2(0.70f, 0.645f),
+                    22, Burgundy, new Vector2(0.30f, 0.58f), new Vector2(0.70f, 0.62f),
                     TextAnchor.MiddleCenter);
             CreateText(card, "Рождественский орнамент",
                 "✦     ❄     ✧     ❄     ✦",
-                22, Burgundy, new Vector2(0.28f, 0.65f), new Vector2(0.72f, 0.69f),
+                20, Burgundy, new Vector2(0.28f, 0.63f), new Vector2(0.72f, 0.66f),
                 TextAnchor.MiddleCenter);
 
             RectTransform quoteRoot = CreateGroup(card, "Главная мысль", new Vector2(0.5f, 0.51f));
