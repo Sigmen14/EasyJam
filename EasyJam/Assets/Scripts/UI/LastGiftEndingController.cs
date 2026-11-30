@@ -845,6 +845,14 @@ namespace TheLastGift.UI
             CreateText(spacePrompt, "Надпись подсказки пробела", "ПРОБЕЛ — ДАЛЕЕ",
                 21, WarmCream, Vector2.zero, Vector2.one, TextAnchor.MiddleCenter);
 
+            // The bad ending can be skipped directly from its cinematic. The intro
+            // already has its own skip control, so this button is only added here.
+            if (!goodEnding)
+            {
+                skipButton = CreateSkipButton();
+                skipButton.transform.SetAsLastSibling();
+            }
+
             // Keep the ending presenter on its own UI root. The progression object
             // already owns the campaign dialogue presenter, and the animator disallows
             // multiple instances on the same GameObject.
@@ -1458,7 +1466,7 @@ namespace TheLastGift.UI
         private void SetCaption(string message)
         {
             if (captionText != null)
-                captionText.text = message;
+                captionText.text = LastGiftLocalization.Tr(message);
         }
 
         private IEnumerator WaitForCaption(string speaker, string message)
@@ -1939,7 +1947,7 @@ namespace TheLastGift.UI
             RectTransform rect = CreateRect(parent, objectName, min, max);
             Text text = rect.gameObject.AddComponent<Text>();
             text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            text.text = value;
+            text.text = LastGiftLocalization.Tr(value);
             float canvasScaleFactor = GetEndingCanvasScaleFactor();
             int minimumCanvasSize = Mathf.CeilToInt(25f / canvasScaleFactor);
             int readableFontSize = Mathf.Max(minimumCanvasSize, Mathf.Max(25, fontSize));
