@@ -54,6 +54,7 @@ namespace TheLastGift.UI
         private RectTransform streetGroup;
         private RectTransform streetBackground;
         private RectTransform streetBoy;
+        private LastGiftSnowFootprintTrail streetFootprintTrail;
         private RectTransform gift;
         private RectTransform safeAreaRoot;
         private RectTransform captionUiRoot;
@@ -296,9 +297,11 @@ namespace TheLastGift.UI
             streetBackground = streetImage.rectTransform;
             streetBackground.localScale = Vector3.one;
 
-            // This trail follows Misha's route from the shop toward his mother.
-            LastGiftSnowFootprints.CreateTrail(
-                streetGroup, "Следы Миши к маме — хорошая концовка", footprintTrailSettings);
+            // The layer starts empty. Only the walking routines below can add prints.
+            streetFootprintTrail = new LastGiftSnowFootprintTrail(
+                LastGiftSnowFootprints.CreateTrailRoot(
+                    streetGroup, "Следы, которые Миша оставляет по пути к маме"),
+                footprintTrailSettings);
 
             RectTransform warmPool = CreateCenteredRect(streetGroup, "Тёплый свет фонаря",
                 new Vector2(0.86f, 0.42f), new Vector2(360f, 360f));
@@ -395,9 +398,11 @@ namespace TheLastGift.UI
             streetBackground = streetImage.rectTransform;
             streetBackground.localScale = Vector3.one * 1.06f;
 
-            // The alternate ending leaves a separate trail away from the shop.
-            LastGiftSnowFootprints.CreateTrail(
-                streetGroup, "Следы Миши от лавки — вторая концовка", footprintTrailSettings);
+            // Keep the second ending's trail empty until Misha starts walking away.
+            streetFootprintTrail = new LastGiftSnowFootprintTrail(
+                LastGiftSnowFootprints.CreateTrailRoot(
+                    streetGroup, "Следы, которые Миша оставляет, уходя от лавки"),
+                footprintTrailSettings);
 
             // A real hanging plaque is mounted directly above the shop door,
             // not over the window. Its wooden frame and inset face are separate shapes.
@@ -757,6 +762,7 @@ namespace TheLastGift.UI
                 streetBoy.anchorMin = streetBoy.anchorMax = position;
                 streetBoy.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(t * Mathf.PI * 12f) * -1.3f);
                 streetBackground.localScale = Vector3.one * Mathf.Lerp(1.10f, 1f, t);
+                RecordStreetFootstepAtMisha(t);
                 if (badStreetShopGlow != null)
                 {
                     Color glow = badStreetShopGlow.color;
@@ -1064,6 +1070,30 @@ namespace TheLastGift.UI
             }
         }
 
+        private void RecordStreetFootstepAtMisha(float walkProgress)
+        {
+            if (streetFootprintTrail == null || streetBoy == null || streetGroup == null)
+                return;
+
+            RectTransform streetRect = streetGroup;
+            float width = Mathf.Max(1f, streetRect.rect.width);
+            float height = Mathf.Max(1f, streetRect.rect.height);
+
+            Vector2 actorCenter = new Vector2(
+                (streetBoy.anchorMin.x - 0.5f) * width + streetBoy.anchoredPosition.x,
+                (streetBoy.anchorMin.y - 0.5f) * height + streetBoy.anchoredPosition.y);
+
+            // Misha's boot soles are at y=-125 in the character's local space.
+            // Put the imprint a few pixels below the soles on the foreground snow.
+            float groundOffset = 150f * streetBoy.localScale.x;
+            Vector2 groundPosition = actorCenter + Vector2.down * groundOffset;
+            float totalPathProgress = goodEnding
+                ? Mathf.InverseLerp(0.56f, 0.79f, streetBoy.anchorMin.x)
+                : Mathf.InverseLerp(0.55f, 0.23f, streetBoy.anchorMin.x);
+
+            streetFootprintTrail.RecordPosition(groundPosition, totalPathProgress);
+        }
+
         private IEnumerator CrossToStreet()
         {
             CanvasGroup interiorCanvas = interiorGroup.GetComponent<CanvasGroup>();
@@ -1088,6 +1118,7 @@ namespace TheLastGift.UI
                 streetBoy.anchorMax = position;
                 streetBoy.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(t * Mathf.PI * 10f) * -2.2f);
                 streetGroup.localScale = Vector3.one * Mathf.Lerp(1.12f, 1f, t);
+                RecordStreetFootstepAtMisha(t);
                 yield return null;
             }
 
@@ -1118,6 +1149,7 @@ namespace TheLastGift.UI
                 streetBoy.anchorMin = streetBoy.anchorMax = boy;
                 streetMother.anchorMin = streetMother.anchorMax = mother;
                 streetBoy.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(t * Mathf.PI * 5f) * -1.7f);
+                RecordStreetFootstepAtMisha(Mathf.Lerp(0.7f, 1f, t));
                 yield return null;
             }
 
