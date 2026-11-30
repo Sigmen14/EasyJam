@@ -301,7 +301,7 @@ namespace TheLastGift.UI
                 overlayRoot.transform,
                 "Блокировка скрытого интерфейса",
                 whiteSprite,
-                Color.clear,
+                new Color(0f, 0f, 0f, 0.001f),
                 true);
             inputBlocker.raycastTarget = true;
             inputBlocker.transform.SetAsFirstSibling();
