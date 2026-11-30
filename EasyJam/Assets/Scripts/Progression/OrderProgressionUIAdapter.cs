@@ -201,7 +201,7 @@ public sealed class OrderProgressionUIAdapter : MonoBehaviour
         if (progression != null && !progression.OrderQueueEnabled)
         {
             LastGiftShopAtmosphere.NotifyCustomerArrival();
-            LastGiftAudioManager.PlaySfx(LastGiftSoundEffect.NewOrder);
+            LastGiftAudioManager.PlaySfx(LastGiftSoundEffect.CustomerDoorbell);
             ui.NotifyShopCatCustomerArrived();
         }
         ApplyWorkshopDecorations();
@@ -217,7 +217,7 @@ public sealed class OrderProgressionUIAdapter : MonoBehaviour
             return;
 
         LastGiftShopAtmosphere.NotifyCustomerArrival();
-        LastGiftAudioManager.PlaySfx(LastGiftSoundEffect.NewOrder);
+        LastGiftAudioManager.PlaySfx(LastGiftSoundEffect.CustomerDoorbell);
         if (ui != null)
             ui.NotifyShopCatCustomerArrived();
     }
