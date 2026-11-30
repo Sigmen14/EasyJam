@@ -35,6 +35,8 @@ namespace TheLastGift.UI
         };
 
         private static LastGiftIntroController activeIntro;
+        private static LastGiftSnowFootprintTrailSettings pendingFootprintTrailSettings;
+        private LastGiftSnowFootprintTrailSettings footprintTrailSettings;
         private Action completionCallback;
         private bool hasCompleted;
 
@@ -46,6 +48,7 @@ namespace TheLastGift.UI
         private Vector2 titleCardBasePosition;
         private RectTransform worldRoot;
         private RectTransform boyRoot;
+        private LastGiftSnowFootprintTrail boyFootprintTrail;
         private RectTransform shopkeeperArm;
         private RectTransform doorLeaf;
         private RectTransform houseRoofPrefab;
@@ -93,24 +96,47 @@ namespace TheLastGift.UI
         /// </summary>
         public static bool TryPlay(Action onCompleted, RectTransform houseRoofPrefab)
         {
+            return TryPlay(onCompleted, houseRoofPrefab,
+                LastGiftSnowFootprintTrailSettings.CreatePrologueDefaults());
+        }
+
+        public static bool TryPlay(
+            Action onCompleted,
+            RectTransform houseRoofPrefab,
+            LastGiftSnowFootprintTrailSettings trailSettings)
+        {
             if (activeIntro != null)
                 return false;
 
             GameObject introObject = new GameObject("The Last Gift — Christmas Eve Intro");
-            LastGiftIntroController intro = introObject.AddComponent<LastGiftIntroController>();
+            pendingFootprintTrailSettings = trailSettings
+                ?? LastGiftSnowFootprintTrailSettings.CreatePrologueDefaults();
+
+            LastGiftIntroController intro;
+            try
+            {
+                // Awake builds the scene immediately and reads the staged settings.
+                intro = introObject.AddComponent<LastGiftIntroController>();
+            }
+            finally
+            {
+                pendingFootprintTrailSettings = null;
+            }
+
             intro.completionCallback = onCompleted;
             intro.houseRoofPrefab = houseRoofPrefab;
             activeIntro = intro;
 
-            // AddComponent invokes Awake immediately, before the serialized prefab
-            // reference can be assigned. Create the roof now that the scene graph
-            // and its Canvas have been built and the prefab reference is available.
+            // The roof prefab is assigned after AddComponent because the scene graph
+            // is constructed during Awake.
             intro.BuildHouseRoof();
             return true;
         }
 
         private void Awake()
         {
+            footprintTrailSettings = pendingFootprintTrailSettings
+                ?? LastGiftSnowFootprintTrailSettings.CreatePrologueDefaults();
             CreateSprites();
             CreateCanvas();
             BuildTownAndShop();
@@ -543,6 +569,12 @@ namespace TheLastGift.UI
                     new Color32(31, 82, 57, 255));
             }
 
+            // Keep the layer empty until Misha walks over the snow.
+            RectTransform footprintRoot = LastGiftSnowFootprints.CreateTrailRoot(
+                worldRoot, "Следы, которые Миша оставляет на снегу — пролог");
+            boyFootprintTrail = new LastGiftSnowFootprintTrail(
+                footprintRoot, footprintTrailSettings);
+
             BuildBoy();
         }
 
@@ -881,6 +913,19 @@ namespace TheLastGift.UI
 
             float visible = Smooth01((elapsed - 11.9f) / 0.65f);
             boyGroup.alpha = visible * (1f - Smooth01((elapsed - 17.0f) / 0.9f));
+
+            // Record one impression only after Misha has visibly moved far enough.
+            if (boyFootprintTrail != null && visible >= 0.6f
+                && arrival > 0.01f && arrival < 0.995f)
+            {
+                // The snowy street begins at y=-325 in this composition.
+                // Keep the full shoe silhouette safely inside that foreground snow.
+                Vector2 bootGroundPosition = new Vector2(
+                    boyRoot.anchoredPosition.x,
+                    boyRoot.anchoredPosition.y - 112f);
+                boyFootprintTrail.RecordPosition(bootGroundPosition, arrival);
+            }
+
             float openDoor = Smooth01((elapsed - 15.8f) / 1.1f);
             doorLeaf.localRotation = Quaternion.Euler(0f, 0f, -58f * openDoor);
 
