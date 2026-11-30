@@ -295,25 +295,25 @@ namespace TheLastGift.UI
         private void CreateNaturalNeckSprite()
         {
             const int size = 64;
-            const float halfHeight = 29f;
-            const float cornerRadius = 5f;
+            const float halfWidth = 26f;
+            const float halfHeight = 30f;
+            const float cornerRadius = 6f;
 
             neckTexture = new Texture2D(size, size, TextureFormat.RGBA32, false);
-            neckTexture.name = "Last Gift Intro — soft tapered neck";
+            neckTexture.name = "Last Gift Intro — soft rounded neck";
             neckTexture.filterMode = FilterMode.Bilinear;
             neckTexture.wrapMode = TextureWrapMode.Clamp;
 
+            // Keep the sides parallel. Only the four corners are rounded, avoiding
+            // the triangular silhouette caused by tapering the neck along its height.
             Color32[] pixels = new Color32[size * size];
             float center = (size - 1) * 0.5f;
             for (int y = 0; y < size; y++)
             {
-                float vertical = (y + 0.5f) / size;
-                // Slightly narrower under the jaw and a little wider toward the shoulders.
-                float halfWidth = Mathf.Lerp(29f, 25f, vertical);
+                float py = Mathf.Abs(y + 0.5f - center);
                 for (int x = 0; x < size; x++)
                 {
                     float px = Mathf.Abs(x + 0.5f - center);
-                    float py = Mathf.Abs(y + 0.5f - center);
                     float qx = px - (halfWidth - cornerRadius);
                     float qy = py - (halfHeight - cornerRadius);
                     float outsideX = Mathf.Max(qx, 0f);
