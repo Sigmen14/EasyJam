@@ -1100,8 +1100,8 @@ namespace TheLastGift.UI
                 new Vector2(0.20f, 0.37f), new Vector2(0.80f, 0.51f),
                 whiteSprite, new Color32(164, 52, 48, 255));
             AddPortraitImage(portrait, "Шея",
-                new Vector2(0.38f, 0.39f), new Vector2(0.62f, 0.63f),
-                circleSprite, new Color32(230, 177, 139, 255));
+                new Vector2(0.42f, 0.38f), new Vector2(0.58f, 0.65f),
+                whiteSprite, new Color32(230, 177, 139, 255));
             portraitApron = AddPortraitImage(portrait, "Фартук лавочника",
                 new Vector2(0.31f, 0.02f), new Vector2(0.69f, 0.43f),
                 whiteSprite, new Color32(66, 111, 76, 255));
