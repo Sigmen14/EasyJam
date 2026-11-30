@@ -463,8 +463,8 @@ namespace TheLastGift.UI
 
         private void BuildTreeOrnaments()
         {
-            AddTreeOrnaments(83f, 105f, 300f, 225f);
-            AddTreeOrnaments(876f, 95f, 250f, 190f);
+            AddTreeOrnaments(83, 105, 300, 225);
+            AddTreeOrnaments(876, 95, 250, 190);
         }
 
         private void AddTreeOrnaments(int centerX, int baseY, int height, int width)
