@@ -493,7 +493,7 @@ namespace TheLastGift.UI
 
             // A real hanging plaque is mounted directly above the shop door,
             // not over the window. Its wooden frame and inset face are separate shapes.
-            CreateClosedShopPlaque();
+            CreateClosedShopPlaque(streetBackground);
             RectTransform shopGlow = CreateCenteredRect(streetGroup, "Последний свет в окне лавки",
                 new Vector2(0.40f, 0.53f), new Vector2(210f, 155f));
             badStreetShopGlow = AddImage(shopGlow, "Тёплый свет окна",
@@ -514,26 +514,100 @@ namespace TheLastGift.UI
             // Dialogue is advanced with Space only; keep no clickable skip control.
         }
 
-        private void CreateClosedShopPlaque()
+        private void CreateClosedShopPlaque(RectTransform facade)
         {
-            RectTransform plaque = CreateCenteredRect(streetGroup,
-                "Деревянная табличка ЗАКРЫТО над дверью",
-                new Vector2(0.615f, 0.645f), new Vector2(174f, 48f));
-            AddImage(plaque, "Основа деревянной таблички", whiteSprite,
-                new Color32(74, 43, 31, 255), false);
+            // Parent the sign to the actual facade image, not to the screen-sized
+            // street layer. The facade is the object animated by the camera zoom,
+            // so the plaque now keeps its exact position and scale relative to the door.
+            Transform signParent = facade != null ? facade : streetGroup;
+            RectTransform plaque = CreateCenteredRect(signParent,
+                "Настоящая деревянная вывеска ЗАКРЫТО над дверью",
+                new Vector2(0.615f, 0.645f), new Vector2(190f, 66f));
+            plaque.localRotation = Quaternion.Euler(0f, 0f, -0.8f);
 
-            RectTransform inner = CreateCenteredRect(plaque,
-                "Внутренняя латунная рамка", new Vector2(0.5f, 0.5f),
-                new Vector2(164f, 38f));
-            AddImage(inner, "Латунная окантовка", whiteSprite,
-                new Color32(196, 148, 76, 255), false);
+            // Soft cast shadow separates the board from the shop wall.
+            RectTransform shadow = CreateCenteredRect(plaque, "Тень от деревянной вывески",
+                new Vector2(0.5f, 0.5f), new Vector2(190f, 64f));
+            shadow.anchoredPosition = new Vector2(3f, -5f);
+            AddImage(shadow, "Мягкая тень вывески", whiteSprite,
+                new Color32(25, 18, 15, 145), false);
 
-            RectTransform face = CreateCenteredRect(plaque,
-                "Тёмная деревянная поверхность таблички", new Vector2(0.5f, 0.5f),
-                new Vector2(156f, 30f));
-            AddImage(face, "Поверхность таблички", whiteSprite,
-                new Color32(103, 48, 39, 255), false);
-            CreateText(face, "Надпись на табличке", "ЗАКРЫТО",
+            // Two short dark-iron hangers remain visible above the top edge of the board.
+            RectTransform leftHanger = CreateCenteredRect(plaque, "Левое железное крепление",
+                new Vector2(0.5f, 0.5f), new Vector2(7f, 20f));
+            leftHanger.anchoredPosition = new Vector2(-59f, 29f);
+            AddImage(leftHanger, "Левое крепление — железо", whiteSprite,
+                new Color32(49, 49, 43, 255), false);
+
+            RectTransform rightHanger = CreateCenteredRect(plaque, "Правое железное крепление",
+                new Vector2(0.5f, 0.5f), new Vector2(7f, 20f));
+            rightHanger.anchoredPosition = new Vector2(59f, 29f);
+            AddImage(rightHanger, "Правое крепление — железо", whiteSprite,
+                new Color32(49, 49, 43, 255), false);
+
+            // Thick dark backing, bevelled wood rim and inset face give the sign
+            // physical depth instead of the appearance of a flat UI label.
+            RectTransform backing = CreateCenteredRect(plaque, "Толстая основа из тёмного дерева",
+                new Vector2(0.5f, 0.5f), new Vector2(184f, 56f));
+            AddImage(backing, "Основа из тёмного ореха", whiteSprite,
+                new Color32(54, 33, 25, 255), false);
+
+            RectTransform rim = CreateCenteredRect(plaque, "Широкая деревянная рамка",
+                new Vector2(0.5f, 0.5f), new Vector2(176f, 48f));
+            AddImage(rim, "Тёплая деревянная кромка", whiteSprite,
+                new Color32(139, 87, 52, 255), false);
+
+            RectTransform bevel = CreateCenteredRect(plaque, "Внутренний тёмный скос",
+                new Vector2(0.5f, 0.5f), new Vector2(168f, 40f));
+            AddImage(bevel, "Тёмный деревянный скос", whiteSprite,
+                new Color32(70, 40, 29, 255), false);
+
+            RectTransform brass = CreateCenteredRect(plaque, "Латунная внутренняя окантовка",
+                new Vector2(0.5f, 0.5f), new Vector2(162f, 34f));
+            AddImage(brass, "Старая латунная окантовка", whiteSprite,
+                new Color32(181, 132, 68, 255), false);
+
+            RectTransform face = CreateCenteredRect(plaque, "Вдавленная деревянная лицевая панель",
+                new Vector2(0.5f, 0.5f), new Vector2(154f, 26f));
+            AddImage(face, "Тёмно-вишнёвая поверхность", whiteSprite,
+                new Color32(91, 43, 34, 255), false);
+
+            // Subtle wood grain lines keep the face from looking like a flat colour card.
+            RectTransform grainTop = CreateCenteredRect(face, "Верхняя линия древесного волокна",
+                new Vector2(0.5f, 0.5f), new Vector2(112f, 1f));
+            grainTop.anchoredPosition = new Vector2(0f, 9f);
+            AddImage(grainTop, "Тонкая верхняя текстура дерева", whiteSprite,
+                new Color32(205, 151, 95, 65), false);
+
+            RectTransform grainBottom = CreateCenteredRect(face, "Нижняя линия древесного волокна",
+                new Vector2(0.5f, 0.5f), new Vector2(92f, 1f));
+            grainBottom.anchoredPosition = new Vector2(0f, -9f);
+            AddImage(grainBottom, "Тонкая нижняя текстура дерева", whiteSprite,
+                new Color32(29, 17, 14, 95), false);
+
+            // Four small brass nails visibly fasten the face to the wooden frame.
+            Vector2[] nailPositions =
+            {
+                new Vector2(-77f, 16f),
+                new Vector2(77f, 16f),
+                new Vector2(-77f, -16f),
+                new Vector2(77f, -16f)
+            };
+            for (int i = 0; i < nailPositions.Length; i++)
+            {
+                RectTransform nail = CreateCenteredRect(plaque, "Латунная заклёпка " + (i + 1),
+                    new Vector2(0.5f, 0.5f), new Vector2(6f, 6f));
+                nail.anchoredPosition = nailPositions[i];
+                AddImage(nail, "Шляпка заклёпки", circleSprite,
+                    new Color32(231, 190, 112, 255), false);
+
+                RectTransform nailCenter = CreateCenteredRect(nail, "Тёмный центр заклёпки",
+                    new Vector2(0.5f, 0.5f), new Vector2(2f, 2f));
+                AddImage(nailCenter, "Отверстие в заклёпке", circleSprite,
+                    new Color32(76, 48, 32, 255), false);
+            }
+
+            CreateText(face, "Надпись на деревянной вывеске", "ЗАКРЫТО",
                 20, WarmCream, Vector2.zero, Vector2.one, TextAnchor.MiddleCenter);
         }
 
