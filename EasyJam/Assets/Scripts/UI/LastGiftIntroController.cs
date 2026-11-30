@@ -506,6 +506,22 @@ namespace TheLastGift.UI
             // Doorway and hinged door. The door opens toward the viewer when the boy arrives.
             AddImage(worldRoot, "Door frame", new Vector2(350f, 5f), new Vector2(208f, 472f),
                 new Color32(65, 42, 34, 255));
+
+            // A clearly visible traditional brass shop bell is mounted above the door.
+            // It is part of the scene artwork (not just an invisible sound cue).
+            AddImage(worldRoot, "Doorbell mounting plate", new Vector2(350f, 218f),
+                new Vector2(38f, 42f), new Color32(71, 48, 35, 255));
+            AddImage(worldRoot, "Doorbell brass hanger", new Vector2(350f, 236f),
+                new Vector2(5f, 12f), new Color32(224, 181, 91, 255));
+            AddImage(worldRoot, "Doorbell brass dome", new Vector2(350f, 220f),
+                new Vector2(25f, 22f), new Color32(235, 190, 91, 255), softCircleSprite);
+            AddImage(worldRoot, "Doorbell bell rim", new Vector2(350f, 210f),
+                new Vector2(32f, 5f), new Color32(255, 220, 139, 255));
+            AddImage(worldRoot, "Doorbell clapper", new Vector2(350f, 204f),
+                new Vector2(6f, 8f), new Color32(194, 139, 57, 255), softCircleSprite);
+            AddImage(worldRoot, "Doorbell highlight", new Vector2(344f, 224f),
+                new Vector2(4f, 8f), new Color32(255, 239, 180, 220), softCircleSprite);
+
             AddImage(worldRoot, "Doorway warm interior", new Vector2(350f, 5f), new Vector2(174f, 438f),
                 new Color32(255, 194, 117, 255));
             AddImage(worldRoot, "Door glass", new Vector2(350f, 82f), new Vector2(138f, 250f),
