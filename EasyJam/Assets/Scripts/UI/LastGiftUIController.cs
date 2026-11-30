@@ -803,7 +803,7 @@ namespace TheLastGift.UI
                     if (entries[j] != displayedEntry)
                         continue;
 
-                    label.text = FormatQueueWaitLabel(displayedEntry);
+                    label.text = LastGiftLocalization.Tr(FormatQueueWaitLabel(displayedEntry));
                     label.color = displayedEntry.IsUrgent
                         ? (displayedEntry.UrgencyBonusAvailable ? red : brown)
                         : green;
@@ -823,10 +823,10 @@ namespace TheLastGift.UI
             if (activeUrgencyLabel == null || entry == null || !entry.IsUrgent)
                 return;
 
-            activeUrgencyLabel.text = entry.UrgencyBonusAvailable
+            activeUrgencyLabel.text = LastGiftLocalization.Tr(entry.UrgencyBonusAvailable
                 ? "СРОЧНО • +" + entry.UrgencyBonusCoins + " • "
                     + FormatQueueTime(entry.UrgencySecondsRemaining)
-                : "СРОЧНО • БОНУС УТРАЧЕН";
+                : "СРОЧНО • БОНУС УТРАЧЕН");
             activeUrgencyLabel.color = entry.UrgencyBonusAvailable ? paper : cream;
         }
 
@@ -1785,7 +1785,7 @@ namespace TheLastGift.UI
             coins = currentBalance;
             reputation = currentReputation;
             if (resultBalanceLabel != null && !orderResultPresentationRunning)
-                resultBalanceLabel.text = "БАЛАНС: " + coins;
+                resultBalanceLabel.text = LastGiftLocalization.Tr("БАЛАНС: " + coins);
         }
 
         public void SetWorkshopDecorations(bool garland, bool extraShelf, bool premiumWrapping)
@@ -1982,7 +1982,7 @@ namespace TheLastGift.UI
             }
             if (workshopStatus != null)
             {
-                workshopStatus.text = "Недостаточно монет или улучшение уже куплено.";
+                workshopStatus.text = LastGiftLocalization.Tr("Недостаточно монет или улучшение уже куплено.");
                 workshopStatus.color = red;
             }
         }
@@ -2453,7 +2453,7 @@ namespace TheLastGift.UI
             while (sortingEventSecondsRemaining > 0 && !sortingEventSolved)
             {
                 if (sortingEventTimer != null)
-                    sortingEventTimer.text = "ОСТАЛОСЬ: " + sortingEventSecondsRemaining + " С";
+                    sortingEventTimer.text = LastGiftLocalization.Tr("ОСТАЛОСЬ: " + sortingEventSecondsRemaining + " С");
 
                 yield return new WaitForSeconds(1f);
                 sortingEventSecondsRemaining--;
@@ -2461,7 +2461,7 @@ namespace TheLastGift.UI
 
             if (!sortingEventSolved && sortingEventTimer != null)
             {
-                sortingEventTimer.text = "МОЖНО ПРОДОЛЖАТЬ — НЕ СПЕШИ!";
+                sortingEventTimer.text = LastGiftLocalization.Tr("МОЖНО ПРОДОЛЖАТЬ — НЕ СПЕШИ!");
                 SetSortingEventStatus("Время вышло, но прогресс сохранён. Закончи сортировку в своём темпе.", false);
             }
 
@@ -2476,7 +2476,7 @@ namespace TheLastGift.UI
             sortingEventTimerRoutine = null;
 
             if (sortingEventTimer != null)
-                sortingEventTimer.text = "ГОТОВО!";
+                sortingEventTimer.text = LastGiftLocalization.Tr("ГОТОВО!");
             SetSortingEventStatus("✦ УРА! ВСЕ ПОДАРКИ РАССОРТИРОВАНЫ! ✦", true);
 
             yield return new WaitForSeconds(0.75f);
@@ -2491,7 +2491,7 @@ namespace TheLastGift.UI
             if (sortingEventStatus == null)
                 return;
 
-            sortingEventStatus.text = message;
+            sortingEventStatus.text = LastGiftLocalization.Tr(message);
             sortingEventStatus.color = success ? green : red;
             if (success)
                 StartCoroutine(Pop(sortingEventStatus.transform));
@@ -3016,7 +3016,7 @@ namespace TheLastGift.UI
                     float balanceProgress = Mathf.Clamp01(elapsed / 0.82f);
                     int displayedBalance = Mathf.RoundToInt(Mathf.Lerp(
                         lastResultStartBalance, coins, balanceProgress));
-                    resultBalanceLabel.text = "БАЛАНС: " + displayedBalance;
+                    resultBalanceLabel.text = LastGiftLocalization.Tr("БАЛАНС: " + displayedBalance);
                 }
 
                 if (bonusEffect != null)
@@ -3030,7 +3030,7 @@ namespace TheLastGift.UI
             }
 
             if (resultBalanceLabel != null)
-                resultBalanceLabel.text = "БАЛАНС: " + coins;
+                resultBalanceLabel.text = LastGiftLocalization.Tr("БАЛАНС: " + coins);
             if (portraitGroup != null)
                 portraitGroup.alpha = 1f;
             if (portraitRect != null)
@@ -3085,7 +3085,7 @@ namespace TheLastGift.UI
             if (feedback == null)
                 return;
 
-            feedback.text = message;
+            feedback.text = LastGiftLocalization.Tr(message);
             feedback.color = success ? green : red;
         }
 
