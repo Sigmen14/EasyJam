@@ -60,6 +60,31 @@ namespace TheLastGift.UI
         [Tooltip("Неактивный дочерний объект пролога. Его копия формирует двускатную снежную крышу дома, как в финальной концовке.")]
         private RectTransform prologueHouseRoofPrefab;
 
+        [Header("Сюжетные следы на снегу")]
+        [SerializeField]
+        [Tooltip("Частота появления, размер и перспектива следов Миши в прологе.")]
+        private LastGiftSnowFootprintTrailSettings prologueSnowFootprints =
+            LastGiftSnowFootprintTrailSettings.CreatePrologueDefaults();
+
+        [SerializeField]
+        [Tooltip("Частота появления, размер и перспектива следов в хорошей концовке.")]
+        private LastGiftSnowFootprintTrailSettings goodEndingSnowFootprints =
+            LastGiftSnowFootprintTrailSettings.CreateGoodEndingDefaults();
+
+        [SerializeField]
+        [Tooltip("Частота появления, размер и перспектива следов во второй концовке.")]
+        private LastGiftSnowFootprintTrailSettings badEndingSnowFootprints =
+            LastGiftSnowFootprintTrailSettings.CreateBadEndingDefaults();
+
+        public LastGiftSnowFootprintTrailSettings PrologueSnowFootprints =>
+            prologueSnowFootprints ?? LastGiftSnowFootprintTrailSettings.CreatePrologueDefaults();
+
+        public LastGiftSnowFootprintTrailSettings GoodEndingSnowFootprints =>
+            goodEndingSnowFootprints ?? LastGiftSnowFootprintTrailSettings.CreateGoodEndingDefaults();
+
+        public LastGiftSnowFootprintTrailSettings BadEndingSnowFootprints =>
+            badEndingSnowFootprints ?? LastGiftSnowFootprintTrailSettings.CreateBadEndingDefaults();
+
         private Canvas canvas;
         private Font font;
         private Texture2D christmasBackgroundTexture;
@@ -550,7 +575,7 @@ namespace TheLastGift.UI
                 introTransitionPending = false;
                 introCompleted = true;
                 ContinueStartGameFlow();
-            }, prologueHouseRoofPrefab);
+            }, prologueHouseRoofPrefab, PrologueSnowFootprints);
 
             if (!started)
                 introTransitionPending = false;
