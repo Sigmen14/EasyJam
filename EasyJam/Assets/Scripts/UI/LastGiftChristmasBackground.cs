@@ -121,20 +121,8 @@ namespace TheLastGift.UI
             DrawLine(pixels, centerX + 8, baseY + 53,
                 centerX + width / 2 - 12, baseY + 42, 5, new Color32(226, 238, 230, 240));
 
-            Color32[] bulbs =
-            {
-                new Color32(239, 194, 88, 255),
-                new Color32(186, 57, 52, 255),
-                new Color32(230, 222, 187, 255)
-            };
-            for (int i = 0; i < 13; i++)
-            {
-                int y = baseY + (int)(height * (0.18f + (i % 4) * 0.16f));
-                int span = (int)(width * (1f - (float)(y - baseY) / height) * 0.42f);
-                int x = centerX + (i % 2 == 0 ? -span : span) / 2;
-                FillCircle(pixels, x, y, 5, bulbs[i % bulbs.Length]);
-                FillCircle(pixels, x - 1, y + 2, 1, new Color32(255, 247, 213, 255));
-            }
+            // The original ornaments are rendered by LastGiftShopAtmosphere as
+            // separate UI elements so they can sway without duplicating texture pixels.
 
             FillTriangle(pixels, centerX, baseY + height + 18,
                 centerX - 12, baseY + height - 2, centerX + 12, baseY + height - 2,
@@ -166,17 +154,8 @@ namespace TheLastGift.UI
                 if (x > 0)
                     DrawLine(pixels, previousX, previousY, x, y, 3, new Color32(33, 75, 58, 255));
 
-                if (x % 40 == 0)
-                {
-                    Color32 bulb = x % 120 == 0
-                        ? new Color32(247, 193, 91, 255)
-                        : x % 80 == 0
-                            ? new Color32(190, 62, 52, 255)
-                            : new Color32(238, 225, 177, 255);
-                    FillCircle(pixels, x, y - 5, 6, new Color32(249, 207, 114, 55));
-                    FillCircle(pixels, x, y - 5, 3, bulb);
-                }
-
+                // The original bulbs are animated on this exact cable path by
+                // LastGiftShopAtmosphere instead of being baked into the texture.
                 previousX = x;
                 previousY = y;
             }
