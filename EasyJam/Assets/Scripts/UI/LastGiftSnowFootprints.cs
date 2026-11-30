@@ -4,52 +4,43 @@ using UnityEngine.UI;
 namespace TheLastGift.UI
 {
     /// <summary>
-    /// Inspector-editable path layout for one short trail of human shoe prints.
-    /// Anchors are normalized to the parent RectTransform (bottom-left = 0,0).
+    /// Inspector-editable appearance and cadence of the footprints Misha leaves while walking.
     /// </summary>
     [System.Serializable]
     public sealed class LastGiftSnowFootprintTrailSettings
     {
-        [Tooltip("Начало дорожки в нормализованных координатах родительского RectTransform.")]
-        public Vector2 startAnchor = new Vector2(0.05f, 0.11f);
+        [Min(18f)]
+        [Tooltip("Расстояние, которое Миша должен пройти до следующего отпечатка.")]
+        public float stepDistance = 60f;
 
-        [Tooltip("Конец дорожки в нормализованных координатах родительского RectTransform.")]
-        public Vector2 endAnchor = new Vector2(0.61f, 0.16f);
-
-        [Range(4, 28)]
-        [Tooltip("Количество отдельных отпечатков; следы чередуются слева и справа.")]
-        public int printCount = 12;
-
-        [Tooltip("Базовый размер одного отпечатка в UI-пикселях до применения перспективы.")]
-        public Vector2 footprintSize = new Vector2(26f, 52f);
+        [Tooltip("Размер одного отпечатка до применения перспективы.")]
+        public Vector2 footprintSize = new Vector2(22f, 44f);
 
         [Min(0f)]
-        [Tooltip("Расстояние между левой и правой линией шагов в UI-пикселях.")]
-        public float lateralSpacing = 8f;
+        [Tooltip("Расстояние между левой и правой линией шагов.")]
+        public float lateralSpacing = 7f;
 
         [Range(0.35f, 1.5f)]
-        [Tooltip("Масштаб отпечатков в начале дорожки.")]
-        public float startScale = 1f;
+        [Tooltip("Масштаб первых отпечатков.")]
+        public float startScale = 0.85f;
 
         [Range(0.35f, 1.5f)]
-        [Tooltip("Масштаб отпечатков в конце дорожки.")]
-        public float endScale = 0.65f;
+        [Tooltip("Масштаб отпечатков к концу пути.")]
+        public float endScale = 0.85f;
 
         [Range(0.05f, 0.6f)]
         [Tooltip("Прозрачность вдавленного следа на снегу.")]
-        public float opacity = 0.45f;
+        public float opacity = 0.43f;
 
         public static LastGiftSnowFootprintTrailSettings CreatePrologueDefaults()
         {
             return new LastGiftSnowFootprintTrailSettings
             {
-                startAnchor = new Vector2(0.055f, 0.105f),
-                endAnchor = new Vector2(0.61f, 0.16f),
-                printCount = 13,
+                stepDistance = 92f,
                 footprintSize = new Vector2(26f, 52f),
                 lateralSpacing = 8.5f,
-                startScale = 1.05f,
-                endScale = 0.72f,
+                startScale = 1.02f,
+                endScale = 0.92f,
                 opacity = 0.48f
             };
         }
@@ -58,13 +49,11 @@ namespace TheLastGift.UI
         {
             return new LastGiftSnowFootprintTrailSettings
             {
-                startAnchor = new Vector2(0.50f, 0.18f),
-                endAnchor = new Vector2(0.79f, 0.145f),
-                printCount = 9,
+                stepDistance = 61f,
                 footprintSize = new Vector2(20f, 39f),
                 lateralSpacing = 6f,
-                startScale = 0.72f,
-                endScale = 0.98f,
+                startScale = 0.76f,
+                endScale = 0.88f,
                 opacity = 0.43f
             };
         }
@@ -73,21 +62,84 @@ namespace TheLastGift.UI
         {
             return new LastGiftSnowFootprintTrailSettings
             {
-                startAnchor = new Vector2(0.54f, 0.165f),
-                endAnchor = new Vector2(0.21f, 0.14f),
-                printCount = 10,
+                stepDistance = 61f,
                 footprintSize = new Vector2(20f, 40f),
                 lateralSpacing = 6.5f,
-                startScale = 0.74f,
-                endScale = 1.02f,
+                startScale = 0.78f,
+                endScale = 0.94f,
                 opacity = 0.43f
             };
         }
     }
 
     /// <summary>
-    /// Builds a restrained, alternating trail of shoe-shaped depressions.
-    /// A small cached alpha sprite keeps the marks crisp without external art assets.
+    /// Remembers the character's previous ground position and leaves one shoe print
+    /// each time the character has travelled another stepDistance. No future prints
+    /// are created in advance.
+    /// </summary>
+    internal sealed class LastGiftSnowFootprintTrail
+    {
+        private readonly RectTransform root;
+        private readonly LastGiftSnowFootprintTrailSettings settings;
+        private Vector2 previousPosition;
+        private float distanceUntilNextPrint;
+        private int printIndex;
+        private bool hasPreviousPosition;
+
+        public LastGiftSnowFootprintTrail(
+            RectTransform trailRoot,
+            LastGiftSnowFootprintTrailSettings trailSettings)
+        {
+            root = trailRoot;
+            settings = trailSettings ?? new LastGiftSnowFootprintTrailSettings();
+            distanceUntilNextPrint = Mathf.Max(18f, settings.stepDistance);
+        }
+
+        public void RecordPosition(Vector2 currentPosition, float pathProgress)
+        {
+            if (root == null || settings == null)
+                return;
+
+            if (!hasPreviousPosition)
+            {
+                previousPosition = currentPosition;
+                hasPreviousPosition = true;
+                return;
+            }
+
+            Vector2 segment = currentPosition - previousPosition;
+            float segmentLength = segment.magnitude;
+            if (segmentLength < 0.01f)
+                return;
+
+            Vector2 direction = segment / segmentLength;
+            float consumedDistance = 0f;
+            float requiredDistance = Mathf.Max(18f, settings.stepDistance);
+
+            while (segmentLength - consumedDistance >= distanceUntilNextPrint)
+            {
+                consumedDistance += distanceUntilNextPrint;
+                Vector2 printPosition = previousPosition + direction * consumedDistance;
+                float segmentProgress = Mathf.Clamp01(consumedDistance / segmentLength);
+                LastGiftSnowFootprints.AddFootstep(
+                    root,
+                    printIndex,
+                    printPosition,
+                    direction,
+                    Mathf.Lerp(0f, 1f, Mathf.Clamp01(pathProgress - (1f - segmentProgress) * 0.04f)),
+                    settings);
+
+                printIndex++;
+                distanceUntilNextPrint = requiredDistance;
+            }
+
+            distanceUntilNextPrint -= segmentLength - consumedDistance;
+            previousPosition = currentPosition;
+        }
+    }
+
+    /// <summary>
+    /// Creates empty trail layers and individual sole-shaped impressions on demand.
     /// </summary>
     internal static class LastGiftSnowFootprints
     {
@@ -99,32 +151,11 @@ namespace TheLastGift.UI
         };
         private static Sprite cachedFootprintSprite;
 
-        public static RectTransform CreateTrail(
-            Transform parent,
-            string objectName,
-            LastGiftSnowFootprintTrailSettings settings)
+        public static RectTransform CreateTrailRoot(Transform parent, string objectName)
         {
             RectTransform parentRect = parent as RectTransform;
-            if (parentRect == null || settings == null)
+            if (parentRect == null)
                 return null;
-
-            Vector2 start = ClampAnchor(settings.startAnchor);
-            Vector2 end = ClampAnchor(settings.endAnchor);
-            Vector2 path = end - start;
-            if (path.sqrMagnitude < 0.0001f)
-                return null;
-
-            path.Normalize();
-            Vector2 perpendicular = new Vector2(-path.y, path.x);
-            float toeAngle = Vector2.SignedAngle(Vector2.up, path);
-            int count = Mathf.Clamp(settings.printCount, 4, 28);
-            float lateralSpacing = Mathf.Clamp(settings.lateralSpacing, 0f, 36f);
-            Vector2 baseSize = new Vector2(
-                Mathf.Clamp(settings.footprintSize.x, 8f, 80f),
-                Mathf.Clamp(settings.footprintSize.y, 16f, 120f));
-            float startScale = Mathf.Clamp(settings.startScale, 0.35f, 1.5f);
-            float endScale = Mathf.Clamp(settings.endScale, 0.35f, 1.5f);
-            float opacity = Mathf.Clamp(settings.opacity, 0.05f, 0.6f);
 
             GameObject trailObject = new GameObject(objectName, typeof(RectTransform));
             RectTransform trailRoot = trailObject.GetComponent<RectTransform>();
@@ -134,42 +165,58 @@ namespace TheLastGift.UI
             trailRoot.pivot = new Vector2(0.5f, 0.5f);
             trailRoot.offsetMin = Vector2.zero;
             trailRoot.offsetMax = Vector2.zero;
-
-            Sprite footprintSprite = GetFootprintSprite();
-            // A deeper blue-grey keeps the impressions readable on bright snow
-            // even before the intro's translucent title shade fades in.
-            Color footprintColor = new Color(0.26f, 0.36f, 0.46f, opacity);
-
-            for (int i = 0; i < count; i++)
-            {
-                float t = (i + 0.5f) / count;
-                float scale = Mathf.Lerp(startScale, endScale, t);
-                float side = (i % 2 == 0) ? -1f : 1f;
-                float smallDrift = Mathf.Sin((i + 1) * 1.31f) * 0.8f;
-                Vector2 anchor = Vector2.Lerp(start, end, t);
-
-                GameObject printObject = new GameObject(
-                    "Отпечаток обуви " + (i + 1).ToString("00"),
-                    typeof(RectTransform),
-                    typeof(Image));
-                RectTransform printRect = printObject.GetComponent<RectTransform>();
-                printRect.SetParent(trailRoot, false);
-                printRect.anchorMin = anchor;
-                printRect.anchorMax = anchor;
-                printRect.pivot = new Vector2(0.5f, 0.5f);
-                printRect.anchoredPosition = perpendicular * (side * lateralSpacing + smallDrift);
-                printRect.sizeDelta = baseSize * scale;
-                printRect.localRotation = Quaternion.Euler(
-                    0f, 0f, toeAngle + (side * 3.5f) + smallDrift * 0.35f);
-
-                Image image = printObject.GetComponent<Image>();
-                image.sprite = footprintSprite;
-                image.color = footprintColor;
-                image.preserveAspect = true;
-                image.raycastTarget = false;
-            }
-
             return trailRoot;
+        }
+
+        public static void AddFootstep(
+            Transform parent,
+            int index,
+            Vector2 position,
+            Vector2 walkingDirection,
+            float pathProgress,
+            LastGiftSnowFootprintTrailSettings settings)
+        {
+            if (parent == null || settings == null)
+                return;
+
+            if (walkingDirection.sqrMagnitude < 0.0001f)
+                walkingDirection = Vector2.up;
+            walkingDirection.Normalize();
+
+            Vector2 sideAxis = new Vector2(-walkingDirection.y, walkingDirection.x);
+            float side = index % 2 == 0 ? -1f : 1f;
+            float variation = Mathf.Sin((index + 1) * 1.31f) * 0.8f;
+            float scale = Mathf.Lerp(
+                Mathf.Clamp(settings.startScale, 0.35f, 1.5f),
+                Mathf.Clamp(settings.endScale, 0.35f, 1.5f),
+                Mathf.Clamp01(pathProgress));
+            Vector2 size = new Vector2(
+                Mathf.Clamp(settings.footprintSize.x, 8f, 80f),
+                Mathf.Clamp(settings.footprintSize.y, 16f, 120f)) * scale;
+
+            GameObject printObject = new GameObject(
+                "След обуви " + (index + 1).ToString("00"),
+                typeof(RectTransform),
+                typeof(Image));
+            RectTransform printRect = printObject.GetComponent<RectTransform>();
+            printRect.SetParent(parent, false);
+            printRect.anchorMin = new Vector2(0.5f, 0.5f);
+            printRect.anchorMax = new Vector2(0.5f, 0.5f);
+            printRect.pivot = new Vector2(0.5f, 0.5f);
+            printRect.anchoredPosition = position
+                + sideAxis * (side * Mathf.Clamp(settings.lateralSpacing, 0f, 36f) + variation);
+            printRect.sizeDelta = size;
+            printRect.localRotation = Quaternion.Euler(
+                0f,
+                0f,
+                Vector2.SignedAngle(Vector2.up, walkingDirection) + side * 3.5f + variation * 0.35f);
+
+            Image image = printObject.GetComponent<Image>();
+            image.sprite = GetFootprintSprite();
+            image.color = new Color(
+                0.26f, 0.36f, 0.46f, Mathf.Clamp(settings.opacity, 0.05f, 0.6f));
+            image.preserveAspect = true;
+            image.raycastTarget = false;
         }
 
         private static Sprite GetFootprintSprite()
@@ -200,8 +247,7 @@ namespace TheLastGift.UI
                         (edgeDistance + 0.012f) * TextureWidth / 2.8f);
                     float alpha = 196f * sideCoverage * endCoverage;
 
-                    // Fine horizontal tread channels let the snow show through,
-                    // so the shape reads as a sole impression rather than a blob.
+                    // Fine horizontal tread channels let the snow show through.
                     if (IsTreadChannel(v, u, halfWidth))
                         alpha *= 0.24f;
 
@@ -250,11 +296,6 @@ namespace TheLastGift.UI
             }
 
             return false;
-        }
-
-        private static Vector2 ClampAnchor(Vector2 value)
-        {
-            return new Vector2(Mathf.Clamp01(value.x), Mathf.Clamp01(value.y));
         }
 
         private static float Smooth01(float value)
