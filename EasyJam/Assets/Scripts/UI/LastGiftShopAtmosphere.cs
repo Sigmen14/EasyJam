@@ -430,9 +430,9 @@ namespace TheLastGift.UI
         {
             for (int i = 0; i < GarlandBulbCount; i++)
             {
-                float x = i * 40f;
-                float wireY = 478f
-                    - Mathf.Sin(x / BackgroundArtworkWidth * Mathf.PI) * 18f;
+                int x = i * 40;
+                int wireY = 478 - (int)(
+                    18f * Mathf.Sin(x / BackgroundArtworkWidth * Mathf.PI));
                 Vector2 position = new Vector2(
                     x / BackgroundArtworkWidth,
                     (wireY - 5f) / BackgroundArtworkHeight);
@@ -467,14 +467,15 @@ namespace TheLastGift.UI
             AddTreeOrnaments(876f, 95f, 250f, 190f);
         }
 
-        private void AddTreeOrnaments(float centerX, float baseY, float height, float width)
+        private void AddTreeOrnaments(int centerX, int baseY, int height, int width)
         {
             for (int i = 0; i < TreeOrnamentCountPerTree; i++)
             {
-                float y = baseY + height * (0.18f + (i % 4) * 0.16f);
-                float span = width
-                    * (1f - (y - baseY) / height) * 0.42f;
-                float x = centerX + (i % 2 == 0 ? -span : span) * 0.5f;
+                // Use the original integer pixel coordinates from DrawTree.
+                int y = baseY + (int)(height * (0.18f + (i % 4) * 0.16f));
+                int span = (int)(width
+                    * (1f - (float)(y - baseY) / height) * 0.42f);
+                int x = centerX + (i % 2 == 0 ? -span : span) / 2;
 
                 Vector2 pivotAnchor = new Vector2(
                     x / BackgroundArtworkWidth,
@@ -482,6 +483,7 @@ namespace TheLastGift.UI
                 RectTransform pivot = CreateRect(
                     artworkRoot, "Подвес существующей ёлочной игрушки",
                     pivotAnchor, pivotAnchor);
+                pivot.sizeDelta = Vector2.zero;
 
                 Color ornamentColor = TreeOrnamentPalette[i % TreeOrnamentPalette.Length];
                 Vector2 ballOffset = new Vector2(0f, -8f * artworkScaleY);
