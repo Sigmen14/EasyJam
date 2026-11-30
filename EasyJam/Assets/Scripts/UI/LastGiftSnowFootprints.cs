@@ -21,7 +21,7 @@ namespace TheLastGift.UI
         public int printCount = 12;
 
         [Tooltip("Базовый размер одного отпечатка в UI-пикселях до применения перспективы.")]
-        public Vector2 footprintSize = new Vector2(22f, 44f);
+        public Vector2 footprintSize = new Vector2(26f, 52f);
 
         [Min(0f)]
         [Tooltip("Расстояние между левой и правой линией шагов в UI-пикселях.")]
@@ -37,7 +37,7 @@ namespace TheLastGift.UI
 
         [Range(0.05f, 0.6f)]
         [Tooltip("Прозрачность вдавленного следа на снегу.")]
-        public float opacity = 0.3f;
+        public float opacity = 0.45f;
 
         public static LastGiftSnowFootprintTrailSettings CreatePrologueDefaults()
         {
@@ -46,11 +46,11 @@ namespace TheLastGift.UI
                 startAnchor = new Vector2(0.055f, 0.105f),
                 endAnchor = new Vector2(0.61f, 0.16f),
                 printCount = 13,
-                footprintSize = new Vector2(22f, 44f),
-                lateralSpacing = 8f,
-                startScale = 1.02f,
-                endScale = 0.64f,
-                opacity = 0.29f
+                footprintSize = new Vector2(26f, 52f),
+                lateralSpacing = 8.5f,
+                startScale = 1.05f,
+                endScale = 0.72f,
+                opacity = 0.48f
             };
         }
 
@@ -61,11 +61,11 @@ namespace TheLastGift.UI
                 startAnchor = new Vector2(0.50f, 0.18f),
                 endAnchor = new Vector2(0.79f, 0.145f),
                 printCount = 9,
-                footprintSize = new Vector2(17f, 33f),
-                lateralSpacing = 5.5f,
-                startScale = 0.68f,
-                endScale = 0.94f,
-                opacity = 0.3f
+                footprintSize = new Vector2(20f, 39f),
+                lateralSpacing = 6f,
+                startScale = 0.72f,
+                endScale = 0.98f,
+                opacity = 0.43f
             };
         }
 
@@ -76,11 +76,11 @@ namespace TheLastGift.UI
                 startAnchor = new Vector2(0.54f, 0.165f),
                 endAnchor = new Vector2(0.21f, 0.14f),
                 printCount = 10,
-                footprintSize = new Vector2(17f, 34f),
-                lateralSpacing = 6f,
-                startScale = 0.7f,
-                endScale = 0.98f,
-                opacity = 0.29f
+                footprintSize = new Vector2(20f, 40f),
+                lateralSpacing = 6.5f,
+                startScale = 0.74f,
+                endScale = 1.02f,
+                opacity = 0.43f
             };
         }
     }
@@ -136,7 +136,9 @@ namespace TheLastGift.UI
             trailRoot.offsetMax = Vector2.zero;
 
             Sprite footprintSprite = GetFootprintSprite();
-            Color footprintColor = new Color(0.42f, 0.54f, 0.64f, opacity);
+            // A deeper blue-grey keeps the impressions readable on bright snow
+            // even before the intro's translucent title shade fades in.
+            Color footprintColor = new Color(0.26f, 0.36f, 0.46f, opacity);
 
             for (int i = 0; i < count; i++)
             {
