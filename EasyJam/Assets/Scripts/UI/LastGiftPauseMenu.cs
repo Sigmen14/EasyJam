@@ -584,7 +584,7 @@ namespace TheLastGift.UI
 
         private void CreateFullscreenControl(Transform parent)
         {
-            Text fullscreenLabel = ChildLabel(parent, "ПОЛНОЭКРАННЫЙ РЕЖИМ", 18, brown,
+            ChildLabel(parent, "ПОЛНОЭКРАННЫЙ РЕЖИМ", 18, brown,
                 new Vector2(0.14f, 0.195f), new Vector2(0.70f, 0.275f),
                 TextAnchor.MiddleLeft);
 
@@ -594,18 +594,10 @@ namespace TheLastGift.UI
 
             RectTransform toggleRect = toggleObject.GetComponent<RectTransform>();
 
-            // Measure the visible caption so the toggle sits just after the text,
-            // not at the far edge of the caption's much wider layout rectangle.
-            RectTransform parentRect = parent as RectTransform;
-            float parentWidth = parentRect != null ? parentRect.rect.width : 0f;
-            float captionWidth = fullscreenLabel != null ? fullscreenLabel.preferredWidth : 0f;
-            float toggleLeft = parentWidth > 0f
-                ? 0.14f + (captionWidth + 10f) / parentWidth
-                : 0.36f;
-            toggleLeft = Mathf.Clamp(toggleLeft, 0.28f, 0.70f);
-
-            toggleRect.anchorMin = new Vector2(toggleLeft, 0.20f);
-            toggleRect.anchorMax = new Vector2(toggleLeft + 0.08f, 0.275f);
+            // Match the right-hand column used by the language and resolution arrow buttons.
+            // All three settings controls now share the exact same horizontal bounds.
+            toggleRect.anchorMin = new Vector2(0.83f, 0.20f);
+            toggleRect.anchorMax = new Vector2(0.91f, 0.275f);
             toggleRect.offsetMin = Vector2.zero;
             toggleRect.offsetMax = Vector2.zero;
 
