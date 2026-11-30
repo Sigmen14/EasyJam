@@ -78,6 +78,15 @@ namespace TheLastGift.UI
 
                 cat.SetEndingPresentation(false, canvas.transform);
                 Assert(cat.CurrentAnimation == "Quiet", "Bad ending API selects a calm animation.");
+                RectTransform badEndingCatRect = cat.GetComponent<RectTransform>();
+                CanvasGroup badEndingCatGroup = cat.GetComponent<CanvasGroup>();
+                Assert(Vector2.Distance(badEndingCatRect.anchorMin, new Vector2(0.86f, 0.15f)) < 0.001f,
+                    "The cat stays at its intended position in the bad ending.");
+                Assert(Mathf.Approximately(badEndingCatGroup.alpha, 1f),
+                    "The cat remains fully visible in the bad ending.");
+                Assert(typeof(LastGiftShopCatController).GetMethod(
+                    "UpdateBadEnding", BindingFlags.Instance | BindingFlags.NonPublic) == null,
+                    "The old bad-ending walk-off and fade animation is no longer present.");
 
                 cat.RestoreToShop(secondScreen.transform, "Игровой экран");
                 Assert(cat.CurrentAnimation == "Sitting", "Cat can be restored to the shop.");
