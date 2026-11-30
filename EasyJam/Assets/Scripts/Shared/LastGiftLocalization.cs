@@ -633,6 +633,10 @@ namespace TheLastGift.UI
                 "Младший брат души не чает в плюшевых друзьях.", "My little brother absolutely adores plush friends.",
                 "Хочу подарить маме-медсестре тёплый шарф. Она всегда отдаёт мне свой, когда на улице холодно.", "I want to give my mother, who is a nurse, a warm scarf. She always gives me hers when it's cold outside.",
                 "Для мамы нужны золотая бумага, большая золотая лента и открытка «С теплом и любовью!»", "For Mom, use gold paper, a large gold ribbon, and the “With warmth and love!” card."
+                "Перетащи открытку на золотую отметку у крышки.", "Drag the card to the gold marker on the lid.",
+                "ШАГ {0} ИЗ {1}", "STEP {0} OF {1}",
+                "СЕК", "SEC",
+                "ПОСЛЕ СТАРТА", "AFTER START",
             };
 
             for (int i = 0; i + 1 < entries.Length; i += 2)
