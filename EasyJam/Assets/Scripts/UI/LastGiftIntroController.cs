@@ -63,6 +63,7 @@ namespace TheLastGift.UI
         private readonly List<SnowParticle> snowParticles = new List<SnowParticle>();
 
         private float elapsed;
+        private bool doorbellPlayed;
         private bool exiting;
         private bool awaitingStoryAdvance;
         private int storyBeatIndex;
@@ -883,6 +884,13 @@ namespace TheLastGift.UI
             float openDoor = Smooth01((elapsed - 15.8f) / 1.1f);
             doorLeaf.localRotation = Quaternion.Euler(0f, 0f, -58f * openDoor);
 
+            // Ring once as the shop door starts opening for Misha.
+            if (!doorbellPlayed && elapsed >= 15.8f)
+            {
+                doorbellPlayed = true;
+                LastGiftAudioManager.PlaySfx(LastGiftSoundEffect.CustomerDoorbell);
+            }
+
             if (envelope != null)
             {
                 float pulse = 1f + Mathf.Sin(elapsed * 3.4f) * 0.04f;
@@ -1011,12 +1019,13 @@ namespace TheLastGift.UI
             float canvasScaleFactor = GetIntroCanvasScaleFactor(introCanvas, scaler);
             int minimumCanvasSize = Mathf.CeilToInt(25f / canvasScaleFactor);
             int readableFontSize = Mathf.Max(minimumCanvasSize, fontSize);
+            string localizedValue = LastGiftLocalization.Tr(value);
             if (label.font != null)
                 label.font.RequestCharactersInTexture(
-                    "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдеёжзийклмнопрстуфхцчшщъыьэюя" + value,
+                    "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдеёжзийклмнопрстуфхцчшщъыьэюя" + localizedValue,
                     readableFontSize,
                     style);
-            label.text = value;
+            label.text = localizedValue;
             label.fontSize = readableFontSize;
             label.color = color;
             label.alignment = alignment;
@@ -1094,12 +1103,13 @@ namespace TheLastGift.UI
                 : fontSize;
             int readableFontSize = Mathf.Max(minimumCanvasSize, preferredFontSize);
             // Request the complete Russian alphabet, including Ё/ё, before setting the label text.
+            string localizedValue = LastGiftLocalization.Tr(value);
             if (label.font != null)
                 label.font.RequestCharactersInTexture(
-                    "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдеёжзийклмнопрстуфхцчшщъыьэюя" + value,
+                    "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдеёжзийклмнопрстуфхцчшщъыьэюя" + localizedValue,
                     readableFontSize,
                     style);
-            label.text = value;
+            label.text = localizedValue;
             label.fontSize = readableFontSize;
             label.color = color;
             label.alignment = alignment;

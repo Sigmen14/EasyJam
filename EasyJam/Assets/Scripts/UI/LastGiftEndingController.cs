@@ -172,6 +172,14 @@ namespace TheLastGift.UI
         private IEnumerator PlaySequence()
         {
             yield return Fade(overlayGroup, 0f, 1f, 1.0f);
+            if (!skipRequested && goodEnding)
+            {
+                // The boy is already visible as the good-ending shop scene fades in.
+                LastGiftAudioManager.PlaySfx(LastGiftSoundEffect.CustomerDoorbell);
+                if (ui != null)
+                    ui.NotifyShopCatCustomerArrived();
+            }
+
             if (!skipRequested && campaignSummaryGroup != null)
                 yield return ShowCampaignSummary();
 
@@ -618,6 +626,10 @@ namespace TheLastGift.UI
                 yield break;
             shopBoy.gameObject.SetActive(true);
             SetCharacterSmile(shopBoy, true);
+            // Misha enters the shop in the bad-ending story branch.
+            LastGiftAudioManager.PlaySfx(LastGiftSoundEffect.CustomerDoorbell);
+            if (ui != null)
+                ui.NotifyShopCatCustomerArrived();
             float elapsed = 0f;
             const float duration = 1.9f;
             while (elapsed < duration && !skipRequested)
@@ -844,6 +856,14 @@ namespace TheLastGift.UI
                 new Vector2(0.68f, 0.045f));
             CreateText(spacePrompt, "Надпись подсказки пробела", "ПРОБЕЛ — ДАЛЕЕ",
                 21, WarmCream, Vector2.zero, Vector2.one, TextAnchor.MiddleCenter);
+
+            // The bad ending can be skipped directly from its cinematic. The intro
+            // already has its own skip control, so this button is only added here.
+            if (!goodEnding)
+            {
+                skipButton = CreateSkipButton();
+                skipButton.transform.SetAsLastSibling();
+            }
 
             // Keep the ending presenter on its own UI root. The progression object
             // already owns the campaign dialogue presenter, and the animator disallows
@@ -1458,7 +1478,7 @@ namespace TheLastGift.UI
         private void SetCaption(string message)
         {
             if (captionText != null)
-                captionText.text = message;
+                captionText.text = LastGiftLocalization.Tr(message);
         }
 
         private IEnumerator WaitForCaption(string speaker, string message)
@@ -1939,7 +1959,7 @@ namespace TheLastGift.UI
             RectTransform rect = CreateRect(parent, objectName, min, max);
             Text text = rect.gameObject.AddComponent<Text>();
             text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            text.text = value;
+            text.text = LastGiftLocalization.Tr(value);
             float canvasScaleFactor = GetEndingCanvasScaleFactor();
             int minimumCanvasSize = Mathf.CeilToInt(25f / canvasScaleFactor);
             int readableFontSize = Mathf.Max(minimumCanvasSize, Mathf.Max(25, fontSize));
