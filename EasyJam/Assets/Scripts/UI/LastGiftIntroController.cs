@@ -57,10 +57,12 @@ namespace TheLastGift.UI
         private Image fadeCurtain;
         private Sprite whiteSprite;
         private Sprite softCircleSprite;
+        private Sprite characterCircleSprite;
         private Sprite neckSprite;
         private Sprite pineTriangleSprite;
         private Texture2D whiteTexture;
         private Texture2D softCircleTexture;
+        private Texture2D characterCircleTexture;
         private Texture2D neckTexture;
         private Texture2D pineTriangleTexture;
         private Font introFont;
@@ -208,6 +210,8 @@ namespace TheLastGift.UI
                 Destroy(whiteSprite);
             if (softCircleSprite != null)
                 Destroy(softCircleSprite);
+            if (characterCircleSprite != null)
+                Destroy(characterCircleSprite);
             if (neckSprite != null)
                 Destroy(neckSprite);
             if (pineTriangleSprite != null)
@@ -216,6 +220,8 @@ namespace TheLastGift.UI
                 Destroy(whiteTexture);
             if (softCircleTexture != null)
                 Destroy(softCircleTexture);
+            if (characterCircleTexture != null)
+                Destroy(characterCircleTexture);
             if (neckTexture != null)
                 Destroy(neckTexture);
             if (pineTriangleTexture != null)
@@ -259,6 +265,7 @@ namespace TheLastGift.UI
                 new Vector2(0.5f, 0.5f),
                 100f);
 
+            CreateCharacterCircleSprite();
             CreateNaturalNeckSprite();
 
 
@@ -292,6 +299,39 @@ namespace TheLastGift.UI
                 new Vector2(0.5f, 0.5f),
                 100f);
         }
+        private void CreateCharacterCircleSprite()
+        {
+            const int size = 64;
+            const float radius = size * 0.5f - 1f;
+
+            characterCircleTexture = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            characterCircleTexture.name = "Last Gift Intro — crisp character circle";
+            characterCircleTexture.filterMode = FilterMode.Bilinear;
+            characterCircleTexture.wrapMode = TextureWrapMode.Clamp;
+
+            Color32[] pixels = new Color32[size * size];
+            Vector2 center = new Vector2((size - 1) * 0.5f, (size - 1) * 0.5f);
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    float distance = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), center);
+                    // Only a one-pixel antialiased rim: the face itself remains fully solid.
+                    float alpha = Mathf.Clamp01(radius + 0.5f - distance);
+                    pixels[y * size + x] = new Color32(
+                        255, 255, 255, (byte)Mathf.RoundToInt(alpha * 255f));
+                }
+            }
+
+            characterCircleTexture.SetPixels32(pixels);
+            characterCircleTexture.Apply(false, true);
+            characterCircleSprite = Sprite.Create(
+                characterCircleTexture,
+                new Rect(0f, 0f, size, size),
+                new Vector2(0.5f, 0.5f),
+                100f);
+        }
+
         private void CreateNaturalNeckSprite()
         {
             const int size = 64;
@@ -691,14 +731,14 @@ namespace TheLastGift.UI
 
             // Tapered skin shape sits partly behind the head and torso, so it reads as a neck
             // rather than a separate geometric block.
-            AddImage(worldRoot, "Shopkeeper neck", new Vector2(-330f, 69f),
-                new Vector2(22f, 34f), skin, neckSprite);
+            AddImage(worldRoot, "Shopkeeper neck", new Vector2(-330f, 63f),
+                new Vector2(22f, 42f), skin, neckSprite);
             AddImage(worldRoot, "Shopkeeper head", new Vector2(-330f, 118f), new Vector2(84f, 84f),
-                skin, softCircleSprite);
+                skin, characterCircleSprite);
             AddImage(worldRoot, "Shopkeeper hair", new Vector2(-330f, 154f), new Vector2(91f, 44f),
-                new Color32(72, 50, 41, 255), softCircleSprite);
+                new Color32(72, 50, 41, 255), characterCircleSprite);
             AddImage(worldRoot, "Shopkeeper face", new Vector2(-330f, 106f), new Vector2(68f, 56f),
-                skin, softCircleSprite);
+                skin, characterCircleSprite);
             AddImage(worldRoot, "Shopkeeper left eye", new Vector2(-347f, 112f), new Vector2(6f, 6f),
                 new Color32(61, 46, 39, 255), softCircleSprite);
             AddImage(worldRoot, "Shopkeeper right eye", new Vector2(-318f, 112f), new Vector2(6f, 6f),
@@ -729,10 +769,10 @@ namespace TheLastGift.UI
                 new Color32(169, 54, 49, 255));
             AddImage(boyRoot, "Boy scarf tail", new Vector2(23f, 8f), new Vector2(20f, 58f),
                 new Color32(169, 54, 49, 255));
-            AddImage(boyRoot, "Boy neck", new Vector2(0f, 57f), new Vector2(22f, 40f), skin, neckSprite);
-            AddImage(boyRoot, "Boy face", new Vector2(0f, 102f), new Vector2(69f, 75f), skin, softCircleSprite);
+            AddImage(boyRoot, "Boy neck", new Vector2(0f, 61f), new Vector2(22f, 42f), skin, neckSprite);
+            AddImage(boyRoot, "Boy face", new Vector2(0f, 102f), new Vector2(69f, 75f), skin, characterCircleSprite);
             AddImage(boyRoot, "Boy hair", new Vector2(0f, 132f), new Vector2(77f, 35f),
-                new Color32(91, 62, 47, 255), softCircleSprite);
+                new Color32(91, 62, 47, 255), characterCircleSprite);
 
             // Clear, high-contrast facial features remain readable at the final camera scale.
             AddImage(boyRoot, "Boy left cheek", new Vector2(-23f, 87f), new Vector2(12f, 8f),
