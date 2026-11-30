@@ -466,7 +466,7 @@ namespace TheLastGift.UI
 
         private void UpdateBowMischief()
         {
-            float wave = (Mathf.Sin(mischiefElapsed * 3.05f) + 1f) * 0.5f;
+            float wave = (1f - Mathf.Cos(mischiefElapsed * 3.05f)) * 0.5f;
             float hop = Mathf.Abs(Mathf.Sin(mischiefElapsed * 6.3f)) * 5.5f;
             Vector2 runningPosition = new Vector2(Mathf.Lerp(-56f, 55f, wave), -43f + hop);
             float catchBlend = Mathf.SmoothStep(0f, 1f,
