@@ -139,7 +139,7 @@ namespace TheLastGift.UI
 
             ApplyPaperColors(paperColor);
             ApplyRibbonColorsAndStyle(ribbonColor, ribbonStyle);
-            postcardFullMessage = cardText ?? string.Empty;
+            postcardFullMessage = LastGiftLocalization.Tr(cardText ?? string.Empty);
 
             if (postcardMessage != null && stage != AnimationStage.Postcard)
                 postcardMessage.text = postcardFullMessage;
@@ -395,7 +395,7 @@ namespace TheLastGift.UI
             AddText(postcard, "Печать на открытке", "✦", 12,
                 new Color32(159, 52, 48, 255),
                 new Vector2(0.76f, 0.06f), new Vector2(0.94f, 0.38f));
-            postcardFullMessage = cardText ?? string.Empty;
+            postcardFullMessage = LastGiftLocalization.Tr(cardText ?? string.Empty);
             if (postcardMessage != null)
                 postcardMessage.text = postcardFullMessage;
         }
@@ -654,7 +654,7 @@ namespace TheLastGift.UI
 
             Text text = item.GetComponent<Text>();
             text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            text.text = value;
+            text.text = LastGiftLocalization.Tr(value);
             text.fontSize = fontSize;
             text.fontStyle = FontStyle.Bold;
             text.alignment = TextAnchor.MiddleCenter;
