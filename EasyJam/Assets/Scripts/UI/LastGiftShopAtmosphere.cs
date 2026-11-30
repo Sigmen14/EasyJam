@@ -90,6 +90,7 @@ namespace TheLastGift.UI
         private RectTransform artworkRoot;
         private RectTransform windowArea;
         private RectTransform bellPivot;
+        private bool bellEnabledForCurrentScreen = true;
 
         private float artworkScaleX = 1f;
         private float artworkScaleY = 1f;
@@ -201,12 +202,12 @@ namespace TheLastGift.UI
         }
 
         /// <summary>Reattaches the existing timeline to the background of a newly built UI screen.</summary>
-        public static void AttachToScreen(Transform screenRoot)
+        public static void AttachToScreen(Transform screenRoot, bool showBell = true)
         {
             if (screenRoot == null)
                 return;
 
-            Instance.Attach(screenRoot);
+            Instance.Attach(screenRoot, showBell);
         }
 
         private void CreateRuntimeSprites()
@@ -270,9 +271,10 @@ namespace TheLastGift.UI
                 new Vector2(0.5f, 0.5f), 100f);
         }
 
-        private void Attach(Transform screenRoot)
+        private void Attach(Transform screenRoot, bool showBell)
         {
-            if (effectsRoot != null && effectsRoot.parent == screenRoot)
+            if (effectsRoot != null && effectsRoot.parent == screenRoot
+                && bellEnabledForCurrentScreen == showBell)
                 return;
 
             if (effectsRoot != null)
@@ -292,6 +294,7 @@ namespace TheLastGift.UI
             windowTint = null;
             windowArea = null;
             bellPivot = null;
+            bellEnabledForCurrentScreen = showBell;
             fireplaceGlow = null;
             flameOuter = null;
             flameInner = null;
@@ -355,7 +358,8 @@ namespace TheLastGift.UI
             BuildGarland();
             BuildTreeOrnaments();
             BuildSnow();
-            BuildBell();
+            if (showBell)
+                BuildBell();
         }
 
         private void AddHouseLight(Vector2 position, Color color)
