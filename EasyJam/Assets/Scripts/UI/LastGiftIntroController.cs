@@ -50,6 +50,7 @@ namespace TheLastGift.UI
         private Vector2 titleCardBasePosition;
         private RectTransform worldRoot;
         private RectTransform boyRoot;
+        private LastGiftSnowFootprintTrail boyFootprintTrail;
         private RectTransform shopkeeperArm;
         private RectTransform doorLeaf;
         private RectTransform houseRoofPrefab;
@@ -571,9 +572,12 @@ namespace TheLastGift.UI
                     new Color32(31, 82, 57, 255));
             }
 
-            // The prints sit on the foreground snow, below the boy's animated layer.
-            LastGiftSnowFootprints.CreateTrail(
-                worldRoot, "Следы обуви на снегу — пролог", footprintTrailSettings);
+            // Create an empty layer under Misha. Impressions are added only after
+            // his boots have actually moved across the snow.
+            RectTransform footprintRoot = LastGiftSnowFootprints.CreateTrailRoot(
+                worldRoot, "Следы, которые Миша оставляет на снегу — пролог");
+            boyFootprintTrail = new LastGiftSnowFootprintTrail(
+                footprintRoot, footprintTrailSettings);
 
             BuildBoy();
         }
@@ -913,6 +917,17 @@ namespace TheLastGift.UI
 
             float visible = Smooth01((elapsed - 11.9f) / 0.65f);
             boyGroup.alpha = visible * (1f - Smooth01((elapsed - 17.0f) / 0.9f));
+
+            // Sample the boot position only while Misha is visible and moving.
+            // Each new imprint is created behind him after he travels one step.
+            if (boyFootprintTrail != null && visible >= 0.6f
+                && arrival > 0.01f && arrival < 0.995f)
+            {
+                Vector2 bootGroundPosition = new Vector2(
+                    boyRoot.anchoredPosition.x,
+                    -248f - 96f);
+                boyFootprintTrail.RecordPosition(bootGroundPosition, arrival);
+            }
             float openDoor = Smooth01((elapsed - 15.8f) / 1.1f);
             doorLeaf.localRotation = Quaternion.Euler(0f, 0f, -58f * openDoor);
 
