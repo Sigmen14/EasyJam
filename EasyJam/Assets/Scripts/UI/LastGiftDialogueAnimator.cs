@@ -1318,8 +1318,9 @@ namespace TheLastGift.UI
             {
                 for (int x = 0; x < size; x++)
                 {
-                    float distance = Vector2.Distance(new Vector2(x, y), center) / radius;
-                    float alpha = Mathf.Clamp01((1f - distance) * 5f);
+                    float distance = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), center);
+                    // Keep portrait faces crisp; only antialias the outermost pixel.
+                    float alpha = Mathf.Clamp01(radius + 0.5f - distance);
                     pixels[y * size + x] = new Color32(255, 255, 255,
                         (byte)Mathf.RoundToInt(alpha * 255f));
                 }
