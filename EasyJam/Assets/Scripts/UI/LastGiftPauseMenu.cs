@@ -594,10 +594,10 @@ namespace TheLastGift.UI
 
             RectTransform toggleRect = toggleObject.GetComponent<RectTransform>();
 
-            // Match the right-hand column used by the language and resolution arrow buttons.
+            // Match the left-hand column used by the language and resolution arrow buttons.
             // All three settings controls now share the exact same horizontal bounds.
-            toggleRect.anchorMin = new Vector2(0.83f, 0.20f);
-            toggleRect.anchorMax = new Vector2(0.91f, 0.275f);
+            toggleRect.anchorMin = new Vector2(0.47f, 0.20f);
+            toggleRect.anchorMax = new Vector2(0.55f, 0.275f);
             toggleRect.offsetMin = Vector2.zero;
             toggleRect.offsetMax = Vector2.zero;
 
