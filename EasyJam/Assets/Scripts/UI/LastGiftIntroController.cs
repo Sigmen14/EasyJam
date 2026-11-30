@@ -35,6 +35,10 @@ namespace TheLastGift.UI
         };
 
         private static LastGiftIntroController activeIntro;
+        // AddComponent invokes Awake immediately, so the Inspector-authored trail settings
+        // are staged here before the intro controller builds its world.
+        private static LastGiftSnowFootprintTrailSettings pendingFootprintTrailSettings;
+        private LastGiftSnowFootprintTrailSettings footprintTrailSettings;
         private Action completionCallback;
         private bool hasCompleted;
 
@@ -92,24 +96,49 @@ namespace TheLastGift.UI
         /// </summary>
         public static bool TryPlay(Action onCompleted, RectTransform houseRoofPrefab)
         {
+            return TryPlay(onCompleted, houseRoofPrefab,
+                LastGiftSnowFootprintTrailSettings.CreatePrologueDefaults());
+        }
+
+        public static bool TryPlay(
+            Action onCompleted,
+            RectTransform houseRoofPrefab,
+            LastGiftSnowFootprintTrailSettings trailSettings)
+        {
             if (activeIntro != null)
                 return false;
 
             GameObject introObject = new GameObject("The Last Gift — Christmas Eve Intro");
-            LastGiftIntroController intro = introObject.AddComponent<LastGiftIntroController>();
+            pendingFootprintTrailSettings = trailSettings
+                ?? LastGiftSnowFootprintTrailSettings.CreatePrologueDefaults();
+
+            LastGiftIntroController intro;
+            try
+            {
+                // Awake builds the complete intro composition immediately and reads
+                // the staged Inspector settings above.
+                intro = introObject.AddComponent<LastGiftIntroController>();
+            }
+            finally
+            {
+                pendingFootprintTrailSettings = null;
+            }
+
             intro.completionCallback = onCompleted;
             intro.houseRoofPrefab = houseRoofPrefab;
             activeIntro = intro;
 
-            // AddComponent invokes Awake immediately, before the serialized prefab
-            // reference can be assigned. Create the roof now that the scene graph
-            // and its Canvas have been built and the prefab reference is available.
+            // The roof prefab must be assigned after AddComponent/Awake because the
+            // source scene hierarchy is created before this callback can set it.
             intro.BuildHouseRoof();
             return true;
         }
 
         private void Awake()
         {
+            footprintTrailSettings = pendingFootprintTrailSettings
+                ?? LastGiftSnowFootprintTrailSettings.CreatePrologueDefaults();
+
             CreateSprites();
             CreateCanvas();
             BuildTownAndShop();
@@ -541,6 +570,10 @@ namespace TheLastGift.UI
                 AddImage(worldRoot, "Facade garland leaf", new Vector2(x, 245f), new Vector2(70f, 13f),
                     new Color32(31, 82, 57, 255));
             }
+
+            // The prints sit on the foreground snow, below the boy's animated layer.
+            LastGiftSnowFootprints.CreateTrail(
+                worldRoot, "Следы обуви на снегу — пролог", footprintTrailSettings);
 
             BuildBoy();
         }
