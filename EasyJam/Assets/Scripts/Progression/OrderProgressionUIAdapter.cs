@@ -598,6 +598,9 @@ public sealed class OrderProgressionUIAdapter : MonoBehaviour
         if (ending == null)
             ending = gameObject.AddComponent<LastGiftEndingController>();
 
-        ending.Play(ui, summary, goodEnding);
+        LastGiftSnowFootprintTrailSettings trailSettings = ui == null
+            ? null
+            : (goodEnding ? ui.GoodEndingSnowFootprints : ui.BadEndingSnowFootprints);
+        ending.Play(ui, summary, goodEnding, trailSettings);
     }
 }

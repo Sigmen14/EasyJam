@@ -30,6 +30,7 @@ namespace TheLastGift.UI
         }
 
         private readonly List<SnowParticle> snowParticles = new List<SnowParticle>();
+        private LastGiftSnowFootprintTrailSettings footprintTrailSettings;
         private readonly System.Random random = new System.Random(2412);
         private readonly List<Image> badGarlandLights = new List<Image>();
 
@@ -89,12 +90,24 @@ namespace TheLastGift.UI
         /// <summary>Starts one of the two campaign endings after the shared recap.</summary>
         public void Play(LastGiftUIController uiController, GameSummaryData summary, bool showGoodEnding)
         {
+            Play(uiController, summary, showGoodEnding, null);
+        }
+
+        public void Play(
+            LastGiftUIController uiController,
+            GameSummaryData summary,
+            bool showGoodEnding,
+            LastGiftSnowFootprintTrailSettings trailSettings)
+        {
             if (overlayRoot != null || uiController == null)
                 return;
 
             ui = uiController;
             campaignSummary = summary;
             goodEnding = showGoodEnding;
+            footprintTrailSettings = trailSettings ?? (goodEnding
+                ? LastGiftSnowFootprintTrailSettings.CreateGoodEndingDefaults()
+                : LastGiftSnowFootprintTrailSettings.CreateBadEndingDefaults());
             LastGiftShopAtmosphere.ApplyEndingMood(showGoodEnding);
             LastGiftAudioManager.PlayMusic(LastGiftMusicTheme.Ending, 1.8f);
             canvas = ui.GetComponentInChildren<Canvas>(true);
@@ -283,6 +296,10 @@ namespace TheLastGift.UI
             streetBackground = streetImage.rectTransform;
             streetBackground.localScale = Vector3.one;
 
+            // This trail follows Misha's route from the shop toward his mother.
+            LastGiftSnowFootprints.CreateTrail(
+                streetGroup, "Следы Миши к маме — хорошая концовка", footprintTrailSettings);
+
             RectTransform warmPool = CreateCenteredRect(streetGroup, "Тёплый свет фонаря",
                 new Vector2(0.86f, 0.42f), new Vector2(360f, 360f));
             AddImage(warmPool, "Золотое сияние фонаря", circleSprite,
@@ -377,6 +394,10 @@ namespace TheLastGift.UI
                 streetSprite, Color.white, true);
             streetBackground = streetImage.rectTransform;
             streetBackground.localScale = Vector3.one * 1.06f;
+
+            // The alternate ending leaves a separate trail away from the shop.
+            LastGiftSnowFootprints.CreateTrail(
+                streetGroup, "Следы Миши от лавки — вторая концовка", footprintTrailSettings);
 
             // A real hanging plaque is mounted directly above the shop door,
             // not over the window. Its wooden frame and inset face are separate shapes.

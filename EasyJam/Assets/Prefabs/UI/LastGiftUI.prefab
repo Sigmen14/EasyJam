@@ -52,6 +52,33 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier:
   prologueHouseRoofPrefab: {fileID: 9010000000000000002}
+  prologueSnowFootprints:
+    startAnchor: {x: 0.055, y: 0.105}
+    endAnchor: {x: 0.61, y: 0.16}
+    printCount: 13
+    footprintSize: {x: 22, y: 44}
+    lateralSpacing: 8
+    startScale: 1.02
+    endScale: 0.64
+    opacity: 0.29
+  goodEndingSnowFootprints:
+    startAnchor: {x: 0.5, y: 0.18}
+    endAnchor: {x: 0.79, y: 0.145}
+    printCount: 9
+    footprintSize: {x: 17, y: 33}
+    lateralSpacing: 5.5
+    startScale: 0.68
+    endScale: 0.94
+    opacity: 0.3
+  badEndingSnowFootprints:
+    startAnchor: {x: 0.54, y: 0.165}
+    endAnchor: {x: 0.21, y: 0.14}
+    printCount: 10
+    footprintSize: {x: 17, y: 34}
+    lateralSpacing: 6
+    startScale: 0.7
+    endScale: 0.98
+    opacity: 0.29
 --- !u!114 &8012345678912345678
 MonoBehaviour:
   m_ObjectHideFlags: 0
