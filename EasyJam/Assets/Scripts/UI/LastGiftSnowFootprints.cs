@@ -83,6 +83,7 @@ namespace TheLastGift.UI
         private readonly LastGiftSnowFootprintTrailSettings settings;
         private Vector2 previousPosition;
         private float distanceUntilNextPrint;
+        private float previousProgress;
         private int printIndex;
         private bool hasPreviousPosition;
 
@@ -103,6 +104,7 @@ namespace TheLastGift.UI
             if (!hasPreviousPosition)
             {
                 previousPosition = currentPosition;
+                previousProgress = Mathf.Clamp01(pathProgress);
                 hasPreviousPosition = true;
                 return;
             }
@@ -121,12 +123,14 @@ namespace TheLastGift.UI
                 consumedDistance += distanceUntilNextPrint;
                 Vector2 printPosition = previousPosition + direction * consumedDistance;
                 float segmentProgress = Mathf.Clamp01(consumedDistance / segmentLength);
+                float printProgress = Mathf.Lerp(
+                    previousProgress, Mathf.Clamp01(pathProgress), segmentProgress);
                 LastGiftSnowFootprints.AddFootstep(
                     root,
                     printIndex,
                     printPosition,
                     direction,
-                    Mathf.Lerp(0f, 1f, Mathf.Clamp01(pathProgress - (1f - segmentProgress) * 0.04f)),
+                    printProgress,
                     settings);
 
                 printIndex++;
@@ -135,6 +139,7 @@ namespace TheLastGift.UI
 
             distanceUntilNextPrint -= segmentLength - consumedDistance;
             previousPosition = currentPosition;
+            previousProgress = Mathf.Clamp01(pathProgress);
         }
     }
 
