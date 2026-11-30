@@ -29,6 +29,14 @@ namespace TheLastGift.UI
             Quiet
         }
 
+        private enum MischiefAction
+        {
+            None,
+            StealRibbon,
+            ChaseBow,
+            TapOrnament
+        }
+
         private enum EndingMode
         {
             None,
@@ -43,6 +51,11 @@ namespace TheLastGift.UI
         private CanvasGroup rootGroup;
         private Image hitTarget;
         private CanvasGroup napBoxGroup;
+        private RectTransform mischiefPropsRect;
+        private CanvasGroup mischiefPropsGroup;
+        private RectTransform looseRibbonRect;
+        private RectTransform littleBowRect;
+        private RectTransform hangingOrnamentRect;
         private RectTransform bodyRect;
         private RectTransform headRect;
         private RectTransform tailRect;
@@ -59,6 +72,12 @@ namespace TheLastGift.UI
 
         private CatPose pose = CatPose.Sitting;
         private EndingMode endingMode;
+        private MischiefAction mischiefAction;
+        private float mischiefElapsed;
+        private float mischiefDuration;
+        private float mischiefCooldown = 42f;
+        private bool mischiefAllowedOnCurrentScreen;
+        private bool mischiefPaused;
         private float clock;
         private float idleTimer = 7f;
         private float poseLockTimer;
@@ -79,8 +98,26 @@ namespace TheLastGift.UI
         private float washingPawBaseAngle;
         private float eyeOpenScale = 1f;
 
+        private static readonly Vector2 LooseRibbonRestPosition = new Vector2(-62f, -49f);
+        private static readonly Vector2 LittleBowRestPosition = new Vector2(-62f, -25f);
+        private static readonly Vector2 HangingOrnamentRestPosition = new Vector2(-70f, 57f);
+
         public string CurrentAnimation => pose.ToString();
+        public string CurrentMischiefAction => mischiefAction.ToString();
         public bool IsInitialized => initialized;
+        public bool CanPlayMischief => initialized && mischiefAllowedOnCurrentScreen
+            && !mischiefPaused && endingMode == EndingMode.None;
+        public bool HasMischiefDecorations => mischiefPropsRect != null
+            && looseRibbonRect != null && littleBowRect != null && hangingOrnamentRect != null;
+        public bool AreMischiefDecorationsAtRest =>
+            looseRibbonRect == null || littleBowRect == null || hangingOrnamentRect == null
+                ? false
+                : Vector2.Distance(looseRibbonRect.anchoredPosition, LooseRibbonRestPosition) < 0.1f
+                    && Vector2.Distance(littleBowRect.anchoredPosition, LittleBowRestPosition) < 0.1f
+                    && Vector3.Distance(littleBowRect.localScale, Vector3.one) < 0.001f
+                    && Quaternion.Angle(looseRibbonRect.localRotation, Quaternion.identity) < 0.1f
+                    && Quaternion.Angle(littleBowRect.localRotation, Quaternion.identity) < 0.1f
+                    && Quaternion.Angle(hangingOrnamentRect.localRotation, Quaternion.identity) < 0.1f;
 
         /// <summary>Builds the original transparent sprite parts once for this cat instance.</summary>
         public void Initialize()
@@ -101,6 +138,7 @@ namespace TheLastGift.UI
             squareSprite = CreateSquareSprite();
             triangleSprite = CreateTriangleSprite();
             tailSprite = CreateTailSprite();
+            mischiefCooldown = Random.Range(34f, 48f);
 
             BuildCatRig();
             purrClip = CreatePurrClip();
@@ -122,6 +160,12 @@ namespace TheLastGift.UI
                 return;
 
             endingMode = EndingMode.None;
+            mischiefAllowedOnCurrentScreen = screenName == "Главное меню"
+                || screenName == "Игровой экран";
+            if (!mischiefAllowedOnCurrentScreen)
+                CancelMischief(true);
+            SetMischiefPropsVisible(CanPlayMischief);
+
             hitTarget.raycastTarget = true;
             rootGroup.alpha = 1f;
             rootGroup.interactable = true;
@@ -166,12 +210,14 @@ namespace TheLastGift.UI
         /// <summary>Customer arrival: the cat looks up and turns its ears toward the door.</summary>
         public void ReactToCustomerArrival()
         {
+            CancelMischief(false);
             SetPose(CatPose.Alert, 2.3f, true);
         }
 
         /// <summary>Completed gifts attract the cat; perfect work gets a brief happy tail flick.</summary>
         public void ReactToCompletedOrder(bool particularlyGood)
         {
+            CancelMischief(false);
             SetPose(particularlyGood ? CatPose.Happy : CatPose.Interested,
                 particularlyGood ? 2.5f : 1.9f, true);
         }
@@ -194,6 +240,9 @@ namespace TheLastGift.UI
             if (endingParent == null)
                 return;
 
+            mischiefAllowedOnCurrentScreen = false;
+            CancelMischief(true);
+            SetMischiefPropsVisible(false);
             endingMode = goodEnding ? EndingMode.Good : EndingMode.Bad;
             hitTarget.raycastTarget = false;
             rootGroup.interactable = false;
@@ -223,6 +272,7 @@ namespace TheLastGift.UI
         /// <summary>Returns the character from an ending overlay before that overlay is destroyed.</summary>
         public void RestoreToShop(Transform screenRoot, string screenName)
         {
+            CancelMischief(false);
             endingMode = EndingMode.None;
             if (screenRoot != null)
                 SetScreenRoot(screenRoot, screenName);
@@ -237,10 +287,26 @@ namespace TheLastGift.UI
                 || Time.unscaledTime < petCooldownUntil)
                 return;
 
+            CancelMischief(false);
             petCooldownUntil = Time.unscaledTime + 1.35f;
             SetPose(CatPose.Petted, 1.8f, true);
             if (purrClip != null)
                 LastGiftAudioManager.PlaySfx(purrClip);
+        }
+
+        /// <summary>
+        /// Temporarily pauses the decorative idle interactions while the additive
+        /// 4x4 packing puzzle is open. It never pauses customer or order logic.
+        /// </summary>
+        public void SetMischiefPaused(bool paused)
+        {
+            mischiefPaused = paused;
+            if (paused)
+                CancelMischief(true);
+            else if (mischiefAllowedOnCurrentScreen)
+                mischiefCooldown = Mathf.Max(mischiefCooldown, Random.Range(20f, 30f));
+
+            SetMischiefPropsVisible(CanPlayMischief);
         }
 
         private void Update()
@@ -264,15 +330,35 @@ namespace TheLastGift.UI
 
         private void UpdateIdleSchedule(float delta)
         {
+            if (mischiefAction != MischiefAction.None)
+            {
+                UpdateMischief(delta);
+                return;
+            }
+
+            if (mischiefPaused)
+                return;
+
             if (poseLockTimer > 0f)
             {
                 poseLockTimer -= delta;
                 return;
             }
 
+            if (CanPlayMischief)
+                mischiefCooldown = Mathf.Max(0f, mischiefCooldown - delta);
+
             idleTimer -= delta;
             if (idleTimer > 0f)
                 return;
+
+            // Start a rare prop interaction only after the cat has returned to a calm sit.
+            // Long cooldowns and the screen allowlist keep these moments occasional.
+            if (CanPlayMischief && mischiefCooldown <= 0f && pose == CatPose.Sitting)
+            {
+                StartMischief((MischiefAction)Random.Range(1, 4));
+                return;
+            }
 
             float roll = Random.value;
             if (roll < 0.18f)
@@ -289,6 +375,201 @@ namespace TheLastGift.UI
             // Very occasional soft purr; it is deliberately not a constant loop.
             if (roll > 0.91f && purrClip != null)
                 LastGiftAudioManager.PlaySfx(purrClip);
+        }
+
+
+        private void StartMischief(MischiefAction action)
+        {
+            if (!CanPlayMischief || action == MischiefAction.None)
+                return;
+
+            mischiefAction = action;
+            mischiefElapsed = 0f;
+
+            switch (action)
+            {
+                case MischiefAction.StealRibbon:
+                    mischiefDuration = 5.6f;
+                    SetPose(CatPose.Interested, mischiefDuration, false);
+                    break;
+
+                case MischiefAction.ChaseBow:
+                    mischiefDuration = 6.4f;
+                    SetPose(CatPose.Alert, mischiefDuration, false);
+                    break;
+
+                case MischiefAction.TapOrnament:
+                    mischiefDuration = 5.8f;
+                    SetPose(CatPose.Alert, mischiefDuration, false);
+                    break;
+
+                default:
+                    mischiefAction = MischiefAction.None;
+                    return;
+            }
+        }
+
+        private void UpdateMischief(float delta)
+        {
+            if (mischiefAction == MischiefAction.None)
+                return;
+
+            mischiefElapsed += delta;
+
+            switch (mischiefAction)
+            {
+                case MischiefAction.StealRibbon:
+                    UpdateRibbonMischief();
+                    break;
+
+                case MischiefAction.ChaseBow:
+                    UpdateBowMischief();
+                    break;
+
+                case MischiefAction.TapOrnament:
+                    UpdateOrnamentMischief(delta);
+                    break;
+            }
+
+            if (mischiefElapsed >= mischiefDuration)
+                FinishMischief();
+        }
+
+        private void UpdateRibbonMischief()
+        {
+            float reach = Mathf.SmoothStep(0f, 1f, mischiefElapsed / 0.9f);
+            float grab = Mathf.SmoothStep(0f, 1f, (mischiefElapsed - 0.65f) / 0.85f);
+            float release = Mathf.SmoothStep(0f, 1f,
+                (mischiefElapsed - (mischiefDuration - 0.8f)) / 0.8f);
+            float playTime = Mathf.Max(0f, mischiefElapsed - 1.5f);
+
+            bodyTargetPosition = Vector2.Lerp(new Vector2(-3f, -23f),
+                new Vector2(-9f, -22f), reach);
+            bodyTargetScale = new Vector3(1.04f, 0.96f, 1f);
+            headTargetPosition = Vector2.Lerp(new Vector2(34f, 33f),
+                new Vector2(1f, 23f), reach);
+            headTargetAngle = Mathf.Lerp(12f, -16f, reach);
+            washingPawTargetPosition = Vector2.Lerp(new Vector2(40f, -55f),
+                new Vector2(-26f, -43f), reach);
+            washingPawBaseAngle = Mathf.Lerp(-5f, 31f, reach);
+            tailBaseAngle = -8f + Mathf.Sin(playTime * 4f) * 5f;
+
+            Vector2 pulledPosition = Vector2.Lerp(LooseRibbonRestPosition,
+                new Vector2(-27f, -42f), grab);
+            Vector2 playfulWiggle = new Vector2(
+                Mathf.Sin(playTime * 7.5f) * 3.5f,
+                Mathf.Sin(playTime * 11f) * 2.2f);
+            looseRibbonRect.anchoredPosition = Vector2.Lerp(
+                pulledPosition + playfulWiggle, LooseRibbonRestPosition, release);
+            float ribbonAngle = -12f + Mathf.Sin(playTime * 8f) * 27f;
+            looseRibbonRect.localRotation = Quaternion.Euler(0f, 0f,
+                Mathf.LerpAngle(-12f, ribbonAngle, grab) * (1f - release));
+        }
+
+        private void UpdateBowMischief()
+        {
+            float wave = (1f - Mathf.Cos(mischiefElapsed * 3.05f)) * 0.5f;
+            float hop = Mathf.Abs(Mathf.Sin(mischiefElapsed * 6.3f)) * 5.5f;
+            Vector2 runningPosition = new Vector2(Mathf.Lerp(-56f, 55f, wave), -43f + hop);
+            float catchBlend = Mathf.SmoothStep(0f, 1f,
+                (mischiefElapsed - (mischiefDuration - 1.55f)) / 1.15f);
+            Vector2 caughtPosition = Vector2.Lerp(runningPosition,
+                new Vector2(35f, -43f), catchBlend);
+            float returnBlend = Mathf.SmoothStep(0f, 1f,
+                (mischiefElapsed - (mischiefDuration - 0.48f)) / 0.48f);
+            littleBowRect.anchoredPosition = Vector2.Lerp(
+                caughtPosition, LittleBowRestPosition, returnBlend);
+            float bowAngle = Mathf.Sin(mischiefElapsed * 8f) * 22f;
+            littleBowRect.localRotation = Quaternion.Euler(0f, 0f, bowAngle * (1f - returnBlend));
+
+            float look = Mathf.Clamp01((runningPosition.x + 56f) / 111f);
+            bodyTargetPosition = new Vector2(-3f + (look - 0.5f) * 13f, -23f);
+            bodyTargetScale = Vector3.one;
+            headTargetPosition = new Vector2(14f + runningPosition.x * 0.21f,
+                32f + hop * 0.25f);
+            headTargetAngle = Mathf.Lerp(-15f, 15f, look);
+            washingPawTargetPosition = new Vector2(
+                Mathf.Clamp(8f + runningPosition.x * 0.55f, -22f, 53f),
+                -51f + hop * 0.5f);
+            washingPawBaseAngle = Mathf.Lerp(16f, -22f, look);
+            tailBaseAngle = 19f + Mathf.Sin(mischiefElapsed * 9f) * 9f;
+        }
+
+        private void UpdateOrnamentMischief(float delta)
+        {
+            float reach = Mathf.SmoothStep(0f, 1f, mischiefElapsed / 1.05f);
+            bodyTargetPosition = Vector2.Lerp(new Vector2(-3f, -23f),
+                new Vector2(-8f, -20f), reach);
+            bodyTargetScale = new Vector3(1.03f, 0.98f, 1f);
+            headTargetPosition = Vector2.Lerp(new Vector2(25f, 34f),
+                new Vector2(7f, 49f), reach);
+            headTargetAngle = Mathf.Lerp(0f, -17f, reach);
+            washingPawTargetPosition = Vector2.Lerp(new Vector2(40f, -55f),
+                new Vector2(-39f, 19f), reach);
+            washingPawBaseAngle = Mathf.Lerp(-5f, 58f, reach);
+            tailBaseAngle = 15f;
+
+            float timeSinceTouch = mischiefElapsed - 1.05f;
+            float swingAngle = timeSinceTouch > 0f
+                ? Mathf.Sin(timeSinceTouch * 8f) * 25f * Mathf.Exp(-timeSinceTouch * 0.82f)
+                : Mathf.Sin(mischiefElapsed * 3f) * 1.5f;
+            Quaternion targetRotation = Quaternion.Euler(0f, 0f, swingAngle);
+            float blend = 1f - Mathf.Exp(-delta * 12f);
+            hangingOrnamentRect.localRotation = Quaternion.Slerp(
+                hangingOrnamentRect.localRotation, targetRotation, blend);
+        }
+
+        private void FinishMischief()
+        {
+            mischiefAction = MischiefAction.None;
+            mischiefElapsed = 0f;
+            poseLockTimer = 0f;
+            ResetMischiefProps();
+            mischiefCooldown = Random.Range(68f, 96f);
+            SetPose(CatPose.Sitting, Random.Range(6f, 9f), false);
+        }
+
+        private void CancelMischief(bool returnToIdle)
+        {
+            if (mischiefAction == MischiefAction.None)
+                return;
+
+            mischiefAction = MischiefAction.None;
+            mischiefElapsed = 0f;
+            poseLockTimer = 0f;
+            ResetMischiefProps();
+
+            if (returnToIdle)
+                SetPose(CatPose.Sitting, Random.Range(3f, 5f), false);
+        }
+
+        private void SetMischiefPropsVisible(bool visible)
+        {
+            if (mischiefPropsGroup == null)
+                return;
+
+            mischiefPropsGroup.alpha = visible ? 1f : 0f;
+            mischiefPropsGroup.interactable = false;
+            mischiefPropsGroup.blocksRaycasts = false;
+        }
+
+        private void ResetMischiefProps()
+        {
+            if (looseRibbonRect != null)
+            {
+                looseRibbonRect.anchoredPosition = LooseRibbonRestPosition;
+                looseRibbonRect.localRotation = Quaternion.identity;
+            }
+
+            if (littleBowRect != null)
+            {
+                littleBowRect.anchoredPosition = LittleBowRestPosition;
+                littleBowRect.localRotation = Quaternion.identity;
+                littleBowRect.localScale = Vector3.one;
+            }
+
+            if (hangingOrnamentRect != null)
+                hangingOrnamentRect.localRotation = Quaternion.identity;
         }
 
         private void UpdateBadEnding(float delta)
@@ -589,6 +870,88 @@ namespace TheLastGift.UI
             // Put the face and the paw above the scarf while preserving a soft, layered silhouette.
             headRect.SetAsLastSibling();
             washingPawRect.SetAsLastSibling();
+            BuildMischiefProps();
+        }
+
+        private void BuildMischiefProps()
+        {
+            GameObject propsObject = new GameObject(
+                "Декоративные шалости кота", typeof(RectTransform), typeof(CanvasGroup));
+            mischiefPropsRect = propsObject.GetComponent<RectTransform>();
+            mischiefPropsRect.SetParent(transform, false);
+            mischiefPropsRect.anchorMin = Vector2.zero;
+            mischiefPropsRect.anchorMax = Vector2.one;
+            mischiefPropsRect.offsetMin = Vector2.zero;
+            mischiefPropsRect.offsetMax = Vector2.zero;
+
+            mischiefPropsGroup = propsObject.GetComponent<CanvasGroup>();
+            mischiefPropsGroup.alpha = 0f;
+            mischiefPropsGroup.interactable = false;
+            mischiefPropsGroup.blocksRaycasts = false;
+
+            looseRibbonRect = CreateMischiefPropRect(mischiefPropsRect,
+                "Свободно лежащая декоративная ленточка",
+                LooseRibbonRestPosition, new Vector2(54f, 26f));
+            AddImage(looseRibbonRect, "Красная ленточка", squareSprite,
+                new Color32(176, 48, 52, 245), Vector2.zero, new Vector2(43f, 7f), -12f);
+            AddImage(looseRibbonRect, "Золотая полоска ленточки", squareSprite,
+                new Color32(239, 197, 115, 255), new Vector2(1f, 0f),
+                new Vector2(30f, 2f), -12f);
+            AddImage(looseRibbonRect, "Кончик ленточки слева", squareSprite,
+                new Color32(176, 48, 52, 245), new Vector2(-16f, -5f),
+                new Vector2(15f, 5f), 29f);
+            AddImage(looseRibbonRect, "Кончик ленточки справа", squareSprite,
+                new Color32(176, 48, 52, 245), new Vector2(16f, 5f),
+                new Vector2(15f, 5f), 31f);
+
+            littleBowRect = CreateMischiefPropRect(mischiefPropsRect,
+                "Маленький декоративный бантик",
+                LittleBowRestPosition, new Vector2(43f, 32f));
+            AddImage(littleBowRect, "Левая петля бантика", circleSprite,
+                new Color32(190, 49, 54, 255), new Vector2(-10f, 1f),
+                new Vector2(23f, 17f), -29f);
+            AddImage(littleBowRect, "Правая петля бантика", circleSprite,
+                new Color32(190, 49, 54, 255), new Vector2(10f, 1f),
+                new Vector2(23f, 17f), 29f);
+            AddImage(littleBowRect, "Узелок бантика", circleSprite,
+                new Color32(241, 195, 111, 255), new Vector2(0f, 0f),
+                new Vector2(10f, 11f), 0f);
+            AddImage(littleBowRect, "Хвостик бантика слева", squareSprite,
+                new Color32(176, 48, 52, 255), new Vector2(-6f, -11f),
+                new Vector2(8f, 15f), 17f);
+            AddImage(littleBowRect, "Хвостик бантика справа", squareSprite,
+                new Color32(176, 48, 52, 255), new Vector2(6f, -11f),
+                new Vector2(8f, 15f), -17f);
+
+            hangingOrnamentRect = CreateMischiefPropRect(mischiefPropsRect,
+                "Подвес ёлочной игрушки", HangingOrnamentRestPosition, new Vector2(24f, 43f));
+            hangingOrnamentRect.pivot = new Vector2(0.5f, 1f);
+            AddImage(hangingOrnamentRect, "Золотая ниточка игрушки", squareSprite,
+                new Color32(224, 184, 108, 255), new Vector2(0f, -10f),
+                new Vector2(2f, 20f), 0f);
+            AddImage(hangingOrnamentRect, "Красная ёлочная игрушка", circleSprite,
+                new Color32(174, 47, 52, 255), new Vector2(0f, -29f),
+                new Vector2(19f, 19f), 0f);
+            AddImage(hangingOrnamentRect, "Золотая шапочка игрушки", squareSprite,
+                new Color32(238, 197, 117, 255), new Vector2(0f, -19f),
+                new Vector2(8f, 5f), 0f);
+            AddImage(hangingOrnamentRect, "Блик на игрушке", circleSprite,
+                new Color32(255, 224, 173, 230), new Vector2(-4f, -26f),
+                new Vector2(4f, 5f), 0f);
+        }
+
+        private RectTransform CreateMischiefPropRect(
+            Transform parent, string objectName, Vector2 position, Vector2 size)
+        {
+            GameObject prop = new GameObject(objectName, typeof(RectTransform));
+            RectTransform rect = prop.GetComponent<RectTransform>();
+            rect.SetParent(parent, false);
+            rect.anchorMin = new Vector2(0.5f, 0.5f);
+            rect.anchorMax = new Vector2(0.5f, 0.5f);
+            rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.anchoredPosition = position;
+            rect.sizeDelta = size;
+            return rect;
         }
 
         private RectTransform CreateEye(Transform parent, Vector2 position, string name)
