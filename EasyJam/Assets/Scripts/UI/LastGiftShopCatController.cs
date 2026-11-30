@@ -85,8 +85,6 @@ namespace TheLastGift.UI
         private float blinkAmount;
         private float blinkDirection;
         private float petCooldownUntil;
-        private float endingElapsed;
-        private float endingStartX;
         private bool initialized;
 
         private Vector2 bodyTargetPosition;
@@ -256,9 +254,6 @@ namespace TheLastGift.UI
             rootRect.sizeDelta = new Vector2(230f, 176f);
             rootRect.anchoredPosition = Vector2.zero;
             rootRect.localScale = Vector3.one;
-            endingElapsed = 0f;
-            endingStartX = rootRect.anchorMin.x;
-
             if (goodEnding)
             {
                 SetPose(CatPose.Sleeping, 0f, false);
@@ -317,11 +312,9 @@ namespace TheLastGift.UI
             float delta = Mathf.Max(0f, Time.unscaledDeltaTime);
             clock += delta;
 
-            if (endingMode == EndingMode.Bad)
-                UpdateBadEnding(delta);
-            else if (endingMode == EndingMode.Good)
-                endingElapsed += delta;
-            else
+            // Keep both ending poses decorative and still. The bad ending must not
+            // move the persistent cat off-screen or fade it out of the illustration.
+            if (endingMode == EndingMode.None)
                 UpdateIdleSchedule(delta);
 
             UpdateRig(delta);
@@ -570,20 +563,6 @@ namespace TheLastGift.UI
 
             if (hangingOrnamentRect != null)
                 hangingOrnamentRect.localRotation = Quaternion.identity;
-        }
-
-        private void UpdateBadEnding(float delta)
-        {
-            endingElapsed += delta;
-            if (endingElapsed < 2.2f)
-                return;
-
-            float walk = Mathf.Clamp01((endingElapsed - 2.2f) / 5.2f);
-            Vector2 anchor = rootRect.anchorMin;
-            anchor.x = Mathf.Lerp(endingStartX, 0.985f, walk);
-            rootRect.anchorMin = anchor;
-            rootRect.anchorMax = anchor;
-            rootGroup.alpha = 1f - Mathf.SmoothStep(0f, 0.72f, walk);
         }
 
         private void SetPose(CatPose nextPose, float duration, bool isReaction)
