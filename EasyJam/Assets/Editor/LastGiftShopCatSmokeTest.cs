@@ -46,8 +46,16 @@ namespace TheLastGift.UI
                 Assert(cat.transform.childCount >= 10, "Cat rig contains layered body parts.");
                 Assert(cat.HasMischiefDecorations, "All three decorative props are built on the existing cat rig.");
 
+                cat.SetScreenRoot(firstScreen.transform, "Главное меню");
+                RectTransform sharedShopCatRect = cat.GetComponent<RectTransform>();
+                Vector2 fireplaceAnchor = new Vector2(0.87f, 0.39f);
+                Assert(Vector2.Distance(sharedShopCatRect.anchorMin, fireplaceAnchor) < 0.001f,
+                    "The cat uses the fireplace position on the main menu.");
+
                 cat.SetScreenRoot(firstScreen.transform, "Игровой экран");
                 Assert(cat.CanPlayMischief, "Mischief is allowed on the safe shop gameplay screen.");
+                Assert(Vector2.Distance(sharedShopCatRect.anchorMin, fireplaceAnchor) < 0.001f,
+                    "The cat keeps exactly the same position when moving from menu to gameplay.");
                 Transform originalInstance = cat.transform;
                 Assert(cat.transform.parent == firstScreen.transform, "Cat is parented to the first screen.");
 
@@ -59,8 +67,8 @@ namespace TheLastGift.UI
                 cat.SetScreenRoot(secondScreen.transform, "Сюжетный диалог");
                 Assert(cat.CanPlayMischief, "Mischief is allowed during story dialogue.");
                 RectTransform dialogueCatRect = cat.GetComponent<RectTransform>();
-                Assert(Vector2.Distance(dialogueCatRect.anchorMin, new Vector2(0.87f, 0.39f)) < 0.001f,
-                    "The cat is placed beside the fireplace, above the dialogue card.");
+                Assert(Vector2.Distance(dialogueCatRect.anchorMin, fireplaceAnchor) < 0.001f,
+                    "The cat keeps the same fireplace position when moving into story dialogue.");
                 SetPrivateFloat(cat, "mischiefCooldown", 0f);
                 SetPrivateFloat(cat, "idleTimer", 0f);
                 InvokePrivate(cat, "UpdateIdleSchedule", 0f);
