@@ -14,12 +14,21 @@ namespace TheLastGift.UI
     public sealed class LastGiftShopAtmosphere : MonoBehaviour
     {
         private const int SnowflakeCount = 26;
-        private const int GarlandBulbCount = 17;
+        private const int GarlandBulbCount = 25;
+        private const int TreeOrnamentCountPerTree = 13;
+        private const float BackgroundArtworkWidth = 960f;
+        private const float BackgroundArtworkHeight = 540f;
         private static readonly Color[] GarlandPalette =
         {
-            new Color(0.94f, 0.20f, 0.17f, 1f),
-            new Color(1f, 0.72f, 0.25f, 1f),
-            new Color(0.20f, 0.76f, 0.39f, 1f)
+            new Color32(247, 193, 91, 255),
+            new Color32(190, 62, 52, 255),
+            new Color32(238, 225, 177, 255)
+        };
+        private static readonly Color[] TreeOrnamentPalette =
+        {
+            new Color32(239, 194, 88, 255),
+            new Color32(186, 57, 52, 255),
+            new Color32(230, 222, 187, 255)
         };
 
         private static LastGiftShopAtmosphere instance;
@@ -50,8 +59,21 @@ namespace TheLastGift.UI
             public float Phase;
         }
 
+        private sealed class TreeOrnament
+        {
+            public RectTransform Pivot;
+            public Image Glow;
+            public Image Core;
+            public Color BaseColor;
+            public float Phase;
+            public float Speed;
+            public float SwingAmplitude;
+        }
+
         private readonly List<Snowflake> snowflakes = new List<Snowflake>(SnowflakeCount);
         private readonly List<GarlandBulb> garlandBulbs = new List<GarlandBulb>(GarlandBulbCount);
+        private readonly List<TreeOrnament> treeOrnaments =
+            new List<TreeOrnament>(TreeOrnamentCountPerTree * 2);
         private readonly List<Image> houseLights = new List<Image>(4);
         private readonly List<Spark> fireplaceSparks = new List<Spark>(4);
 
@@ -65,8 +87,13 @@ namespace TheLastGift.UI
         private Sprite glowSprite;
 
         private RectTransform effectsRoot;
+        private RectTransform artworkRoot;
         private RectTransform windowArea;
         private RectTransform bellPivot;
+
+        private float artworkScaleX = 1f;
+        private float artworkScaleY = 1f;
+        private float fireplacePower;
 
         private Image nightTint;
         private Image windowTint;
@@ -257,7 +284,9 @@ namespace TheLastGift.UI
             effectsRoot = null;
             snowflakes.Clear();
             garlandBulbs.Clear();
+            treeOrnaments.Clear();
             houseLights.Clear();
+            artworkRoot = null;
             fireplaceSparks.Clear();
             nightTint = null;
             windowTint = null;
@@ -321,8 +350,10 @@ namespace TheLastGift.UI
                 new Color(1f, 0.78f, 0.48f, 0f), new Vector2(0.82f, 0.51f),
                 new Vector2(170f, 190f));
 
+            BuildArtworkRoot();
             BuildFireplace();
             BuildGarland();
+            BuildTreeOrnaments();
             BuildSnow();
             BuildBell();
         }
@@ -369,30 +400,113 @@ namespace TheLastGift.UI
             }
         }
 
+        private void BuildArtworkRoot()
+        {
+            artworkRoot = CreateRect(
+                effectsRoot, "Область рисунка рождественской мастерской",
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f));
+
+            float rootWidth = effectsRoot.rect.width;
+            float rootHeight = effectsRoot.rect.height;
+            if (rootWidth <= 1f || rootHeight <= 1f)
+            {
+                rootWidth = Screen.width;
+                rootHeight = Screen.height;
+            }
+
+            float scale = Mathf.Min(
+                rootWidth / BackgroundArtworkWidth,
+                rootHeight / BackgroundArtworkHeight);
+            scale = Mathf.Max(0.01f, scale);
+
+            float artworkWidth = BackgroundArtworkWidth * scale;
+            float artworkHeight = BackgroundArtworkHeight * scale;
+            artworkRoot.sizeDelta = new Vector2(artworkWidth, artworkHeight);
+            artworkScaleX = artworkWidth / BackgroundArtworkWidth;
+            artworkScaleY = artworkHeight / BackgroundArtworkHeight;
+        }
+
         private void BuildGarland()
         {
             for (int i = 0; i < GarlandBulbCount; i++)
             {
-                float t = i / (float)(GarlandBulbCount - 1);
+                float x = i * 40f;
+                float wireY = 478f
+                    - Mathf.Sin(x / BackgroundArtworkWidth * Mathf.PI) * 18f;
                 Vector2 position = new Vector2(
-                    Mathf.Lerp(0.075f, 0.925f, t),
-                    0.885f - Mathf.Sin(t * Mathf.PI) * 0.032f);
-                Color bulbColor = GarlandPalette[i % GarlandPalette.Length];
+                    x / BackgroundArtworkWidth,
+                    (wireY - 5f) / BackgroundArtworkHeight);
+
+                Color bulbColor = i % 3 == 0
+                    ? GarlandPalette[0]
+                    : i % 2 == 0 ? GarlandPalette[1] : GarlandPalette[2];
 
                 Image glow = CreateAnchoredImage(
-                    effectsRoot, "Ореол рождественской лампочки", glowSprite,
-                    bulbColor, position, new Vector2(44f, 44f));
+                    artworkRoot, "Ореол существующей лампочки гирлянды", glowSprite,
+                    bulbColor, position,
+                    new Vector2(14f * artworkScaleX, 14f * artworkScaleY));
                 Image core = CreateAnchoredImage(
-                    effectsRoot, "Рождественская лампочка", circleSprite,
-                    bulbColor, position, new Vector2(12f, 12f));
+                    artworkRoot, "Существующая лампочка гирлянды", circleSprite,
+                    bulbColor, position,
+                    new Vector2(6f * artworkScaleX, 6f * artworkScaleY));
 
                 garlandBulbs.Add(new GarlandBulb
                 {
                     Glow = glow,
                     Core = core,
                     BaseColor = bulbColor,
-                    Phase = i * 0.83f,
-                    Speed = 1.0f + (i % 4) * 0.17f
+                    Phase = i * 0.71f,
+                    Speed = 0.62f + (i % 5) * 0.075f
+                });
+            }
+        }
+
+        private void BuildTreeOrnaments()
+        {
+            AddTreeOrnaments(83f, 105f, 300f, 225f);
+            AddTreeOrnaments(876f, 95f, 250f, 190f);
+        }
+
+        private void AddTreeOrnaments(float centerX, float baseY, float height, float width)
+        {
+            for (int i = 0; i < TreeOrnamentCountPerTree; i++)
+            {
+                float y = baseY + height * (0.18f + (i % 4) * 0.16f);
+                float span = width
+                    * (1f - (y - baseY) / height) * 0.42f;
+                float x = centerX + (i % 2 == 0 ? -span : span) * 0.5f;
+
+                Vector2 pivotAnchor = new Vector2(
+                    x / BackgroundArtworkWidth,
+                    (y + 8f) / BackgroundArtworkHeight);
+                RectTransform pivot = CreateRect(
+                    artworkRoot, "Подвес существующей ёлочной игрушки",
+                    pivotAnchor, pivotAnchor);
+
+                Color ornamentColor = TreeOrnamentPalette[i % TreeOrnamentPalette.Length];
+                Vector2 ballOffset = new Vector2(0f, -8f * artworkScaleY);
+
+                Image glow = CreateAnchoredImage(
+                    pivot, "Мягкий ореол ёлочной игрушки", glowSprite,
+                    ornamentColor, new Vector2(0.5f, 0.5f),
+                    new Vector2(18f * artworkScaleX, 18f * artworkScaleY));
+                glow.rectTransform.anchoredPosition = ballOffset;
+
+                Image core = CreateAnchoredImage(
+                    pivot, "Ёлочная игрушка", circleSprite,
+                    ornamentColor, new Vector2(0.5f, 0.5f),
+                    new Vector2(10f * artworkScaleX, 10f * artworkScaleY));
+                core.rectTransform.anchoredPosition = ballOffset;
+
+                treeOrnaments.Add(new TreeOrnament
+                {
+                    Pivot = pivot,
+                    Glow = glow,
+                    Core = core,
+                    BaseColor = ornamentColor,
+                    Phase = i * 1.13f + centerX * 0.017f,
+                    Speed = 0.58f + (i % 4) * 0.085f,
+                    SwingAmplitude = 4.5f + (i % 3) * 0.8f
                 });
             }
         }
@@ -505,6 +619,7 @@ namespace TheLastGift.UI
 
             float firePower = Mathf.Clamp01(
                 (0.26f + progress * 0.43f + goodEnding * 0.22f) * (1f - badEnding * 0.65f));
+            fireplacePower = firePower;
             SetAlpha(fireplaceGlow, firePower * 0.78f);
             SetAlpha(flameOuter, firePower * 0.82f);
             SetAlpha(flameInner, firePower * 0.94f);
@@ -518,31 +633,47 @@ namespace TheLastGift.UI
                 image.color = color;
             }
 
+            float garlandPower = Mathf.Clamp01(
+                (0.76f + progress * 0.16f + goodEnding * 0.08f)
+                * (1f - badEnding * 0.22f));
+            float time = Time.unscaledTime;
             for (int i = 0; i < garlandBulbs.Count; i++)
             {
                 GarlandBulb bulb = garlandBulbs[i];
-                float pulse = 0.76f + 0.24f
-                    * (0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * bulb.Speed + bulb.Phase));
-                float power = Mathf.Clamp01(
-                    (0.35f + progress * 0.42f + goodEnding * 0.28f)
-                    * (1f - badEnding * 0.55f) * pulse);
-                Color animatedColor = bulb.BaseColor;
-                if (i % 3 == 0)
-                {
-                    float colorPhase = Mathf.Repeat(Time.unscaledTime * 0.16f + bulb.Phase, 3f);
-                    int paletteIndex = Mathf.FloorToInt(colorPhase);
-                    float colorBlend = colorPhase - paletteIndex;
-                    Color from = GarlandPalette[paletteIndex];
-                    Color to = GarlandPalette[(paletteIndex + 1) % GarlandPalette.Length];
-                    animatedColor = Color.Lerp(from, to, colorBlend);
-                }
+                float breathing = 0.91f + 0.09f
+                    * (0.5f + 0.5f * Mathf.Sin(time * bulb.Speed + bulb.Phase));
+                float gentleFlicker = 1f - 0.06f * Mathf.Pow(
+                    Mathf.Clamp01(0.5f + 0.5f
+                        * Mathf.Sin(time * 0.34f + bulb.Phase * 1.7f)),
+                    12f);
+                float power = garlandPower * breathing * gentleFlicker;
 
-                Color coreColor = animatedColor;
-                coreColor.a = 0.22f + power * 0.78f;
+                Color coreColor = bulb.BaseColor;
+                coreColor.a = 0.82f + power * 0.15f;
                 bulb.Core.color = coreColor;
-                Color glowColor = animatedColor;
-                glowColor.a = power * 0.42f;
+
+                Color glowColor = bulb.BaseColor;
+                glowColor.a = power * 0.23f;
                 bulb.Glow.color = glowColor;
+                bulb.Glow.rectTransform.localScale =
+                    Vector3.one * (0.96f + breathing * 0.04f);
+            }
+
+            for (int i = 0; i < treeOrnaments.Count; i++)
+            {
+                TreeOrnament ornament = treeOrnaments[i];
+                float sway = Mathf.Sin(time * ornament.Speed + ornament.Phase)
+                    * ornament.SwingAmplitude
+                    + Mathf.Sin(time * ornament.Speed * 0.53f + ornament.Phase * 1.4f) * 1.1f;
+                ornament.Pivot.localRotation = Quaternion.Euler(0f, 0f, sway);
+
+                float glowPulse = 0.5f + 0.5f
+                    * Mathf.Sin(time * 0.76f + ornament.Phase);
+                Color glowColor = ornament.BaseColor;
+                glowColor.a = 0.10f + glowPulse * 0.075f;
+                ornament.Glow.color = glowColor;
+                ornament.Glow.rectTransform.localScale =
+                    Vector3.one * (0.94f + glowPulse * 0.08f);
             }
         }
 
@@ -598,6 +729,15 @@ namespace TheLastGift.UI
             flameOuter.rectTransform.localRotation = Quaternion.Euler(0f, 0f, sway);
             flameInner.rectTransform.localRotation = Quaternion.Euler(0f, 0f, -sway * 0.65f);
             fireplaceGlow.rectTransform.localScale = Vector3.one * (0.98f + (flicker - 1f) * 0.5f);
+
+            // Keep the existing hearth flame calm: brightness changes stay subtle
+            // and use only smooth, low-amplitude waves (no sharp flashes).
+            float brightness = 0.97f
+                + Mathf.Sin(time * 4.6f) * 0.018f
+                + Mathf.Sin(time * 7.1f + 1.2f) * 0.012f;
+            SetAlpha(flameOuter, fireplacePower * 0.82f * brightness);
+            SetAlpha(flameInner, fireplacePower * 0.94f * (1f + (brightness - 0.97f) * 0.7f));
+            SetAlpha(fireplaceGlow, fireplacePower * 0.78f * (0.98f + (brightness - 0.97f) * 0.55f));
 
             for (int i = 0; i < fireplaceSparks.Count; i++)
             {
