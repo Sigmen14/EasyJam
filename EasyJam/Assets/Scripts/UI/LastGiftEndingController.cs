@@ -186,6 +186,12 @@ namespace TheLastGift.UI
         private IEnumerator PlaySequence()
         {
             yield return Fade(overlayGroup, 0f, 1f, 1.0f);
+
+            // The previous shop UI remains a live Canvas underneath the cinematic.
+            // Hide its root objects after the transition has covered the screen so
+            // no old button, label or hit target can peek through the house artwork.
+            HideUnderlyingCanvasRoots();
+
             if (!skipRequested && goodEnding)
             {
                 // The boy is already visible as the good-ending shop scene fades in.
@@ -305,6 +311,25 @@ namespace TheLastGift.UI
                 true);
             inputBlocker.raycastTarget = true;
             inputBlocker.transform.SetAsFirstSibling();
+        }
+
+        private void HideUnderlyingCanvasRoots()
+        {
+            if (canvas == null || overlayRoot == null)
+                return;
+
+            Transform canvasTransform = canvas.transform;
+            for (int i = canvasTransform.childCount - 1; i >= 0; i--)
+            {
+                Transform child = canvasTransform.GetChild(i);
+                if (child == overlayRoot.transform)
+                    continue;
+
+                // Disable entire previous screen roots, not just their raycasters:
+                // this removes the stray graphic and prevents any hidden UI control
+                // from responding to clicks in the ending scene.
+                child.gameObject.SetActive(false);
+            }
         }
 
         private void BuildGoodEndingScene()
