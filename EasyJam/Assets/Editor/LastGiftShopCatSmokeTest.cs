@@ -106,6 +106,12 @@ namespace TheLastGift.UI
                 Assert(cat.AreMischiefDecorationsAtRest,
                     "Interrupting an interaction also restores every decorative prop.");
 
+                StartMischiefAction(cat, "ChaseBow");
+                cat.SetMischiefPaused(true);
+                Assert(cat.CurrentMischiefAction == "None" && cat.AreMischiefDecorationsAtRest,
+                    "Pausing the cat also cancels an interaction already in progress.");
+                cat.SetMischiefPaused(false);
+
                 cat.SetEndingPresentation(true, canvas.transform);
                 Assert(!cat.CanPlayMischief, "Mischief is disabled during an ending presentation.");
                 cat.RestoreToShop(secondScreen.transform, "Главное меню");
@@ -121,13 +127,13 @@ namespace TheLastGift.UI
             finally
             {
                 if (canvasObject != null)
-                    Object.DestroyImmediate(canvasObject);
+                    UnityEngine.Object.DestroyImmediate(canvasObject);
                 if (catObject != null)
-                    Object.DestroyImmediate(catObject);
+                    UnityEngine.Object.DestroyImmediate(catObject);
                 if (firstScreen != null)
-                    Object.DestroyImmediate(firstScreen);
+                    UnityEngine.Object.DestroyImmediate(firstScreen);
                 if (secondScreen != null)
-                    Object.DestroyImmediate(secondScreen);
+                    UnityEngine.Object.DestroyImmediate(secondScreen);
             }
         }
 
