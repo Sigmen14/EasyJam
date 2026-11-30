@@ -421,14 +421,15 @@ namespace TheLastGift.UI
             qualityTaskTargetImage = null;
 
             GiftQualityTask task = qualityTaskSequence[qualityTaskIndex];
-            qualityTaskProgress.text = "ШАГ " + (qualityTaskIndex + 1) + " ИЗ " + qualityTaskSequence.Count;
+            qualityTaskProgress.text = string.Format(LastGiftLocalization.Tr("ШАГ {0} ИЗ {1}"),
+                qualityTaskIndex + 1, qualityTaskSequence.Count);
 
             switch (task)
             {
                 case GiftQualityTask.Ribbon:
                 {
-                    qualityTaskHint.text = "ПОПРАВЬ БАНТИК";
-                    qualityTaskDescription.text = "Перетащи бантик на пересечение лент сверху крышки.";
+                    qualityTaskHint.text = LastGiftLocalization.Tr("ПОПРАВЬ БАНТИК");
+                    qualityTaskDescription.text = LastGiftLocalization.Tr("Перетащи бантик на пересечение лент сверху крышки.");
                     Vector2 targetMin = qualityCompactLayout
                         ? new Vector2(0.465f, 0.57f)
                         : new Vector2(0.675f, 0.60f);
@@ -450,8 +451,8 @@ namespace TheLastGift.UI
 
                 case GiftQualityTask.Postcard:
                 {
-                    qualityTaskHint.text = "ПРИКРЕПИ ОТКРЫТКУ";
-                    qualityTaskDescription.text = "Перетащи открытку на золотую отметку у крышки.";
+                    qualityTaskHint.text = LastGiftLocalization.Tr("ПРИКРЕПИ ОТКРЫТКУ");
+                    qualityTaskDescription.text = LastGiftLocalization.Tr("Перетащи открытку на золотую отметку у крышки.");
                     Vector2 targetMin = qualityCompactLayout
                         ? new Vector2(0.60f, 0.54f) : new Vector2(0.79f, 0.625f);
                     Vector2 targetMax = qualityCompactLayout
@@ -471,8 +472,8 @@ namespace TheLastGift.UI
 
                 case GiftQualityTask.Seal:
                 {
-                    qualityTaskHint.text = "ЗАКЛЕЙ СТЫК КРЫШКИ";
-                    qualityTaskDescription.text = "Нажми на отметку, чтобы закрепить скотч на ребре коробки.";
+                    qualityTaskHint.text = LastGiftLocalization.Tr("ЗАКЛЕЙ СТЫК КРЫШКИ");
+                    qualityTaskDescription.text = LastGiftLocalization.Tr("Нажми на отметку, чтобы закрепить скотч на ребре коробки.");
                     Vector2 targetMin = qualityCompactLayout
                         ? new Vector2(0.465f, 0.50f)
                         : new Vector2(0.665f, 0.53f);
@@ -491,7 +492,7 @@ namespace TheLastGift.UI
                 }
             }
 
-            qualityTaskStatus.text = "Прочитай подсказку — отсчёт начнётся с первого действия!";
+            qualityTaskStatus.text = LastGiftLocalization.Tr("Прочитай подсказку — отсчёт начнётся с первого действия!");
         }
 
         private LastGiftQualityDragHandle CreateQualityDragItem(
@@ -655,9 +656,9 @@ namespace TheLastGift.UI
         private void RefreshQualityTimer()
         {
             if (qualityTimerLabel != null)
-                qualityTimerLabel.text = qualityTaskTimerRunning
+                qualityTimerLabel.text = LastGiftLocalization.Tr(qualityTaskTimerRunning
                     ? Mathf.CeilToInt(Mathf.Max(0f, qualityTimeRemaining)).ToString("00") + " СЕК"
-                    : "ПОСЛЕ СТАРТА";
+                    : "ПОСЛЕ СТАРТА");
             if (qualityTimerFill != null)
                 qualityTimerFill.fillAmount = Mathf.Clamp01(qualityTimeRemaining / QualityCheckDuration);
         }
@@ -672,7 +673,7 @@ namespace TheLastGift.UI
             qualityTaskTimerRunning = true;
             RefreshQualityTimer();
             if (qualityTaskStatus != null)
-                qualityTaskStatus.text = "Время пошло! Последний штрих — у тебя получится.";
+                qualityTaskStatus.text = LastGiftLocalization.Tr("Время пошло! Последний штрих — у тебя получится.");
         }
 
         /// <summary>Called by the UI drag handle for mouse and touch input.</summary>
@@ -713,7 +714,7 @@ namespace TheLastGift.UI
         {
             qualityMistakeCount++;
             handle.ReturnToStartPosition();
-            qualityTaskStatus.text = "ЧУТЬ МИМО — попробуй ещё раз!";
+            qualityTaskStatus.text = LastGiftLocalization.Tr("ЧУТЬ МИМО — попробуй ещё раз!");
             LastGiftAudioManager.PlaySfx(LastGiftSoundEffect.Error);
         }
 
@@ -746,7 +747,7 @@ namespace TheLastGift.UI
 
             qualityTaskTimerRunning = false;
             qualityCompletedCount++;
-            qualityTaskStatus.text = "ОТЛИЧНО! Последний штрих на месте.";
+            qualityTaskStatus.text = LastGiftLocalization.Tr("ОТЛИЧНО! Последний штрих на месте.");
             LastGiftAudioManager.PlaySfx(LastGiftSoundEffect.GiftPacked);
 
             GiftQualityTask completedTask = qualityTaskSequence[qualityTaskIndex];
