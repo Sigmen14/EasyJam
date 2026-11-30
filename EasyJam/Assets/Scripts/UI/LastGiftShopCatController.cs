@@ -136,7 +136,8 @@ namespace TheLastGift.UI
             squareSprite = CreateSquareSprite();
             triangleSprite = CreateTriangleSprite();
             tailSprite = CreateTailSprite();
-            mischiefCooldown = Random.Range(34f, 48f);
+            // Make the first playful moment arrive early enough to be noticed during dialogue.
+            mischiefCooldown = Random.Range(12f, 18f);
 
             BuildCatRig();
             purrClip = CreatePurrClip();
@@ -159,7 +160,8 @@ namespace TheLastGift.UI
 
             endingMode = EndingMode.None;
             mischiefAllowedOnCurrentScreen = screenName == "Главное меню"
-                || screenName == "Игровой экран";
+                || screenName == "Игровой экран"
+                || screenName == "Сюжетный диалог";
             if (!mischiefAllowedOnCurrentScreen)
                 CancelMischief(true);
             SetMischiefPropsVisible(CanPlayMischief);
@@ -180,10 +182,16 @@ namespace TheLastGift.UI
 
             if (screenName == "Игровой экран")
             {
-                // The alpha-shaped hit area fits in the unused strip below the gift tiles
-                // and above the action buttons; it cannot steal clicks from either.
-                anchor = new Vector2(0.835f, 0.205f);
-                size = new Vector2(184f, 128f);
+                // Keep the cat in the clear strip beside the fireplace, away from packing controls.
+                anchor = new Vector2(0.87f, 0.39f);
+                size = new Vector2(184f, 145f);
+            }
+            else if (screenName == "Сюжетный диалог")
+            {
+                // The dialogue card occupies only the lower quarter. Place the cat
+                // above it, beside the fireplace on the right side of the workshop.
+                anchor = new Vector2(0.87f, 0.39f);
+                size = new Vector2(184f, 145f);
             }
             else if (screenName == "Обучение")
             {
@@ -518,7 +526,8 @@ namespace TheLastGift.UI
             mischiefElapsed = 0f;
             poseLockTimer = 0f;
             ResetMischiefProps();
-            mischiefCooldown = Random.Range(68f, 96f);
+            // Long enough to feel occasional, short enough to be seen across several story lines.
+            mischiefCooldown = Random.Range(26f, 38f);
             SetPose(CatPose.Sitting, Random.Range(6f, 9f), false);
         }
 
