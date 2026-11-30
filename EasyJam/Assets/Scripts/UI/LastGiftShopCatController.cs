@@ -115,6 +115,8 @@ namespace TheLastGift.UI
                 : Vector2.Distance(looseRibbonRect.anchoredPosition, LooseRibbonRestPosition) < 0.1f
                     && Vector2.Distance(littleBowRect.anchoredPosition, LittleBowRestPosition) < 0.1f
                     && Vector3.Distance(littleBowRect.localScale, Vector3.one) < 0.001f
+                    && Quaternion.Angle(looseRibbonRect.localRotation, Quaternion.identity) < 0.1f
+                    && Quaternion.Angle(littleBowRect.localRotation, Quaternion.identity) < 0.1f
                     && Quaternion.Angle(hangingOrnamentRect.localRotation, Quaternion.identity) < 0.1f;
 
         /// <summary>Builds the original transparent sprite parts once for this cat instance.</summary>
