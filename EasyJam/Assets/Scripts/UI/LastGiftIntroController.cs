@@ -692,7 +692,7 @@ namespace TheLastGift.UI
 
             // Tapered skin shape sits partly behind the head and torso, so it reads as a neck
             // rather than a separate geometric block.
-            AddImage(worldRoot, "Shopkeeper neck", new Vector2(-330f, 63f),
+            AddImage(worldRoot, "Shopkeeper neck", new Vector2(-330f, 78f),
                 new Vector2(22f, 42f), skin, neckSprite);
             AddImage(worldRoot, "Shopkeeper head", new Vector2(-330f, 118f), new Vector2(84f, 84f),
                 skin, softCircleSprite);
@@ -730,7 +730,7 @@ namespace TheLastGift.UI
                 new Color32(169, 54, 49, 255));
             AddImage(boyRoot, "Boy scarf tail", new Vector2(23f, 8f), new Vector2(20f, 58f),
                 new Color32(169, 54, 49, 255));
-            AddImage(boyRoot, "Boy neck", new Vector2(0f, 61f), new Vector2(22f, 42f), skin, neckSprite);
+            AddImage(boyRoot, "Boy neck", new Vector2(0f, 72f), new Vector2(22f, 42f), skin, neckSprite);
             AddImage(boyRoot, "Boy face", new Vector2(0f, 102f), new Vector2(69f, 75f), skin, softCircleSprite);
             AddImage(boyRoot, "Boy hair", new Vector2(0f, 132f), new Vector2(77f, 35f),
                 new Color32(91, 62, 47, 255), softCircleSprite);
