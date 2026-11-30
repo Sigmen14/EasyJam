@@ -261,6 +261,37 @@ namespace TheLastGift.UI
 
             CreateNaturalNeckSprite();
 
+
+            // Standard UI sprite keeps the pine silhouettes fully opaque and stable
+            // across render pipelines, unlike the custom polygon graphic.
+            const int triangleSize = 128;
+            pineTriangleTexture = new Texture2D(triangleSize, triangleSize, TextureFormat.RGBA32, false);
+            pineTriangleTexture.name = "Last Gift Intro — pine silhouette";
+            pineTriangleTexture.filterMode = FilterMode.Bilinear;
+            pineTriangleTexture.wrapMode = TextureWrapMode.Clamp;
+            Color32[] trianglePixels = new Color32[triangleSize * triangleSize];
+            float triangleCenter = (triangleSize - 1) * 0.5f;
+            for (int y = 0; y < triangleSize; y++)
+            {
+                float vertical = (float)y / (triangleSize - 1);
+                float halfWidth = (1f - vertical) * triangleSize * 0.49f;
+                for (int x = 0; x < triangleSize; x++)
+                {
+                    float distance = Mathf.Abs((x + 0.5f) - triangleCenter);
+                    float coverage = Mathf.Clamp01(halfWidth + 0.5f - distance);
+                    trianglePixels[y * triangleSize + x] =
+                        new Color32(255, 255, 255, (byte)Mathf.RoundToInt(coverage * 255f));
+                }
+            }
+
+            pineTriangleTexture.SetPixels32(trianglePixels);
+            pineTriangleTexture.Apply(false, true);
+            pineTriangleSprite = Sprite.Create(
+                pineTriangleTexture,
+                new Rect(0f, 0f, triangleSize, triangleSize),
+                new Vector2(0.5f, 0.5f),
+                100f);
+        }
         private void CreateNaturalNeckSprite()
         {
             const int size = 64;
@@ -305,36 +336,6 @@ namespace TheLastGift.UI
                 100f);
         }
 
-            // Standard UI sprite keeps the pine silhouettes fully opaque and stable
-            // across render pipelines, unlike the custom polygon graphic.
-            const int triangleSize = 128;
-            pineTriangleTexture = new Texture2D(triangleSize, triangleSize, TextureFormat.RGBA32, false);
-            pineTriangleTexture.name = "Last Gift Intro — pine silhouette";
-            pineTriangleTexture.filterMode = FilterMode.Bilinear;
-            pineTriangleTexture.wrapMode = TextureWrapMode.Clamp;
-            Color32[] trianglePixels = new Color32[triangleSize * triangleSize];
-            float triangleCenter = (triangleSize - 1) * 0.5f;
-            for (int y = 0; y < triangleSize; y++)
-            {
-                float vertical = (float)y / (triangleSize - 1);
-                float halfWidth = (1f - vertical) * triangleSize * 0.49f;
-                for (int x = 0; x < triangleSize; x++)
-                {
-                    float distance = Mathf.Abs((x + 0.5f) - triangleCenter);
-                    float coverage = Mathf.Clamp01(halfWidth + 0.5f - distance);
-                    trianglePixels[y * triangleSize + x] =
-                        new Color32(255, 255, 255, (byte)Mathf.RoundToInt(coverage * 255f));
-                }
-            }
-
-            pineTriangleTexture.SetPixels32(trianglePixels);
-            pineTriangleTexture.Apply(false, true);
-            pineTriangleSprite = Sprite.Create(
-                pineTriangleTexture,
-                new Rect(0f, 0f, triangleSize, triangleSize),
-                new Vector2(0.5f, 0.5f),
-                100f);
-        }
 
         private void CreateCanvas()
         {
