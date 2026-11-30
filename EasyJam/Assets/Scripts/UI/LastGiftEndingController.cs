@@ -1101,9 +1101,10 @@ namespace TheLastGift.UI
                 (streetBoy.anchorMin.x - 0.5f) * width + streetBoy.anchoredPosition.x,
                 (streetBoy.anchorMin.y - 0.5f) * height + streetBoy.anchoredPosition.y);
 
-            // CreateCharacter places the boot soles at y=-125 in local space.
-            // Leave the impression just behind the soles, on the foreground snow.
-            float groundOffset = 150f * streetBoy.localScale.x;
+            // The foreground snow starts near y=-310 in the street artwork.
+            // Move the print centre down far enough that the entire sole remains
+            // inside that snow strip, including the scaled background in the bad ending.
+            float groundOffset = 240f * streetBoy.localScale.x;
             Vector2 groundPosition = actorCenter + Vector2.down * groundOffset;
             float progress = goodEnding
                 ? Mathf.InverseLerp(0.56f, 0.79f, streetBoy.anchorMin.x)
