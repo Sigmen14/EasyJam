@@ -918,9 +918,11 @@ namespace TheLastGift.UI
             if (boyFootprintTrail != null && visible >= 0.6f
                 && arrival > 0.01f && arrival < 0.995f)
             {
+                // The snowy street begins at y=-325 in this composition.
+                // Keep the full shoe silhouette safely inside that foreground snow.
                 Vector2 bootGroundPosition = new Vector2(
                     boyRoot.anchoredPosition.x,
-                    -248f - 96f);
+                    boyRoot.anchoredPosition.y - 112f);
                 boyFootprintTrail.RecordPosition(bootGroundPosition, arrival);
             }
 
