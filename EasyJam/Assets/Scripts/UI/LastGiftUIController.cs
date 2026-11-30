@@ -1242,7 +1242,7 @@ namespace TheLastGift.UI
                 GetWrappingPaperColor(selectedPaper),
                 GetWrappingRibbonColor(selectedRibbon),
                 selectedRibbon,
-                GetWrappingCardText(selectedCard),
+                LastGiftLocalization.Tr(GetWrappingCardText(selectedCard)),
                 stage);
         }
 
