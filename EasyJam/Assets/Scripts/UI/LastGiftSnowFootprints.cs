@@ -93,6 +93,10 @@ namespace TheLastGift.UI
     {
         private const int TextureWidth = 64;
         private const int TextureHeight = 128;
+        private static readonly float[] TreadChannels =
+        {
+            0.16f, 0.34f, 0.47f, 0.59f, 0.69f
+        };
         private static Sprite cachedFootprintSprite;
 
         public static RectTransform CreateTrail(
@@ -236,10 +240,9 @@ namespace TheLastGift.UI
 
         private static bool IsTreadChannel(float y, float x, float halfWidth)
         {
-            float[] channels = { 0.16f, 0.34f, 0.47f, 0.59f, 0.69f };
-            for (int i = 0; i < channels.Length; i++)
+            for (int i = 0; i < TreadChannels.Length; i++)
             {
-                if (Mathf.Abs(y - channels[i]) < 0.012f
+                if (Mathf.Abs(y - TreadChannels[i]) < 0.012f
                     && Mathf.Abs(x - 0.5f) < halfWidth * 0.72f)
                     return true;
             }
