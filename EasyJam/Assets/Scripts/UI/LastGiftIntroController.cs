@@ -680,7 +680,7 @@ namespace TheLastGift.UI
             AddImage(boyRoot, "Letter wax seal", new Vector2(54f, -13f), new Vector2(11f, 11f),
                 new Color32(165, 48, 45, 255), softCircleSprite);
 
-            // Keep both hands on top of the letter and sleeves so they remain readable
+            // Draw the hands last so they remain visible beyond the ends of the sleeves
             // in the wide prologue composition at the camera's final scale.
             AddImage(boyRoot, "Boy left hand", new Vector2(-55f, -49f),
                 new Vector2(21f, 18f), skin, softCircleSprite);
