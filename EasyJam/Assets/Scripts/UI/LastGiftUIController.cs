@@ -39,6 +39,7 @@ namespace TheLastGift.UI
         private GiftWrappingRibbon selectedRibbon;
         private GiftWrappingCard selectedCard;
         private GiftWrappingAnimationController wrappingAnimationController;
+        private Text wrappingPreferenceLabel;
         private readonly Button[] wrappingPaperButtons = new Button[5];
         private readonly Button[] wrappingRibbonButtons = new Button[5];
         private readonly Button[] wrappingCardButtons = new Button[5];
@@ -200,6 +201,8 @@ namespace TheLastGift.UI
         private void Awake()
         {
             activeInstance = this;
+            LastGiftLocalization.LanguageChanged -= HandleLanguageChanged;
+            LastGiftLocalization.LanguageChanged += HandleLanguageChanged;
             EnsureCamera();
             LastGiftAudioManager.EnsureInstance();
             font = customFont != null
@@ -222,6 +225,7 @@ namespace TheLastGift.UI
 
         private void OnDestroy()
         {
+            LastGiftLocalization.LanguageChanged -= HandleLanguageChanged;
             StopStoryDialogueInput();
             RestorePausedStateOnDestroy();
 
@@ -1059,18 +1063,11 @@ namespace TheLastGift.UI
             FestiveHeader(wrappingRoot.transform, "Лента оформления подарка", "УКРАШЕНИЕ ПОДАРКА",
                 new Vector2(0.08f, 0.855f), new Vector2(0.92f, 0.935f), red, 30);
 
-            string hint = currentOrder.Definition != null
-                ? currentOrder.Definition.WrappingHint
-                : string.Empty;
-            if (string.IsNullOrWhiteSpace(hint))
-            {
-                hint = currentOrder.Definition != null
-                    ? BuildWrappingPreferenceHint(currentOrder.Definition)
-                    : "Покупатель не указал предпочтения по оформлению. Выбери подходящий вариант самостоятельно.";
-            }
+            string hint = GetCurrentWrappingHint();
             FestivePanel(wrappingRoot.transform, "Карточка пожелания покупателя",
                 new Vector2(0.065f, 0.778f), new Vector2(0.635f, 0.852f), cream);
-            CreateText(wrappingRoot.transform, currentOrder.CustomerName + ": " + hint, 20, brown,
+            wrappingPreferenceLabel = CreateText(wrappingRoot.transform,
+                LastGiftLocalization.Tr(currentOrder.CustomerName) + ": " + hint, 20, brown,
                 new Vector2(0.075f, 0.785f), new Vector2(0.625f, 0.85f), TextAnchor.MiddleCenter, Vector2.zero);
 
             FestiveHeader(wrappingRoot.transform, "Заголовок выбора бумаги", "УПАКОВОЧНАЯ БУМАГА",
@@ -1154,7 +1151,7 @@ namespace TheLastGift.UI
                 GetWrappingPaperColor(selectedPaper),
                 GetWrappingRibbonColor(selectedRibbon),
                 selectedRibbon,
-                GetWrappingCardText(selectedCard),
+                LastGiftLocalization.Tr(GetWrappingCardText(selectedCard)),
                 stage);
             RefreshWrappingOptionHighlights();
         }
@@ -1245,7 +1242,7 @@ namespace TheLastGift.UI
                 GetWrappingPaperColor(selectedPaper),
                 GetWrappingRibbonColor(selectedRibbon),
                 selectedRibbon,
-                GetWrappingCardText(selectedCard),
+                LastGiftLocalization.Tr(GetWrappingCardText(selectedCard)),
                 stage);
         }
 
@@ -1281,7 +1278,7 @@ namespace TheLastGift.UI
             outline.useGraphicAlpha = false;
 
             Color labelColor = color.grayscale > 0.72f ? brown : paper;
-            Text label = ChildLabel(buttonObject.transform, caption, 13, labelColor,
+            Text label = ChildLabel(buttonObject.transform, LastGiftLocalization.Tr(caption), 13, labelColor,
                 new Vector2(0.02f, 0.02f), new Vector2(0.98f, 0.98f), TextAnchor.MiddleCenter);
             label.resizeTextMinSize = 14;
             label.resizeTextMaxSize = label.fontSize;
@@ -1364,11 +1361,42 @@ namespace TheLastGift.UI
         private string BuildWrappingPreferenceHint(GiftOrderDefinition definition)
         {
             if (definition == null)
-                return "Покупатель не указал предпочтения по оформлению. Выбери подходящий вариант самостоятельно.";
+                return LastGiftLocalization.Tr("Покупатель не указал предпочтения по оформлению. Выбери подходящий вариант самостоятельно.");
 
-            return "Нужны " + GetWrappingPaperPreferenceText(definition.PreferredWrappingPaper)
-                + " бумага, " + GetWrappingRibbonPreferenceText(definition.PreferredWrappingRibbon)
-                + " лента и открытка «" + GetWrappingCardText(definition.PreferredWrappingCard) + "».";
+            string template = LastGiftLocalization.Tr("Нужны {0} бумага, {1} лента и открытка «{2}».");
+            return string.Format(template,
+                LastGiftLocalization.Tr(GetWrappingPaperPreferenceText(definition.PreferredWrappingPaper)),
+                LastGiftLocalization.Tr(GetWrappingRibbonPreferenceText(definition.PreferredWrappingRibbon)),
+                LastGiftLocalization.Tr(GetWrappingCardText(definition.PreferredWrappingCard)));
+        }
+
+        private string GetCurrentWrappingHint()
+        {
+            string hint = currentOrder != null && currentOrder.Definition != null
+                ? currentOrder.Definition.WrappingHint
+                : string.Empty;
+
+            return string.IsNullOrWhiteSpace(hint)
+                ? BuildWrappingPreferenceHint(currentOrder != null ? currentOrder.Definition : null)
+                : LastGiftLocalization.Tr(hint);
+        }
+
+        private void HandleLanguageChanged()
+        {
+            if (wrappingRoot == null || wrappingSubmitted || currentOrder == null)
+                return;
+
+            if (wrappingPreferenceLabel != null)
+            {
+                wrappingPreferenceLabel.text = LastGiftLocalization.Tr(currentOrder.CustomerName)
+                    + ": " + GetCurrentWrappingHint();
+            }
+
+            if (wrappingAnimationController != null)
+            {
+                wrappingAnimationController.SetPostcardMessage(
+                    LastGiftLocalization.Tr(GetWrappingCardText(selectedCard)));
+            }
         }
 
         private static string GetWrappingPaperPreferenceText(GiftWrappingPaper option)

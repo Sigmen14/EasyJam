@@ -162,6 +162,23 @@ namespace TheLastGift.UI
             activeRoutine = StartCoroutine(PlayStage(stage));
         }
 
+        public void SetPostcardMessage(string cardText)
+        {
+            postcardFullMessage = cardText ?? string.Empty;
+
+            // Finish an in-progress postcard reveal before replacing its language,
+            // so the old text cannot continue typing over the translated message.
+            if (activeRoutine != null && activeStage == AnimationStage.Postcard)
+            {
+                StopCoroutine(activeRoutine);
+                activeRoutine = null;
+                CompleteActiveStage();
+            }
+
+            if (postcardMessage != null)
+                postcardMessage.text = postcardFullMessage;
+        }
+
         private void CompleteActiveStage()
         {
             if (!hasActiveStage)
