@@ -180,16 +180,12 @@ namespace TheLastGift.UI
             Vector2 size = new Vector2(180f, 130f);
             float characterScale = 1f;
 
-            if (screenName == "Игровой экран")
+            if (screenName == "Главное меню"
+                || screenName == "Игровой экран"
+                || screenName == "Сюжетный диалог")
             {
-                // Keep the cat in the clear strip beside the fireplace, away from packing controls.
-                anchor = new Vector2(0.87f, 0.39f);
-                size = new Vector2(184f, 145f);
-            }
-            else if (screenName == "Сюжетный диалог")
-            {
-                // The dialogue card occupies only the lower quarter. Place the cat
-                // above it, beside the fireplace on the right side of the workshop.
+                // Keep one fixed fireplace-side position across the three shop/story screens.
+                // Rebuilding or switching between these screens must never move the cat up/down.
                 anchor = new Vector2(0.87f, 0.39f);
                 size = new Vector2(184f, 145f);
             }
