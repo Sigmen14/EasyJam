@@ -1413,6 +1413,8 @@ namespace TheLastGift.UI
                 return;
 
             packingMiniGameOpen = true;
+            if (shopCat != null)
+                shopCat.SetMischiefPaused(true);
             canvas.enabled = false;
             if (shopCamera != null)
                 shopCamera.enabled = false;
@@ -1490,6 +1492,8 @@ namespace TheLastGift.UI
                 shopCamera.enabled = true;
             if (canvas != null)
                 canvas.enabled = true;
+            if (shopCat != null)
+                shopCat.SetMischiefPaused(false);
 
             packingMiniGameOpen = false;
             StartQueuedQualityCheckAfterPuzzle();
