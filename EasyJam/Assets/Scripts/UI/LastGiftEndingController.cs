@@ -185,7 +185,11 @@ namespace TheLastGift.UI
             }
 
             if (!skipRequested)
+            {
+                // The boy is already visible in the first good-ending shop shot.
+                LastGiftAudioManager.PlaySfx(LastGiftSoundEffect.CustomerDoorbell);
                 yield return WaitForCaption("Хозяин лавки", "Вечер 24 декабря. Спасибо за твою заботу и хорошую работу: покупатели довольны, а лавка пережила праздничный день.");
+            }
 
             if (!skipRequested)
                 yield return WaitForCaption("Хозяин лавки", "Этот шарф для мамы Миши теперь готов. Пора помочь ему успеть к концу её ночной смены.");
@@ -618,6 +622,8 @@ namespace TheLastGift.UI
                 yield break;
             shopBoy.gameObject.SetActive(true);
             SetCharacterSmile(shopBoy, true);
+            // Misha enters the shop in the bad-ending story branch.
+            LastGiftAudioManager.PlaySfx(LastGiftSoundEffect.CustomerDoorbell);
             float elapsed = 0f;
             const float duration = 1.9f;
             while (elapsed < duration && !skipRequested)

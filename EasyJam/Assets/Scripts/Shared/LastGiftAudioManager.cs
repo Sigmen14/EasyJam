@@ -8,7 +8,7 @@ namespace TheLastGift.Audio
 
     public enum LastGiftSoundEffect
     {
-        UiClick, GiftDrag, GiftPacked, Error, NewOrder, DialogueAdvance, OrderComplete
+        UiClick, GiftDrag, GiftPacked, Error, NewOrder, CustomerDoorbell, DialogueAdvance, OrderComplete
     }
 
     /// <summary>
@@ -333,6 +333,7 @@ namespace TheLastGift.Audio
                 case LastGiftSoundEffect.GiftPacked: return "Audio/Sfx/GiftPacked";
                 case LastGiftSoundEffect.Error: return "Audio/Sfx/Error";
                 case LastGiftSoundEffect.NewOrder: return "Audio/Sfx/NewOrder";
+                case LastGiftSoundEffect.CustomerDoorbell: return "Audio/Sfx/CustomerDoorbell";
                 case LastGiftSoundEffect.DialogueAdvance: return "Audio/Sfx/DialogueAdvance";
                 case LastGiftSoundEffect.OrderComplete: return "Audio/Sfx/OrderComplete";
                 default: return string.Empty;
