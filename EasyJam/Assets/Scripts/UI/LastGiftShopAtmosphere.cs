@@ -456,7 +456,7 @@ namespace TheLastGift.UI
                     Core = core,
                     BaseColor = bulbColor,
                     Phase = i * 0.71f,
-                    Speed = 0.62f + (i % 5) * 0.075f
+                    Speed = 0.88f + (i % 5) * 0.12f
                 });
             }
         }
@@ -642,23 +642,33 @@ namespace TheLastGift.UI
             for (int i = 0; i < garlandBulbs.Count; i++)
             {
                 GarlandBulb bulb = garlandBulbs[i];
-                float breathing = 0.91f + 0.09f
-                    * (0.5f + 0.5f * Mathf.Sin(time * bulb.Speed + bulb.Phase));
-                float gentleFlicker = 1f - 0.06f * Mathf.Pow(
-                    Mathf.Clamp01(0.5f + 0.5f
-                        * Mathf.Sin(time * 0.34f + bulb.Phase * 1.7f)),
-                    12f);
-                float power = garlandPower * breathing * gentleFlicker;
+
+                // A clearly visible but still soft light cycle. Each bulb has
+                // its own phase and speed, so the whole garland never flashes together.
+                float slowWave = 0.5f
+                    + 0.5f * Mathf.Sin(time * bulb.Speed + bulb.Phase);
+                float shimmerWave = 0.5f
+                    + 0.5f * Mathf.Sin(time * (bulb.Speed * 2.35f) + bulb.Phase * 1.73f);
+                float occasionalDip = 1f - 0.14f * Mathf.Pow(
+                    Mathf.Clamp01(0.5f
+                        + 0.5f * Mathf.Sin(time * 0.43f + bulb.Phase * 1.91f)),
+                    10f);
+                float lightPulse = Mathf.Clamp01(
+                    (0.26f + slowWave * 0.62f + shimmerWave * 0.12f)
+                    * occasionalDip);
+                float power = garlandPower * lightPulse;
 
                 Color coreColor = bulb.BaseColor;
-                coreColor.a = 0.82f + power * 0.15f;
+                coreColor.a = Mathf.Lerp(0.52f, 1f, lightPulse);
                 bulb.Core.color = coreColor;
+                bulb.Core.rectTransform.localScale =
+                    Vector3.one * Mathf.Lerp(0.92f, 1.08f, lightPulse);
 
                 Color glowColor = bulb.BaseColor;
-                glowColor.a = power * 0.23f;
+                glowColor.a = Mathf.Lerp(0.08f, 0.34f, power);
                 bulb.Glow.color = glowColor;
                 bulb.Glow.rectTransform.localScale =
-                    Vector3.one * (0.96f + breathing * 0.04f);
+                    Vector3.one * Mathf.Lerp(0.82f, 1.24f, lightPulse);
             }
 
             for (int i = 0; i < treeOrnaments.Count; i++)
