@@ -3330,7 +3330,7 @@ namespace TheLastGift.UI
 
             Text text = textObject.GetComponent<Text>();
             text.font = font;
-            text.text = value;
+            text.text = LastGiftLocalization.Tr(value);
             float canvasScaleFactor = GetUiCanvasScaleFactor();
             int minimumPixelSize = Mathf.Max(25,
                 Mathf.RoundToInt(size * Mathf.Max(1.2f, minimumFontScale)));
