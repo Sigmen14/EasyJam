@@ -57,7 +57,16 @@ namespace TheLastGift.UI
                 Assert(!cat.CanPlayMischief, "Mischief is disabled on settings and other non-idle screens.");
 
                 cat.SetScreenRoot(secondScreen.transform, "Сюжетный диалог");
-                Assert(!cat.CanPlayMischief, "Mischief is disabled during story dialogue.");
+                Assert(cat.CanPlayMischief, "Mischief is allowed during story dialogue.");
+                RectTransform dialogueCatRect = cat.GetComponent<RectTransform>();
+                Assert(Vector2.Distance(dialogueCatRect.anchorMin, new Vector2(0.87f, 0.39f)) < 0.001f,
+                    "The cat is placed beside the fireplace, above the dialogue card.");
+                SetPrivateFloat(cat, "mischiefCooldown", 0f);
+                SetPrivateFloat(cat, "idleTimer", 0f);
+                InvokePrivate(cat, "UpdateIdleSchedule", 0f);
+                Assert(cat.CurrentMischiefAction != "None",
+                    "A playful interaction can start while the cat is visible beside the fireplace.");
+                AdvanceMischief(cat);
                 cat.SetScreenRoot(secondScreen.transform, "Игровой экран");
                 cat.SetMischiefPaused(true);
                 Assert(!cat.CanPlayMischief, "Mischief pauses while the 4x4 puzzle is open.");
