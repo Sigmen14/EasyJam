@@ -82,8 +82,10 @@ namespace TheLastGift.UI
 
         private Sprite whiteSprite;
         private Sprite circleSprite;
+        private Sprite neckSprite;
         private Texture2D whiteTexture;
         private Texture2D circleTexture;
+        private Texture2D neckTexture;
 
         private Vector2 panelTargetPosition;
         private Vector2 promptTargetPosition;
@@ -1101,7 +1103,7 @@ namespace TheLastGift.UI
                 whiteSprite, new Color32(164, 52, 48, 255));
             AddPortraitImage(portrait, "Шея",
                 new Vector2(0.38f, 0.39f), new Vector2(0.62f, 0.63f),
-                circleSprite, new Color32(230, 177, 139, 255));
+                neckSprite, new Color32(230, 177, 139, 255));
             portraitApron = AddPortraitImage(portrait, "Фартук лавочника",
                 new Vector2(0.31f, 0.02f), new Vector2(0.69f, 0.43f),
                 whiteSprite, new Color32(66, 111, 76, 255));
@@ -1293,7 +1295,7 @@ namespace TheLastGift.UI
 
         private void EnsurePortraitSprites()
         {
-            if (whiteSprite != null && circleSprite != null)
+            if (whiteSprite != null && circleSprite != null && neckSprite != null)
                 return;
 
             whiteTexture = new Texture2D(1, 1, TextureFormat.RGBA32, false);
@@ -1326,6 +1328,43 @@ namespace TheLastGift.UI
             circleTexture.SetPixels32(pixels);
             circleTexture.Apply(false, true);
             circleSprite = Sprite.Create(circleTexture, new Rect(0f, 0f, size, size),
+                new Vector2(0.5f, 0.5f), 100f);
+
+            const int neckSize = 64;
+            const float neckHalfHeight = 29f;
+            const float neckCornerRadius = 5f;
+            neckTexture = new Texture2D(neckSize, neckSize, TextureFormat.RGBA32, false);
+            neckTexture.name = "Last Gift dialogue portrait soft tapered neck";
+            neckTexture.filterMode = FilterMode.Bilinear;
+            neckTexture.wrapMode = TextureWrapMode.Clamp;
+
+            Color32[] neckPixels = new Color32[neckSize * neckSize];
+            float neckCenter = (neckSize - 1) * 0.5f;
+            for (int y = 0; y < neckSize; y++)
+            {
+                float vertical = (y + 0.5f) / neckSize;
+                // A subtle taper keeps the neck natural without turning it into a circle or a hard block.
+                float halfWidth = Mathf.Lerp(29f, 25f, vertical);
+                for (int x = 0; x < neckSize; x++)
+                {
+                    float px = Mathf.Abs(x + 0.5f - neckCenter);
+                    float py = Mathf.Abs(y + 0.5f - neckCenter);
+                    float qx = px - (halfWidth - neckCornerRadius);
+                    float qy = py - (neckHalfHeight - neckCornerRadius);
+                    float outsideX = Mathf.Max(qx, 0f);
+                    float outsideY = Mathf.Max(qy, 0f);
+                    float outside = Mathf.Sqrt(outsideX * outsideX + outsideY * outsideY);
+                    float inside = Mathf.Min(Mathf.Max(qx, qy), 0f);
+                    float signedDistance = outside + inside - neckCornerRadius;
+                    float alpha = Mathf.Clamp01(0.5f - signedDistance);
+                    neckPixels[y * neckSize + x] = new Color32(
+                        255, 255, 255, (byte)Mathf.RoundToInt(alpha * 255f));
+                }
+            }
+
+            neckTexture.SetPixels32(neckPixels);
+            neckTexture.Apply(false, true);
+            neckSprite = Sprite.Create(neckTexture, new Rect(0f, 0f, neckSize, neckSize),
                 new Vector2(0.5f, 0.5f), 100f);
         }
 
@@ -1371,10 +1410,14 @@ namespace TheLastGift.UI
                 Destroy(whiteSprite);
             if (circleSprite != null)
                 Destroy(circleSprite);
+            if (neckSprite != null)
+                Destroy(neckSprite);
             if (whiteTexture != null)
                 Destroy(whiteTexture);
             if (circleTexture != null)
                 Destroy(circleTexture);
+            if (neckTexture != null)
+                Destroy(neckTexture);
         }
     }
 }
