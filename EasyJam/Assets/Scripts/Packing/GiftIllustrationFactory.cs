@@ -328,16 +328,16 @@ namespace TheLastGift.Packing
             // White diagonal bands across the full width of the straight stem.
             // Endpoints meet the red tube edges without sticking outside.
             Line(t, 66, 28, 78, 34, 4, whiteStripe);
-            Line(t, 66, 51, 78, 57, 4, red);
-            Line(t, 66, 74, 78, 80, 4, red);
-            Line(t, 66, 97, 78, 103, 4, red);
+            Line(t, 66, 51, 78, 57, 4, whiteStripe);
+            Line(t, 66, 74, 78, 80, 4, whiteStripe);
+            Line(t, 66, 97, 78, 103, 4, whiteStripe);
 
             // White bands continue around the bend, crossing the tube edge to edge.
-            Line(t, 69, 141, 83, 133, 4, red);
-            Line(t, 94, 148, 104, 162, 4, red);
-            Line(t, 114, 146, 126, 160, 4, red);
-            Line(t, 132, 134, 146, 143, 4, red);
-            Line(t, 139, 118, 153, 120, 4, red);
+            Line(t, 69, 141, 83, 133, 4, whiteStripe);
+            Line(t, 94, 148, 104, 162, 4, whiteStripe);
+            Line(t, 114, 146, 126, 160, 4, whiteStripe);
+            Line(t, 132, 134, 146, 143, 4, whiteStripe);
+            Line(t, 139, 118, 153, 120, 4, whiteStripe);
 
             // A restrained glossy edge gives the candy a rounded finish.
             Line(t, 67, 31, 67, 97, 1, creamHighlight);
