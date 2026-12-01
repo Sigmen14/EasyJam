@@ -202,7 +202,7 @@ namespace TheLastGift.UI
         }
 
         /// <summary>Reattaches the existing timeline to the background of a newly built UI screen.</summary>
-        public static void AttachToScreen(Transform screenRoot, bool showBell = true)
+        public static void AttachToScreen(Transform screenRoot, bool showBell = false)
         {
             if (screenRoot == null)
                 return;
@@ -479,7 +479,7 @@ namespace TheLastGift.UI
                 // Use the original integer pixel coordinates from DrawTree.
                 int y = baseY + (int)(height * (0.18f + (i % 4) * 0.16f));
                 int span = (int)(width
-                    * (1f - (float)(y - baseY) / height) * 0.42f);
+                    * (1f - (float)(y - baseY) / height) * 0.25f);
                 int x = centerX + (i % 2 == 0 ? -span : span) / 2;
 
                 Vector2 pivotAnchor = new Vector2(
@@ -491,18 +491,18 @@ namespace TheLastGift.UI
                 pivot.sizeDelta = Vector2.zero;
 
                 Color ornamentColor = TreeOrnamentPalette[i % TreeOrnamentPalette.Length];
-                Vector2 ballOffset = new Vector2(0f, -8f * artworkScaleY);
+                Vector2 ballOffset = new Vector2(0f, -5f * artworkScaleY);
 
                 Image glow = CreateAnchoredImage(
                     pivot, "Мягкий ореол ёлочной игрушки", glowSprite,
                     ornamentColor, new Vector2(0.5f, 0.5f),
-                    new Vector2(18f * artworkScaleX, 18f * artworkScaleY));
+                    new Vector2(12f * artworkScaleX, 12f * artworkScaleY));
                 glow.rectTransform.anchoredPosition = ballOffset;
 
                 Image core = CreateAnchoredImage(
                     pivot, "Ёлочная игрушка", circleSprite,
                     ornamentColor, new Vector2(0.5f, 0.5f),
-                    new Vector2(10f * artworkScaleX, 10f * artworkScaleY));
+                    new Vector2(8f * artworkScaleX, 8f * artworkScaleY));
                 core.rectTransform.anchoredPosition = ballOffset;
 
                 treeOrnaments.Add(new TreeOrnament
@@ -513,7 +513,7 @@ namespace TheLastGift.UI
                     BaseColor = ornamentColor,
                     Phase = i * 1.13f + centerX * 0.017f,
                     Speed = 0.58f + (i % 4) * 0.085f,
-                    SwingAmplitude = 4.5f + (i % 3) * 0.8f
+                    SwingAmplitude = 1.2f + (i % 3) * 0.35f
                 });
             }
         }
