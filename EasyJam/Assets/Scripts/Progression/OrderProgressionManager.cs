@@ -3,8 +3,8 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// Drives order/day progression and rewards. UI and the packing controller subscribe to the events.
-/// GiftDefinition is owned by the packing feature; PackingResult is the shared result contract.
+/// Drives order/day progression and rewards. The order UI reports validated gift placement.
+/// PackingResult is the completion contract used by campaign progression.
 /// </summary>
 public class OrderProgressionManager : MonoBehaviour
 {
@@ -436,7 +436,7 @@ public class OrderProgressionManager : MonoBehaviour
         CoinsChanged?.Invoke(CurrentCoins);
     }
 
-    /// <summary>Called by the packing feature after a packing attempt has ended.</summary>
+    /// <summary>Called by the order UI after the required gifts have been placed.</summary>
     public void CompleteCurrentOrder(PackingResult result)
     {
         CompleteCurrentOrder(result, false, false);

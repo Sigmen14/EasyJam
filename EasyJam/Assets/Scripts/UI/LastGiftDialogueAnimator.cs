@@ -29,9 +29,12 @@ namespace TheLastGift.UI
         private Text bodyLabel;
 
         private Image portraitBackdrop;
+        private Image portraitGoldFrame;
+        private Image portraitInnerBackdrop;
         private Image portraitCoat;
         private Image portraitApron;
         private Image portraitScarf;
+        private Image portraitNeck;
         private Image portraitFace;
         private Image portraitHair;
         private Image portraitSideHairLeft;
@@ -1088,10 +1091,10 @@ namespace TheLastGift.UI
 
             portraitBackdrop = AddPortraitImage(portrait, "Фон портрета",
                 Vector2.zero, Vector2.one, whiteSprite, new Color32(43, 74, 59, 255));
-            AddPortraitImage(portrait, "Золотая внутренняя рамка",
+            portraitGoldFrame = AddPortraitImage(portrait, "Золотая внутренняя рамка",
                 new Vector2(0.035f, 0.035f), new Vector2(0.965f, 0.965f),
                 whiteSprite, new Color32(221, 177, 95, 255));
-            AddPortraitImage(portrait, "Подложка портрета",
+            portraitInnerBackdrop = AddPortraitImage(portrait, "Подложка портрета",
                 new Vector2(0.065f, 0.065f), new Vector2(0.935f, 0.935f),
                 whiteSprite, new Color32(67, 87, 74, 255));
 
@@ -1101,7 +1104,7 @@ namespace TheLastGift.UI
             portraitScarf = AddPortraitImage(portrait, "Рождественский шарф",
                 new Vector2(0.20f, 0.37f), new Vector2(0.80f, 0.51f),
                 whiteSprite, new Color32(164, 52, 48, 255));
-            AddPortraitImage(portrait, "Шея",
+            portraitNeck = AddPortraitImage(portrait, "Шея",
                 new Vector2(0.38f, 0.45f), new Vector2(0.62f, 0.69f),
                 neckSprite, new Color32(230, 177, 139, 255));
             portraitApron = AddPortraitImage(portrait, "Фартук лавочника",
@@ -1209,6 +1212,7 @@ namespace TheLastGift.UI
             SetPortraitPartVisible(portraitCoat, hasCharacterPortrait);
             SetPortraitPartVisible(portraitApron, isShopkeeper);
             SetPortraitPartVisible(portraitScarf, hasCharacterPortrait);
+            SetPortraitPartVisible(portraitNeck, hasCharacterPortrait);
             SetPortraitPartVisible(portraitFace, hasCharacterPortrait);
             SetPortraitPartVisible(portraitHair, hasCharacterPortrait);
             SetPortraitPartVisible(portraitSideHairLeft, isMother);
@@ -1218,10 +1222,17 @@ namespace TheLastGift.UI
             SetPortraitPartVisible(portraitLeftEye, hasCharacterPortrait);
             SetPortraitPartVisible(portraitRightEye, hasCharacterPortrait);
 
+            // The narrator gets only the green field and the star: hide the two
+            // inset square layers that are part of the character portrait frame.
+            if (portraitGoldFrame != null)
+                portraitGoldFrame.gameObject.SetActive(hasCharacterPortrait);
+            if (portraitInnerBackdrop != null)
+                portraitInnerBackdrop.gameObject.SetActive(hasCharacterPortrait);
+
             if (!hasCharacterPortrait)
             {
-                portraitBackdrop.color = new Color32(43, 61, 76, 255);
-                portraitCoat.color = new Color32(43, 61, 76, 0);
+                portraitBackdrop.color = new Color32(43, 74, 59, 255);
+                portraitCoat.color = new Color32(43, 74, 59, 0);
                 return;
             }
 

@@ -5,7 +5,6 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
-using UnityEngine.SceneManagement;
 using TheLastGift.Audio;
 using TheLastGift.Packing;
 
@@ -29,10 +28,7 @@ namespace TheLastGift.UI
         public Action SecretWishShown;
         public Func<bool, int, int> AwardSecretWishBonus;
 
-        private const string PackingMiniGameSceneName = "SampleScene";
-        private static LastGiftUIController activeInstance;
         private Camera shopCamera;
-        private bool packingMiniGameOpen;
         private GameObject wrappingRoot;
         private bool wrappingSubmitted;
         private GiftWrappingPaper selectedPaper;
@@ -225,7 +221,6 @@ namespace TheLastGift.UI
 
         private void Awake()
         {
-            activeInstance = this;
             LastGiftLocalization.LanguageChanged -= HandleLanguageChanged;
             LastGiftLocalization.LanguageChanged += HandleLanguageChanged;
             EnsureCamera();
@@ -267,8 +262,6 @@ namespace TheLastGift.UI
                     Destroy(customerPortraits[i]);
             }
 
-            if (activeInstance == this)
-                activeInstance = null;
         }
 
         // A Screen Space Overlay canvas can display without a camera, but the
@@ -612,11 +605,10 @@ namespace TheLastGift.UI
                 "1. ЗАКАЗ: слева читай пожелание и список подарков. Перетаскивай нужные предметы с полки справа в коробку по центру.\n\n" +
                 "2. ОЧЕРЕДЬ: после заказа выбери следующего покупателя. В очереди бывает до трёх заказов. У срочного заказа есть таймер бонуса: если время выйдет, пропадёт только бонус, а не сам заказ.\n\n" +
                 "3. ТАЙНОЕ ЖЕЛАНИЕ: иногда нужно угадать подходящий подарок по подсказке покупателя. Верный ответ приносит монеты; ошибка не мешает выполнить заказ.\n\n" +
-                "4. ГОЛОВОЛОМКА 4×4: открой её отдельной кнопкой, размести детали в клетках и поворачивай правой кнопкой мыши, клавишей R или пробелом. После решения появится короткая проверка качества.\n\n" +
-                "5. ОФОРМЛЕНИЕ: когда коробка готова, нажми «ПРОВЕРИТЬ ЗАКАЗ», затем выбери бумагу, ленту и открытку. Совпадение с 2 из 3 предпочтений покупателя даёт бонус, все 3 — репутацию. Некоторые события могут временно требовать все три совпадения.\n\n" +
-                "6. ПРОВЕРКА КАЧЕСТВА: поправь ленту, прикрепи открытку или заклей отмеченное место. Есть таймер и кнопка «ПРОПУСТИТЬ»; основная награда за заказ сохранится.\n\n" +
-                "7. СОБЫТИЯ И УЛУЧШЕНИЯ: между заказами иногда появляются сюрпризы и задания — например, нужно рассортировать перепутанные подарки. Читай условия на карточке. Монеты можно тратить на улучшения мастерской.\n\n" +
-                "8. ПАУЗА И НАСТРОЙКИ: нажми ESC во время игры. В меню паузы можно продолжить, вернуться в меню или настроить общую громкость, музыку, эффекты и параметры экрана.");
+                "4. ОФОРМЛЕНИЕ: когда коробка готова, нажми «ПРОВЕРИТЬ ЗАКАЗ», затем выбери бумагу, ленту и открытку. Совпадение с 2 из 3 предпочтений покупателя даёт бонус, все 3 — репутацию. Некоторые события могут временно требовать все три совпадения.\n\n" +
+                "5. ПРОВЕРКА КАЧЕСТВА: поправь ленту, прикрепи открытку или заклей отмеченное место. Есть таймер и кнопка «ПРОПУСТИТЬ»; основная награда за заказ сохранится.\n\n" +
+                "6. СОБЫТИЯ И УЛУЧШЕНИЯ: между заказами иногда появляются сюрпризы и задания — например, нужно рассортировать перепутанные подарки. Читай условия на карточке. Монеты можно тратить на улучшения мастерской.\n\n" +
+                "7. ПАУЗА И НАСТРОЙКИ: нажми ESC во время игры. В меню паузы можно продолжить, вернуться в меню или настроить общую громкость, музыку, эффекты и параметры экрана.");
 
             ButtonAt("ПОНЯТНО, НАЧИНАЕМ!", green, () =>
             {
@@ -881,9 +873,6 @@ namespace TheLastGift.UI
             BuildCustomerPanel();
             BuildPackingArea();
             BuildGiftShelf();
-
-            ButtonAt("ГОЛОВОЛОМКА 4×4", gold, OpenPackingMiniGame,
-                new Vector2(0.045f, 0.215f), new Vector2(0.245f, 0.27f));
 
             FestivePanel(root.transform, "Подложка подсказки игроку",
                 new Vector2(0.275f, 0.172f), new Vector2(0.725f, 0.242f), cream);
@@ -1458,94 +1447,6 @@ namespace TheLastGift.UI
                 case GiftWrappingCard.HappyHolidays: return "Радости и чудес!";
                 default: return "Счастливого Рождества!";
             }
-        }
-
-        private void OpenPackingMiniGame()
-        {
-            if (packingMiniGameOpen || canvas == null)
-                return;
-
-            packingMiniGameOpen = true;
-            canvas.enabled = false;
-            if (shopCamera != null)
-                shopCamera.enabled = false;
-
-            StartCoroutine(LoadPackingMiniGame());
-        }
-
-        private IEnumerator LoadPackingMiniGame()
-        {
-            AsyncOperation loadOperation;
-            try
-            {
-                loadOperation = SceneManager.LoadSceneAsync(
-                    PackingMiniGameSceneName, LoadSceneMode.Additive);
-            }
-            catch (Exception exception)
-            {
-                Debug.LogError("Не удалось открыть головоломку: " + exception.Message, this);
-                RestoreShopAfterMiniGame();
-                yield break;
-            }
-
-            if (loadOperation == null)
-            {
-                Debug.LogError("Сцена головоломки не найдена в Build Settings: " + PackingMiniGameSceneName, this);
-                RestoreShopAfterMiniGame();
-                yield break;
-            }
-
-            while (!loadOperation.isDone)
-                yield return null;
-
-            Scene miniGameScene = SceneManager.GetSceneByName(PackingMiniGameSceneName);
-            if (!miniGameScene.IsValid() || !miniGameScene.isLoaded)
-            {
-                Debug.LogError("Сцена головоломки не загрузилась: " + PackingMiniGameSceneName, this);
-                RestoreShopAfterMiniGame();
-                yield break;
-            }
-
-            SceneManager.SetActiveScene(miniGameScene);
-        }
-
-        public static void ReturnFromPackingMiniGame()
-        {
-            if (activeInstance == null || !activeInstance.packingMiniGameOpen)
-                return;
-
-            activeInstance.StartCoroutine(activeInstance.UnloadPackingMiniGame());
-        }
-
-        private IEnumerator UnloadPackingMiniGame()
-        {
-            Scene miniGameScene = SceneManager.GetSceneByName(PackingMiniGameSceneName);
-            if (miniGameScene.IsValid() && miniGameScene.isLoaded)
-            {
-                AsyncOperation unloadOperation = SceneManager.UnloadSceneAsync(miniGameScene);
-                if (unloadOperation != null)
-                {
-                    while (!unloadOperation.isDone)
-                        yield return null;
-                }
-            }
-
-            RestoreShopAfterMiniGame();
-        }
-
-        private void RestoreShopAfterMiniGame()
-        {
-            Scene shopScene = gameObject.scene;
-            if (shopScene.IsValid() && shopScene.isLoaded)
-                SceneManager.SetActiveScene(shopScene);
-
-            if (shopCamera != null)
-                shopCamera.enabled = true;
-            if (canvas != null)
-                canvas.enabled = true;
-
-            packingMiniGameOpen = false;
-            StartQueuedQualityCheckAfterPuzzle();
         }
 
         private void BuildCustomerPanel()

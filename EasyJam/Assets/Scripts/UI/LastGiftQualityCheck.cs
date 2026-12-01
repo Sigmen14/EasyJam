@@ -54,52 +54,11 @@ namespace TheLastGift.UI
         private int lastQualityTask = -1;
         private bool qualityCheckCelebrating;
         private bool qualityCheckClosing;
-        private bool qualityCheckQueuedFromPackingMiniGame;
-        private bool qualityCheckCompletedForOrder;
-        private int qualityCheckBonusCoins;
-
-        /// <summary>
-        /// Called by the optional 4x4 packing scene only after its board is complete.
-        /// The check is shown when that scene returns to the active order UI.
-        /// </summary>
-        public static void QueueQualityCheckFromPackingMiniGame()
-        {
-            if (activeInstance == null || !activeInstance.packingMiniGameOpen)
-                return;
-
-            if (activeInstance.IsQualityCheckContextValid()
-                && !activeInstance.qualityCheckCompletedForOrder)
-                activeInstance.qualityCheckQueuedFromPackingMiniGame = true;
-        }
-
-        public static void CancelQueuedQualityCheckFromPackingMiniGame()
-        {
-            if (activeInstance != null)
-                activeInstance.qualityCheckQueuedFromPackingMiniGame = false;
-        }
 
         /// <summary>Starts the quality check after the wrapping choices have been submitted.</summary>
         public void BeginQualityCheckFromWrapping(Action<int> onCompleted)
         {
-            StartQualityCheck(onCompleted, false);
-        }
-
-        /// <summary>
-        /// Returns a previously earned quality bonus from the 4x4 route, so the same order
-        /// never asks the player to complete the check twice.
-        /// </summary>
-        public bool TryConsumeQualityCheckBonus(out int bonusCoins)
-        {
-            if (!qualityCheckCompletedForOrder)
-            {
-                bonusCoins = 0;
-                return false;
-            }
-
-            bonusCoins = qualityCheckBonusCoins;
-            qualityCheckCompletedForOrder = false;
-            qualityCheckBonusCoins = 0;
-            return true;
+            StartQualityCheck(onCompleted);
         }
 
         private bool IsQualityCheckContextValid()
@@ -111,30 +70,10 @@ namespace TheLastGift.UI
                 && !LastGiftIntroController.IsPlaying;
         }
 
-        private void StartQueuedQualityCheckAfterPuzzle()
-        {
-            if (!qualityCheckQueuedFromPackingMiniGame)
-                return;
-
-            qualityCheckQueuedFromPackingMiniGame = false;
-            if (qualityCheckCompletedForOrder || !IsQualityCheckContextValid())
-                return;
-
-            // Store the result until the order is submitted. The main reward remains
-            // untouched and is still granted by the existing progression manager.
-            StartQualityCheck(null, true);
-        }
-
-        private void StartQualityCheck(Action<int> onCompleted, bool storeResultForOrder)
+        private void StartQualityCheck(Action<int> onCompleted)
         {
             if (!IsQualityCheckContextValid())
             {
-                if (storeResultForOrder)
-                {
-                    qualityCheckCompletedForOrder = true;
-                    qualityCheckBonusCoins = 0;
-                }
-
                 onCompleted?.Invoke(0);
                 return;
             }
@@ -922,15 +861,10 @@ namespace TheLastGift.UI
 
             if (callback == null)
             {
-                qualityCheckCompletedForOrder = true;
-                qualityCheckBonusCoins = bonus;
                 RestoreGameplayScreenBehindQualityCheck();
             }
             else
             {
-                qualityCheckCompletedForOrder = false;
-                qualityCheckBonusCoins = 0;
-
                 // Let progression build the next screen while the quality modal is
                 // still covering the canvas. Its new root is layered above this one,
                 // so the quality modal can fade away without revealing the camera.
@@ -989,9 +923,6 @@ namespace TheLastGift.UI
 
         private void ResetQualityCheckForNewOrder()
         {
-            qualityCheckQueuedFromPackingMiniGame = false;
-            qualityCheckCompletedForOrder = false;
-            qualityCheckBonusCoins = 0;
             qualityCheckCallback = null;
             qualityCheckCelebrating = false;
             qualityCheckClosing = false;

@@ -24,11 +24,6 @@ namespace TheLastGift.Packing
         private static Sprite trainSprite;
         private static Sprite snowGlobeSprite;
 
-        public static Sprite CreateFor(GiftDefinition definition)
-        {
-            return definition == null ? null : CreateForName(definition.GiftName);
-        }
-
         public static Sprite CreateForName(string displayName)
         {
             if (string.IsNullOrWhiteSpace(displayName))
