@@ -14,7 +14,8 @@ namespace TheLastGift.Packing
         public Vector2 TrayPosition { get; private set; }
 
         private readonly List<SpriteRenderer> cellRenderers = new List<SpriteRenderer>();
-        private SpriteRenderer iconRenderer;
+        private readonly List<Sprite> generatedCellSprites = new List<Sprite>();
+        private bool hasIllustration;
         private PackingBoardController board;
         private int sortingOrder;
 
@@ -32,49 +33,94 @@ namespace TheLastGift.Packing
         {
             var cells = Definition.Cells;
             if (cells == null || cells.Length == 0) cells = new[] { Vector2Int.zero };
-            var minX = int.MaxValue; var minY = int.MaxValue; var maxX = int.MinValue; var maxY = int.MinValue;
+
+            var minX = int.MaxValue;
+            var minY = int.MaxValue;
+            var maxX = int.MinValue;
+            var maxY = int.MinValue;
             foreach (var cell in cells)
             {
-                minX = Mathf.Min(minX, cell.x); minY = Mathf.Min(minY, cell.y);
-                maxX = Mathf.Max(maxX, cell.x); maxY = Mathf.Max(maxY, cell.y);
+                minX = Mathf.Min(minX, cell.x);
+                minY = Mathf.Min(minY, cell.y);
+                maxX = Mathf.Max(maxX, cell.x);
+                maxY = Mathf.Max(maxY, cell.y);
             }
-            var width = maxX - minX + 1; var height = maxY - minY + 1;
+
+            int width = maxX - minX + 1;
+            int height = maxY - minY + 1;
+
+            // Shape-specific artwork wins for puzzle pieces; otherwise use an authored
+            // GiftDefinition sprite, then preserve the existing procedural fallback.
+            Sprite giftSprite = PackingPieceIllustrationFactory.CreateFor(Definition);
+            if (giftSprite == null)
+                giftSprite = Definition.Sprite != null
+                    ? Definition.Sprite
+                    : GiftIllustrationFactory.CreateFor(Definition);
+
+            hasIllustration = giftSprite != null;
+            Rect sourceRect = hasIllustration ? giftSprite.rect : new Rect();
+            float sliceWidth = hasIllustration ? sourceRect.width / width : 0f;
+            float sliceHeight = hasIllustration ? sourceRect.height / height : 0f;
+
             foreach (var cell in cells)
             {
                 var child = new GameObject("GiftCell");
                 child.transform.SetParent(transform, false);
-                child.transform.localPosition = new Vector3((cell.x - minX - (width - 1) * 0.5f) * cellSize, (cell.y - minY - (height - 1) * 0.5f) * cellSize, 0f);
+                child.transform.localPosition = new Vector3(
+                    (cell.x - minX - (width - 1) * 0.5f) * cellSize,
+                    (cell.y - minY - (height - 1) * 0.5f) * cellSize,
+                    0f);
+
                 var renderer = child.AddComponent<SpriteRenderer>();
-                renderer.sprite = cellSprite;
-                renderer.color = Definition.Tint;
-                renderer.sortingOrder = sortingOrder;
+                renderer.sortingOrder = sortingOrder + (hasIllustration ? 1 : 0);
                 renderer.drawMode = SpriteDrawMode.Simple;
-                child.transform.localScale = Vector3.one * (cellSize * 0.92f);
+
+                if (hasIllustration)
+                {
+                    // Every active cell displays its matching crop of the same source
+                    // image. Missing cells have no renderer, so L-shaped art stays L-shaped.
+                    int localX = cell.x - minX;
+                    int localY = cell.y - minY;
+                    var sliceRect = new Rect(
+                        sourceRect.x + localX * sliceWidth,
+                        sourceRect.y + localY * sliceHeight,
+                        sliceWidth,
+                        sliceHeight);
+                    var slice = Sprite.Create(
+                        giftSprite.texture,
+                        sliceRect,
+                        new Vector2(0.5f, 0.5f),
+                        giftSprite.pixelsPerUnit,
+                        0,
+                        SpriteMeshType.FullRect);
+                    slice.name = giftSprite.name + "_Cell_" + localX + "_" + localY;
+                    generatedCellSprites.Add(slice);
+                    renderer.sprite = slice;
+                    renderer.color = Color.white;
+
+                    Vector2 spriteSize = slice.bounds.size;
+                    child.transform.localScale = new Vector3(
+                        cellSize * 1.01f / Mathf.Max(0.01f, spriteSize.x),
+                        cellSize * 1.01f / Mathf.Max(0.01f, spriteSize.y),
+                        1f);
+                }
+                else
+                {
+                    renderer.sprite = cellSprite;
+                    renderer.color = Definition.Tint;
+                    child.transform.localScale = Vector3.one * (cellSize * 0.92f);
+                }
+
                 cellRenderers.Add(renderer);
             }
+        }
 
-            // Prefer the unified Christmas illustration when this item has a known visual.
-            // A custom Sprite on GiftDefinition remains the fallback for future/unknown items.
-            var giftSprite = GiftIllustrationFactory.CreateFor(Definition);
-            if (giftSprite == null)
-                giftSprite = Definition.Sprite;
-            if (giftSprite != null)
-            {
-                var iconObject = new GameObject("GiftIcon");
-                iconObject.transform.SetParent(transform, false);
-                iconObject.transform.localPosition = Vector3.zero;
-                iconRenderer = iconObject.AddComponent<SpriteRenderer>();
-                iconRenderer.sprite = giftSprite;
-                iconRenderer.color = Color.white;
-                iconRenderer.sortingOrder = sortingOrder + 1;
-                var spriteSize = iconRenderer.sprite.bounds.size;
-                var availableWidth = Mathf.Max(0.1f, width * cellSize * 0.90f);
-                var availableHeight = Mathf.Max(0.1f, height * cellSize * 0.90f);
-                var fitScale = Mathf.Min(
-                    availableWidth / Mathf.Max(0.01f, spriteSize.x),
-                    availableHeight / Mathf.Max(0.01f, spriteSize.y));
-                iconObject.transform.localScale = Vector3.one * fitScale;
-            }
+        private void OnDestroy()
+        {
+            for (int i = 0; i < generatedCellSprites.Count; i++)
+                if (generatedCellSprites[i] != null)
+                    Destroy(generatedCellSprites[i]);
+            generatedCellSprites.Clear();
         }
 
         internal void SetPlacement(Vector2Int anchor, int quarterTurns, bool placed, Vector3 worldCenter)
@@ -93,8 +139,8 @@ namespace TheLastGift.Packing
 
         internal void SetSortingOrder(int order)
         {
-            foreach (var renderer in cellRenderers) renderer.sortingOrder = order;
-            if (iconRenderer != null) iconRenderer.sortingOrder = order + 1;
+            foreach (var renderer in cellRenderers)
+                renderer.sortingOrder = order + (hasIllustration ? 1 : 0);
         }
 
         public Vector2Int[] GetRotatedCells()
@@ -154,6 +200,6 @@ namespace TheLastGift.Packing
                 : new Color32(159, 52, 48, 255));
         }
 
-        internal void SetDefaultTint() => SetTint(Definition.Tint);
+        internal void SetDefaultTint() => SetTint(hasIllustration ? Color.white : Definition.Tint);
     }
 }
