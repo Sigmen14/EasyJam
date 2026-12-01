@@ -13,6 +13,7 @@ namespace TheLastGift.Packing
         private const int CellPixels = 192;
 
         private static Sprite trainBar;
+        private static Sprite toySoldier;
         private static Sprite snowGlobeBar;
         private static Sprite stocking;
         private static Sprite bell;
@@ -34,6 +35,8 @@ namespace TheLastGift.Packing
                     return null;
                 return trainBar != null ? trainBar : (trainBar = CreateTrainBar());
             }
+            if (key.Contains("игрушка") || key.Contains("toysquare"))
+                return toySoldier != null ? toySoldier : (toySoldier = CreateToySoldier());
             if (key.Contains("хрупкий шар") || key.Contains("fragilebar"))
                 return snowGlobeBar != null ? snowGlobeBar : (snowGlobeBar = CreateSnowGlobeBar());
             if (key.Contains("левая часть") || key.Contains("leftl"))
@@ -162,6 +165,54 @@ namespace TheLastGift.Packing
             }
             c.ShapeOutline(new Color32(76, 43, 34, 255), 5);
             return c.Finish("Праздничный снежный шар");
+        }
+
+        private static Sprite CreateToySoldier()
+        {
+            var c = new Canvas("Packing_ChristmasNutcracker", 2, 2,
+                new[] { new Vector2Int(0, 0), new Vector2Int(1, 0),
+                    new Vector2Int(0, 1), new Vector2Int(1, 1) });
+            c.Gradient(new Color32(208, 222, 191, 255), new Color32(242, 228, 191, 255));
+            c.SnowDots(29, 12, 4);
+
+            // A small painted wooden nutcracker, with a tall hat and red uniform.
+            c.RoundRect(83, 57, 301, 268, 36, new Color32(77, 42, 35, 255));
+            c.RoundRect(94, 69, 290, 257, 29, new Color32(170, 43, 48, 255));
+            c.RoundRect(105, 82, 278, 247, 20, new Color32(197, 57, 55, 255));
+            c.Line(110, 105, 274, 105, 8, new Color32(244, 190, 87, 255));
+            c.Line(112, 235, 272, 235, 7, new Color32(244, 190, 87, 255));
+            c.Rect(180, 80, 194, 248, new Color32(242, 189, 87, 255));
+
+            // Head and hair.
+            c.Ellipse(117, 174, 267, 328, new Color32(74, 42, 35, 255));
+            c.Ellipse(127, 184, 257, 319, new Color32(247, 205, 151, 255));
+            c.RoundRect(115, 238, 270, 274, 14, new Color32(76, 42, 36, 255));
+            c.RoundRect(123, 244, 262, 267, 10, new Color32(245, 234, 211, 255));
+            c.Ellipse(134, 186, 249, 224, new Color32(94, 48, 37, 255));
+            c.Ellipse(118, 212, 146, 270, new Color32(94, 48, 37, 255));
+            c.Ellipse(238, 212, 266, 270, new Color32(94, 48, 37, 255));
+
+            // Tall black hat with a red band and a golden star.
+            c.RoundRect(119, 289, 265, 348, 14, new Color32(69, 40, 35, 255));
+            c.RoundRect(132, 293, 252, 355, 11, new Color32(35, 48, 47, 255));
+            c.RoundRect(108, 286, 276, 306, 9, new Color32(72, 40, 35, 255));
+            c.RoundRect(116, 292, 268, 301, 5, new Color32(179, 42, 48, 255));
+            c.Star(192, 330, 16, 7, new Color32(246, 195, 91, 255),
+                new Color32(93, 58, 37, 255));
+
+            // Friendly face, white moustache and two gold buttons.
+            c.Circle(158, 246, 5, new Color32(48, 39, 34, 255));
+            c.Circle(226, 246, 5, new Color32(48, 39, 34, 255));
+            c.Ellipse(149, 198, 235, 238, new Color32(248, 237, 213, 255));
+            c.Ellipse(160, 214, 193, 233, new Color32(247, 239, 220, 255));
+            c.Ellipse(190, 214, 223, 233, new Color32(247, 239, 220, 255));
+            c.Circle(192, 208, 5, new Color32(79, 43, 36, 255));
+            c.Line(172, 190, 212, 190, 3, new Color32(153, 76, 53, 255));
+            c.Circle(192, 164, 10, new Color32(248, 196, 88, 255));
+            c.Circle(192, 124, 10, new Color32(248, 196, 88, 255));
+            c.Holly(243, 148, 0.55f);
+            c.ShapeOutline(new Color32(76, 43, 34, 255), 5);
+            return c.Finish("Деревянный щелкунчик");
         }
 
         private static Sprite CreateStocking()
@@ -357,12 +408,12 @@ namespace TheLastGift.Packing
             public void SnowDots(int seed, int count, int maxRadius)
             {
                 // Fixed positions keep the artwork stable and avoid random variation between pieces.
-                uint state = (uint)(seed * 747796405 + 2891336453);
+                uint state = unchecked((uint)(seed * 747796405 + 2891336453));
                 for (int i = 0; i < count; i++)
                 {
-                    state = state * 1664525u + 1013904223u;
+                    state = unchecked(state * 1664525u + 1013904223u);
                     int x = (int)(state % (uint)width);
-                    state = state * 1664525u + 1013904223u;
+                    state = unchecked(state * 1664525u + 1013904223u);
                     int y = (int)(state % (uint)height);
                     int r = 1 + (int)(state % (uint)Mathf.Max(2, maxRadius));
                     Circle(x, y, r, new Color32(255, 255, 239, 100));
@@ -538,6 +589,7 @@ namespace TheLastGift.Packing
         public static void Release()
         {
             ReleaseSprite(ref trainBar);
+            ReleaseSprite(ref toySoldier);
             ReleaseSprite(ref snowGlobeBar);
             ReleaseSprite(ref stocking);
             ReleaseSprite(ref bell);
