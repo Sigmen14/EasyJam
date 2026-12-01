@@ -389,10 +389,7 @@ namespace TheLastGift.Packing
             c.Polygon(outer, new Color32(70, 34, 34, 255), new Color32(70, 34, 34, 255), 8);
             c.Polygon(inner, new Color32(166, 42, 51, 255), new Color32(126, 34, 41, 255), 3);
 
-            // A deep-red heel is painted into the bend instead of using a black arc.
-            c.Ellipse(118, 78, 221, 164, new Color32(145, 38, 46, 255));
-            c.Ellipse(130, 91, 207, 151, new Color32(176, 48, 53, 255));
-            c.Line(149, 90, 210, 90, 3, new Color32(224, 104, 91, 255));
+            // The bend stays part of the same knitted fabric; no separate toe or heel patch.
 
             // Soft cream cuff with knitted ribs at the top of the shaft.
             c.RoundRect(55, 482, 170, 543, 17, new Color32(76, 39, 35, 255));
