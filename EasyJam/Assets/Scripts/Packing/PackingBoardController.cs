@@ -21,7 +21,7 @@ namespace TheLastGift.Packing
         [Header("Prototype")]
         [SerializeField] private bool runDemoOnStart = true;
         [SerializeField] private Color emptyCellColor = new Color(0.96f, 0.89f, 0.75f, 1f);
-        [SerializeField] private Color boardBackgroundColor = new Color(0.08f, 0.23f, 0.14f, 1f);
+        [SerializeField] private Color boardBackgroundColor = new Color(0.63f, 0.42f, 0.27f, 1f);
 
         private readonly List<GiftPieceView> pieces = new List<GiftPieceView>();
         // Visual-only cell sprites for the snapped placement silhouette. They have no colliders
@@ -73,6 +73,12 @@ namespace TheLastGift.Packing
         private Texture2D completionRibbonTexture;
         private Texture2D completionButtonTexture;
         private Texture2D completionButtonHoverTexture;
+        private Sprite boardInsetSprite;
+        private Texture2D boardInsetTexture;
+        private Sprite boardFrameSprite;
+        private Texture2D boardFrameTexture;
+        private Sprite boardShadowSprite;
+        private Texture2D boardShadowTexture;
 
         private sealed class GuiButtonAnimationState
         {
@@ -104,6 +110,13 @@ namespace TheLastGift.Packing
             if (completionRibbonTexture != null) Destroy(completionRibbonTexture);
             if (completionButtonTexture != null) Destroy(completionButtonTexture);
             if (completionButtonHoverTexture != null) Destroy(completionButtonHoverTexture);
+
+            if (boardInsetSprite != null) Destroy(boardInsetSprite);
+            if (boardInsetTexture != null) Destroy(boardInsetTexture);
+            if (boardFrameSprite != null) Destroy(boardFrameSprite);
+            if (boardFrameTexture != null) Destroy(boardFrameTexture);
+            if (boardShadowSprite != null) Destroy(boardShadowSprite);
+            if (boardShadowTexture != null) Destroy(boardShadowTexture);
 
             foreach (var visual in christmasVisuals)
                 if (visual != null) Destroy(visual);
@@ -739,6 +752,7 @@ namespace TheLastGift.Packing
             feedbackMessage = "Перетащите все фрагменты в коробку.";
             ClearBoard();
             CreateCellSprite();
+            CreateBoardArtSprites();
             BuildBoardVisuals();
             CreatePieces(gifts ?? new List<GiftDefinition>());
         }
@@ -876,20 +890,159 @@ namespace TheLastGift.Packing
         private void CreateCellSprite()
         {
             if (cellSprite != null) return;
-            const int pixels = 32;
+
+            const int pixels = 96;
             cellTexture = new Texture2D(pixels, pixels, TextureFormat.RGBA32, false);
-            cellTexture.name = "Тёплая ячейка с деревянной окантовкой";
-            cellTexture.filterMode = FilterMode.Point;
-            var fill = new Color32(250, 239, 215, 255);
-            var border = new Color32(110, 67, 43, 255);
+            cellTexture.name = "Праздничная бумага ячеек подарочной коробки";
+            cellTexture.filterMode = FilterMode.Bilinear;
+            cellTexture.wrapMode = TextureWrapMode.Clamp;
+
             var data = new Color32[pixels * pixels];
             for (var y = 0; y < pixels; y++)
             for (var x = 0; x < pixels; x++)
-                data[y * pixels + x] = (x < 3 || y < 3 || x >= pixels - 3 || y >= pixels - 3) ? border : fill;
+            {
+                var edge = Mathf.Min(Mathf.Min(x, y), Mathf.Min(pixels - 1 - x, pixels - 1 - y));
+                var fiber = Mathf.Sin(x * 0.19f + y * 0.07f) * 1.4f +
+                            Mathf.Sin(y * 0.31f - x * 0.035f) * 0.8f;
+                Color32 color;
+
+                if (edge <= 1)
+                    color = new Color32(112, 70, 45, 255);
+                else if (edge == 2)
+                    color = new Color32(193, 145, 78, 255);
+                else if (edge == 3)
+                    color = new Color32(255, 247, 224, 255);
+                else
+                {
+                    var shade = 0.985f + fiber / 255f;
+                    color = new Color32(
+                        (byte)Mathf.Clamp(Mathf.RoundToInt(250f * shade), 0, 255),
+                        (byte)Mathf.Clamp(Mathf.RoundToInt(240f * shade), 0, 255),
+                        (byte)Mathf.Clamp(Mathf.RoundToInt(218f * shade), 0, 255),
+                        255);
+                }
+
+                data[y * pixels + x] = color;
+            }
+
             cellTexture.SetPixels32(data);
             cellTexture.Apply();
             cellSprite = Sprite.Create(cellTexture, new Rect(0, 0, pixels, pixels),
                 new Vector2(0.5f, 0.5f), pixels);
+            cellSprite.name = "Праздничная бумажная ячейка";
+        }
+
+        /// <summary>Builds the illustrated paper, raised wooden rim and soft shadow used by the 4x4 gift box.</summary>
+        private void CreateBoardArtSprites()
+        {
+            if (boardInsetSprite != null && boardFrameSprite != null && boardShadowSprite != null)
+                return;
+
+            const int paperSize = 128;
+            boardInsetTexture = new Texture2D(paperSize, paperSize, TextureFormat.RGBA32, false);
+            boardInsetTexture.name = "Фактура крафтовой бумаги внутри коробки";
+            boardInsetTexture.filterMode = FilterMode.Bilinear;
+            boardInsetTexture.wrapMode = TextureWrapMode.Clamp;
+
+            var paperPixels = new Color32[paperSize * paperSize];
+            for (var y = 0; y < paperSize; y++)
+            for (var x = 0; x < paperSize; x++)
+            {
+                var fiber = Mathf.Sin(y * 0.34f + Mathf.Sin(x * 0.11f) * 0.7f) * 0.018f +
+                            Mathf.Sin(x * 0.27f + y * 0.13f) * 0.008f;
+                var light = Mathf.Clamp(0.965f + fiber - (y / (float)(paperSize - 1)) * 0.025f, 0.90f, 1f);
+                var value = (byte)Mathf.Clamp(Mathf.RoundToInt(255f * light), 0, 255);
+                paperPixels[y * paperSize + x] = new Color32(value, value, value, 255);
+            }
+
+            boardInsetTexture.SetPixels32(paperPixels);
+            boardInsetTexture.Apply();
+            boardInsetSprite = Sprite.Create(boardInsetTexture,
+                new Rect(0, 0, paperSize, paperSize), new Vector2(0.5f, 0.5f), paperSize);
+            boardInsetSprite.name = "Крафтовая поверхность коробки";
+
+            const int frameSize = 256;
+            const int frameWidth = 15;
+            boardFrameTexture = new Texture2D(frameSize, frameSize, TextureFormat.RGBA32, false);
+            boardFrameTexture.name = "Рисованная деревянная рамка с золотым кантом";
+            boardFrameTexture.filterMode = FilterMode.Bilinear;
+            boardFrameTexture.wrapMode = TextureWrapMode.Clamp;
+
+            var framePixels = new Color32[frameSize * frameSize];
+            for (var y = 0; y < frameSize; y++)
+            for (var x = 0; x < frameSize; x++)
+            {
+                var edge = Mathf.Min(Mathf.Min(x, y), Mathf.Min(frameSize - 1 - x, frameSize - 1 - y));
+                if (edge >= frameWidth)
+                {
+                    framePixels[y * frameSize + x] = new Color32(0, 0, 0, 0);
+                    continue;
+                }
+
+                var topLeftLight = 0.5f + 0.16f * (y / (float)(frameSize - 1)) -
+                                   0.10f * (x / (float)(frameSize - 1));
+                var grain = Mathf.Sin(x * 0.17f + y * 0.045f) * 0.025f +
+                            Mathf.Sin(y * 0.22f - x * 0.035f) * 0.012f;
+                var woodBlend = Mathf.Clamp01(topLeftLight + grain);
+                var wood = Color.Lerp(new Color(0.25f, 0.14f, 0.09f, 1f),
+                                      new Color(0.58f, 0.36f, 0.22f, 1f), woodBlend);
+                Color32 color;
+
+                if (edge == 0)
+                    color = new Color32(54, 34, 25, 255);
+                else if (edge == 3)
+                    color = new Color32(213, 171, 96, 255);
+                else if (edge == 11)
+                    color = new Color32(65, 39, 27, 255);
+                else if (edge == 12)
+                    color = new Color32(190, 145, 77, 255);
+                else if (edge >= frameWidth - 2)
+                    color = new Color32(166, 117, 72, 255);
+                else
+                    color = wood;
+
+                var leftRivetX = 7;
+                var rightRivetX = frameSize - 8;
+                var bottomRivetY = 7;
+                var topRivetY = frameSize - 8;
+                var rivetX = x < frameSize / 2 ? leftRivetX : rightRivetX;
+                var rivetY = y < frameSize / 2 ? bottomRivetY : topRivetY;
+                var rivetDistance = (x - rivetX) * (x - rivetX) + (y - rivetY) * (y - rivetY);
+                if (rivetDistance <= 7 && edge < frameWidth)
+                    color = rivetDistance <= 1
+                        ? new Color32(255, 225, 155, 255)
+                        : new Color32(221, 174, 91, 255);
+
+                framePixels[y * frameSize + x] = color;
+            }
+
+            boardFrameTexture.SetPixels32(framePixels);
+            boardFrameTexture.Apply();
+            boardFrameSprite = Sprite.Create(boardFrameTexture,
+                new Rect(0, 0, frameSize, frameSize), new Vector2(0.5f, 0.5f), frameSize);
+            boardFrameSprite.name = "Приподнятые деревянные бортики коробки";
+
+            const int shadowSize = 128;
+            boardShadowTexture = new Texture2D(shadowSize, shadowSize, TextureFormat.RGBA32, false);
+            boardShadowTexture.name = "Мягкая тень под подарочной коробкой";
+            boardShadowTexture.filterMode = FilterMode.Bilinear;
+            boardShadowTexture.wrapMode = TextureWrapMode.Clamp;
+
+            var shadowPixels = new Color32[shadowSize * shadowSize];
+            for (var y = 0; y < shadowSize; y++)
+            for (var x = 0; x < shadowSize; x++)
+            {
+                var edge = Mathf.Min(Mathf.Min(x, y), Mathf.Min(shadowSize - 1 - x, shadowSize - 1 - y));
+                var fade = 1f - Mathf.Clamp01(edge / 25f);
+                var alpha = Mathf.RoundToInt(82f * fade * fade);
+                shadowPixels[y * shadowSize + x] = new Color32(35, 21, 14, (byte)alpha);
+            }
+
+            boardShadowTexture.SetPixels32(shadowPixels);
+            boardShadowTexture.Apply();
+            boardShadowSprite = Sprite.Create(boardShadowTexture,
+                new Rect(0, 0, shadowSize, shadowSize), new Vector2(0.5f, 0.5f), shadowSize);
+            boardShadowSprite.name = "Мягкая тень коробки";
         }
 
         private void BuildChristmasBackground()
@@ -1170,26 +1323,23 @@ namespace TheLastGift.Packing
             var bottomLeft = GetBoardBottomLeft();
             var boardSize = new Vector2(width * cellSize, height * cellSize);
 
-            // Layered board: soft shadow, walnut wood, gold trim and evergreen inset.
-            var shadow = CreateDecorationSpriteObject("BoardShadow",
-                new Color(0.13f, 0.075f, 0.045f, 0.55f),
-                new Vector3(boardCenter.x, boardCenter.y - 0.08f, 0.30f), -16);
-            shadow.transform.localScale = new Vector3(boardSize.x + 0.58f, boardSize.y + 0.58f, 1f);
+            // The art is a single illustrated tray: soft shadow, kraft-paper base and a hollow raised rim.
+            var shadow = CreateDecorationSpriteObject("BoardSoftShadow", Color.white,
+                new Vector3(boardCenter.x, boardCenter.y - 0.08f, 0.30f), -18);
+            shadow.GetComponent<SpriteRenderer>().sprite = boardShadowSprite;
+            shadow.transform.localScale = new Vector3(boardSize.x + 0.72f, boardSize.y + 0.72f, 1f);
 
-            var woodenFrame = CreateDecorationSpriteObject("BoardWalnutFrame",
-                new Color32(82, 52, 36, 255),
-                new Vector3(boardCenter.x, boardCenter.y, 0.25f), -15);
-            woodenFrame.transform.localScale = new Vector3(boardSize.x + 0.42f, boardSize.y + 0.42f, 1f);
-
-            var goldTrim = CreateDecorationSpriteObject("BoardGoldTrim",
-                new Color32(218, 166, 74, 255),
-                new Vector3(boardCenter.x, boardCenter.y, 0.22f), -14);
-            goldTrim.transform.localScale = new Vector3(boardSize.x + 0.28f, boardSize.y + 0.28f, 1f);
-
-            var background = CreateSpriteObject("BoardEvergreenInset", boardBackgroundColor,
-                new Vector3(boardCenter.x, boardCenter.y, 0.2f));
-            background.transform.localScale = new Vector3(boardSize.x + 0.14f, boardSize.y + 0.14f, 1f);
+            // Keep the backing as boardVisuals[0]; RefreshBoardColors relies on the 16 cells following it.
+            var background = CreateSpriteObject("BoardKraftPaperInterior", boardBackgroundColor,
+                new Vector3(boardCenter.x, boardCenter.y, 0.20f));
+            background.GetComponent<SpriteRenderer>().sprite = boardInsetSprite;
             background.GetComponent<SpriteRenderer>().sortingOrder = -13;
+            background.transform.localScale = new Vector3(boardSize.x + 0.04f, boardSize.y + 0.04f, 1f);
+
+            var frame = CreateDecorationSpriteObject("BoardRaisedWalnutRim", Color.white,
+                new Vector3(boardCenter.x, boardCenter.y, 0.15f), -12);
+            frame.GetComponent<SpriteRenderer>().sprite = boardFrameSprite;
+            frame.transform.localScale = new Vector3(boardSize.x + 0.52f, boardSize.y + 0.52f, 1f);
 
             for (var y = 0; y < height; y++)
             for (var x = 0; x < width; x++)
