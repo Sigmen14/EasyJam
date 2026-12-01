@@ -198,9 +198,9 @@ namespace TheLastGift.UI
             rootGroup.blocksRaycasts = false;
             rootGroup.alpha = 1f;
             rootRect.SetParent(endingParent, false);
-            rootRect.anchorMin = goodEnding
-                ? new Vector2(0.875f, 0.145f)
-                : new Vector2(0.86f, 0.15f);
+            // Keep the companion tucked close to the fireplace in both endings.
+            // Only the vertical position changes slightly to match each scene.
+            rootRect.anchorMin = new Vector2(0.92f, goodEnding ? 0.145f : 0.15f);
             rootRect.anchorMax = rootRect.anchorMin;
             rootRect.sizeDelta = new Vector2(230f, 176f);
             rootRect.anchoredPosition = Vector2.zero;
