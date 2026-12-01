@@ -1199,9 +1199,36 @@ namespace TheLastGift.UI
                 return;
 
             string normalized = (speaker ?? string.Empty).ToLowerInvariant();
+            string messageText = (pendingText ?? string.Empty).ToLowerInvariant();
             bool isBoy = normalized.Contains("миша") || normalized.Contains("мальчик");
             bool isShopkeeper = normalized.Contains("хозяин") || normalized.Contains("лавки");
             bool isMother = normalized.Contains("мама") || normalized.Contains("мать");
+
+            // Intro and ending captions are mostly narrated. In those lines, show
+            // the character being described instead of leaving the star emblem.
+            if (!isBoy && !isShopkeeper && !isMother
+                && (normalized.Contains("рассказчик") || normalized.Contains("narrator")))
+            {
+                int boyMention = FindFirstMention(messageText,
+                    "миша", "мальчик", "boy", "misha");
+                int shopkeeperMention = FindFirstMention(messageText,
+                    "хозяин", "продавец", "лавочник", "shopkeeper", "seller", "store owner");
+
+                // These captions continue the established story focus on Misha,
+                // even when Russian naturally omits his name.
+                if (messageText.StartsWith("он ") || messageText.StartsWith("ему ")
+                    || messageText.StartsWith("его ") || messageText.Contains("его мама")
+                    || messageText.Contains("с подарком в руках"))
+                {
+                    boyMention = 0;
+                }
+
+                if (shopkeeperMention >= 0 && (boyMention < 0 || shopkeeperMention < boyMention))
+                    isShopkeeper = true;
+                else if (boyMention >= 0)
+                    isBoy = true;
+            }
+
             bool hasCharacterPortrait = isBoy || isShopkeeper || isMother;
 
             // Narration should not reuse the previous speaker's face. Use a simple
@@ -1267,6 +1294,25 @@ namespace TheLastGift.UI
                 portraitSideHairRight.color = new Color32(103, 63, 48, 255);
                 portraitHat.color = new Color32(133, 61, 58, 255);
             }
+        }
+
+        private static int FindFirstMention(string message, params string[] terms)
+        {
+            if (string.IsNullOrEmpty(message) || terms == null)
+                return -1;
+
+            int firstIndex = -1;
+            for (int i = 0; i < terms.Length; i++)
+            {
+                if (string.IsNullOrEmpty(terms[i]))
+                    continue;
+
+                int index = message.IndexOf(terms[i], StringComparison.Ordinal);
+                if (index >= 0 && (firstIndex < 0 || index < firstIndex))
+                    firstIndex = index;
+            }
+
+            return firstIndex;
         }
 
         private static void SetPortraitPartVisible(Image image, bool visible)
