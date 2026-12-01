@@ -334,13 +334,14 @@ namespace TheLastGift.Packing
             // One diagonal stripe at the start of the bend.
             Line(t, 68, 142, 86, 132, 4, red);
 
-            // The last four stripes cross the nearly vertical end of the hook.
-            // Keep each stripe inside the ivory tube; their centres shift with
-            // the curve instead of forming a long horizontal ladder outside it.
-            Line(t, 139, 106, 151, 106, 3, red);
-            Line(t, 140, 116, 152, 116, 3, red);
-            Line(t, 137, 126, 149, 126, 3, red);
-            Line(t, 134, 136, 146, 136, 3, red);
+            // Four cross-stripes follow the bend of the cane.
+            // Each stripe is perpendicular to the local direction of the tube:
+            // almost vertical on the top of the hook, then gradually turning
+            // diagonal, and becoming nearly horizontal only at the very tip.
+            Line(t, 90, 147, 98, 159, 3, red);
+            Line(t, 107, 148, 117, 162, 3, red);
+            Line(t, 123, 143, 133, 153, 3, red);
+            Line(t, 133, 128, 147, 132, 3, red);
 
             // A restrained glossy edge gives the candy a rounded finish.
             Line(t, 67, 31, 67, 97, 1, creamHighlight);
