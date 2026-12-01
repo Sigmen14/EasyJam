@@ -34,6 +34,7 @@ namespace TheLastGift.UI
         private Image portraitCoat;
         private Image portraitApron;
         private Image portraitScarf;
+        private Image portraitNeck;
         private Image portraitFace;
         private Image portraitHair;
         private Image portraitSideHairLeft;
@@ -1103,7 +1104,7 @@ namespace TheLastGift.UI
             portraitScarf = AddPortraitImage(portrait, "Рождественский шарф",
                 new Vector2(0.20f, 0.37f), new Vector2(0.80f, 0.51f),
                 whiteSprite, new Color32(164, 52, 48, 255));
-            AddPortraitImage(portrait, "Шея",
+            portraitNeck = AddPortraitImage(portrait, "Шея",
                 new Vector2(0.38f, 0.45f), new Vector2(0.62f, 0.69f),
                 neckSprite, new Color32(230, 177, 139, 255));
             portraitApron = AddPortraitImage(portrait, "Фартук лавочника",
@@ -1211,6 +1212,7 @@ namespace TheLastGift.UI
             SetPortraitPartVisible(portraitCoat, hasCharacterPortrait);
             SetPortraitPartVisible(portraitApron, isShopkeeper);
             SetPortraitPartVisible(portraitScarf, hasCharacterPortrait);
+            SetPortraitPartVisible(portraitNeck, hasCharacterPortrait);
             SetPortraitPartVisible(portraitFace, hasCharacterPortrait);
             SetPortraitPartVisible(portraitHair, hasCharacterPortrait);
             SetPortraitPartVisible(portraitSideHairLeft, isMother);
