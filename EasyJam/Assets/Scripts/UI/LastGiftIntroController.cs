@@ -1042,9 +1042,7 @@ namespace TheLastGift.UI
                 return;
 
             LastGiftAudioManager.PlaySfx(LastGiftSoundEffect.DialogueAdvance);
-            string speaker = index == 0 ? "Рассказчик"
-                : index == 1 || index == 5 ? "Хозяин лавки"
-                : "Миша";
+            const string speaker = "Рассказчик";
             dialogueAnimator.Show(speaker, StoryBeats[index]);
         }
 
