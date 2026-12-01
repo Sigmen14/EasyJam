@@ -1235,7 +1235,12 @@ namespace TheLastGift.Packing
             {
                 if (gifts[i] == null) continue;
                 var trayPosition = GetTrayPosition(i, gifts[i]);
-                CreateGiftTrayCard(gifts[i], trayPosition);
+
+                // Illustrated pieces must float on the tray with a transparent silhouette.
+                // The old wood/gold/paper tray card is a full rectangular backing and makes
+                // an L/T/S-shaped object look like a picture placed on a cream rectangle.
+                if (!HasStandaloneIllustration(gifts[i]))
+                    CreateGiftTrayCard(gifts[i], trayPosition);
 
                 var obj = new GameObject(gifts[i].GiftName);
                 obj.transform.SetParent(transform, false);
@@ -1243,6 +1248,15 @@ namespace TheLastGift.Packing
                 view.Initialize(this, gifts[i], trayPosition, cellSize, cellSprite, i + 10);
                 pieces.Add(view);
             }
+        }
+
+        private static bool HasStandaloneIllustration(GiftDefinition definition)
+        {
+            if (definition == null) return false;
+
+            return PackingPieceIllustrationFactory.CreateFor(definition) != null ||
+                   definition.Sprite != null ||
+                   GiftIllustrationFactory.CreateFor(definition) != null;
         }
 
         private void CreateGiftTrayCard(GiftDefinition definition, Vector2 center)
