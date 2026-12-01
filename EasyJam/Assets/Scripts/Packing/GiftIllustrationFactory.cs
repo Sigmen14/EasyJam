@@ -26,7 +26,17 @@ namespace TheLastGift.Packing
 
         public static Sprite CreateFor(GiftDefinition definition)
         {
-            return definition == null ? null : CreateForName(definition.GiftName);
+            if (definition == null)
+                return null;
+
+            // The two existing items used in the fragile/heavy delivery order use
+            // imported, pre-rendered 3D artwork. Other gifts keep their old art path.
+            string key = definition.GiftName.Trim().ToLowerInvariant();
+            if (definition.Sprite != null &&
+                (key.Contains("поезд") || key.Contains("train") || key.Contains("хрупкий шар")))
+                return definition.Sprite;
+
+            return CreateForName(definition.GiftName);
         }
 
         public static Sprite CreateForName(string displayName)
