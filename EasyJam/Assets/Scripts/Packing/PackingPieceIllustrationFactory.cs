@@ -69,9 +69,6 @@ namespace TheLastGift.Packing
             var c = new Canvas("Packing_DemoBurgundyGift_T", 3, 2,
                 new[] { new Vector2Int(0, 0), new Vector2Int(1, 0),
                     new Vector2Int(2, 0), new Vector2Int(1, 1) });
-            c.Gradient(new Color32(192, 211, 187, 255), new Color32(238, 228, 198, 255));
-            c.SnowDots(41, 18, 5);
-
             c.RoundRect(20, 20, 556, 171, 25, new Color32(74, 40, 35, 255));
             c.RoundRect(29, 29, 547, 162, 19, new Color32(164, 43, 49, 255));
             c.Line(40, 57, 536, 57, 5, new Color32(238, 179, 82, 255));
@@ -90,7 +87,6 @@ namespace TheLastGift.Packing
                 new Color32(116, 69, 39, 255));
             c.Snowflake(90, 117, 20, new Color32(255, 235, 194, 255));
             c.Snowflake(490, 117, 20, new Color32(255, 235, 194, 255));
-            c.ShapeOutline(new Color32(76, 43, 34, 255), 6);
             return c.Finish("Новогодний подарок с бантом — T");
         }
 
@@ -99,9 +95,6 @@ namespace TheLastGift.Packing
             var c = new Canvas("Packing_DemoGoldenGarland_T", 3, 2,
                 new[] { new Vector2Int(0, 0), new Vector2Int(1, 0),
                     new Vector2Int(2, 0), new Vector2Int(1, 1) });
-            c.Gradient(new Color32(166, 196, 157, 255), new Color32(235, 230, 197, 255));
-            c.SnowDots(53, 18, 5);
-
             c.Line(40, 113, 536, 113, 38, new Color32(75, 42, 35, 255));
             c.Line(42, 116, 534, 116, 27, new Color32(39, 105, 68, 255));
             c.Line(44, 124, 532, 124, 4, new Color32(115, 159, 91, 255));
@@ -124,7 +117,6 @@ namespace TheLastGift.Packing
                 new Color32(153, 99, 48, 255));
             c.Snowflake(67, 173, 19, new Color32(255, 246, 221, 255));
             c.Snowflake(510, 173, 19, new Color32(255, 246, 221, 255));
-            c.ShapeOutline(new Color32(76, 43, 34, 255), 6);
             return c.Finish("Золотая новогодняя гирлянда — T");
         }
 
@@ -133,9 +125,6 @@ namespace TheLastGift.Packing
             var c = new Canvas("Packing_DemoPeppermintRibbon_S", 3, 2,
                 new[] { new Vector2Int(1, 0), new Vector2Int(2, 0),
                     new Vector2Int(0, 1), new Vector2Int(1, 1) });
-            c.Gradient(new Color32(188, 211, 177, 255), new Color32(238, 230, 199, 255));
-            c.SnowDots(67, 16, 5);
-
             c.Line(96, 286, 288, 286, 66, new Color32(76, 42, 35, 255));
             c.Line(96, 286, 288, 286, 52, new Color32(174, 42, 48, 255));
             c.Line(288, 286, 288, 98, 66, new Color32(76, 42, 35, 255));
@@ -157,7 +146,6 @@ namespace TheLastGift.Packing
             c.Circle(288, 98, 15, new Color32(244, 189, 91, 255));
             c.Snowflake(105, 350, 16, new Color32(255, 247, 224, 255));
             c.Holly(482, 44, 0.55f);
-            c.ShapeOutline(new Color32(76, 43, 34, 255), 6);
             return c.Finish("Мятная конфетная лента — S");
         }
 
@@ -166,9 +154,6 @@ namespace TheLastGift.Packing
             var c = new Canvas("Packing_ChristmasToyTrainBar", 4, 1,
                 new[] { new Vector2Int(0, 0), new Vector2Int(1, 0),
                     new Vector2Int(2, 0), new Vector2Int(3, 0) });
-            c.Gradient(new Color32(205, 222, 201, 255), new Color32(241, 230, 196, 255));
-            c.SnowDots(17, 18, 5);
-
             // Continuous wooden track and a connected locomotive with a gift carriage.
             c.RoundRect(20, 20, 748, 49, 13, new Color32(76, 43, 35, 255));
             c.RoundRect(28, 27, 740, 43, 8, new Color32(139, 87, 49, 255));
@@ -215,7 +200,6 @@ namespace TheLastGift.Packing
             c.Line(438, 59, 550, 59, 5, new Color32(225, 179, 93, 255));
             c.Snowflake(386, 160, 12, new Color32(255, 248, 225, 255));
             c.Snowflake(640, 160, 12, new Color32(255, 248, 225, 255));
-            c.ShapeOutline(new Color32(76, 43, 34, 255), 5);
             return c.Finish("Игрушечный новогодний поезд");
         }
 
@@ -223,9 +207,6 @@ namespace TheLastGift.Packing
         {
             var c = new Canvas("Packing_SnowGlobeBar", 4, 1,
                 new[] { new Vector2Int(0, 0), new Vector2Int(1, 0), new Vector2Int(2, 0), new Vector2Int(3, 0) });
-            c.Gradient(new Color32(163, 201, 192, 255), new Color32(226, 240, 230, 255));
-            c.SnowDots(34, 14, 5);
-
             // A long wooden display rail makes the four-cell silhouette read as one object.
             c.RoundRect(20, 22, 748, 77, 20, new Color32(78, 45, 34, 255));
             c.RoundRect(27, 29, 741, 70, 16, new Color32(135, 83, 49, 255));
@@ -273,7 +254,6 @@ namespace TheLastGift.Packing
                 c.Snowflake(bx + side * 101, 108, 15, new Color32(255, 250, 228, 255));
                 c.Circle(bx + side * 96, 46, 7, new Color32(185, 52, 49, 255));
             }
-            c.ShapeOutline(new Color32(76, 43, 34, 255), 5);
             return c.Finish("Праздничный снежный шар");
         }
 
@@ -282,9 +262,6 @@ namespace TheLastGift.Packing
             var c = new Canvas("Packing_ChristmasNutcracker", 2, 2,
                 new[] { new Vector2Int(0, 0), new Vector2Int(1, 0),
                     new Vector2Int(0, 1), new Vector2Int(1, 1) });
-            c.Gradient(new Color32(208, 222, 191, 255), new Color32(242, 228, 191, 255));
-            c.SnowDots(29, 12, 4);
-
             // A small painted wooden nutcracker, with a tall hat and red uniform.
             c.RoundRect(83, 57, 301, 268, 36, new Color32(77, 42, 35, 255));
             c.RoundRect(94, 69, 290, 257, 29, new Color32(170, 43, 48, 255));
@@ -321,7 +298,6 @@ namespace TheLastGift.Packing
             c.Circle(192, 164, 10, new Color32(248, 196, 88, 255));
             c.Circle(192, 124, 10, new Color32(248, 196, 88, 255));
             c.Holly(243, 148, 0.55f);
-            c.ShapeOutline(new Color32(76, 43, 34, 255), 5);
             return c.Finish("Деревянный щелкунчик");
         }
 
@@ -330,9 +306,6 @@ namespace TheLastGift.Packing
             var c = new Canvas("Packing_Stocking_L", 2, 3,
                 new[] { new Vector2Int(0, 0), new Vector2Int(1, 0),
                     new Vector2Int(0, 1), new Vector2Int(0, 2) });
-            c.Gradient(new Color32(105, 38, 43, 255), new Color32(173, 65, 61, 255));
-            c.SnowDots(22, 16, 5);
-
             // Knitted shaft and the toe that turns right across the bottom row.
             c.RoundRect(48, 128, 205, 553, 34, new Color32(77, 35, 35, 255));
             c.RoundRect(56, 136, 197, 548, 30, new Color32(174, 44, 52, 255));
@@ -347,15 +320,29 @@ namespace TheLastGift.Packing
             c.Line(61, 527, 192, 527, 3, new Color32(221, 194, 148, 255));
             c.Line(61, 543, 192, 543, 3, new Color32(221, 194, 148, 255));
 
-            // Small woven bands, heel and toe patches.
-            for (int y = 260; y <= 430; y += 52)
-                c.Line(75, y, 179, y, 4, new Color32(225, 101, 82, 255));
+            // Small raised knit stitches run over the shaft and the foot, so the
+            // entire L-shaped silhouette reads as one knitted stocking, not four tiles.
+            for (int y = 260; y <= 448; y += 32)
+            {
+                for (int x = 80; x <= 166; x += 20)
+                {
+                    c.Line(x, y, x + 4, y - 7, 3, new Color32(235, 126, 111, 255));
+                    c.Line(x + 4, y - 7, x + 9, y, 3, new Color32(124, 36, 43, 255));
+                }
+            }
+            for (int y = 151; y <= 194; y += 22)
+            {
+                for (int x = 172; x <= 306; x += 25)
+                {
+                    c.Line(x, y, x + 4, y - 6, 3, new Color32(239, 129, 111, 255));
+                    c.Line(x + 4, y - 6, x + 8, y, 3, new Color32(124, 36, 43, 255));
+                }
+            }
             c.RoundRect(80, 126, 159, 214, 21, new Color32(145, 41, 46, 255));
             c.RoundRect(294, 137, 362, 212, 18, new Color32(245, 222, 183, 255));
             c.Snowflake(128, 336, 27, new Color32(255, 226, 164, 255));
             c.Holly(142, 454, 0.65f);
             c.Line(72, 228, 72, 462, 4, new Color32(237, 128, 105, 255));
-            c.ShapeOutline(new Color32(76, 39, 37, 255), 5);
             return c.Finish("Рождественский чулок");
         }
 
@@ -364,9 +351,6 @@ namespace TheLastGift.Packing
             var c = new Canvas("Packing_Bell_L_Mirrored", 2, 3,
                 new[] { new Vector2Int(0, 0), new Vector2Int(1, 0),
                     new Vector2Int(1, 1), new Vector2Int(1, 2) });
-            c.Gradient(new Color32(128, 155, 119, 255), new Color32(224, 221, 173, 255));
-            c.SnowDots(18, 15, 5);
-
             // The loop and ribbon rise in the right column; the bell widens left along its base.
             c.RoundRect(286, 86, 363, 527, 35, new Color32(77, 45, 34, 255));
             c.RoundRect(296, 96, 353, 519, 27, new Color32(47, 111, 74, 255));
@@ -398,7 +382,6 @@ namespace TheLastGift.Packing
             c.Circle(332, 426, 18, new Color32(245, 190, 91, 255));
             c.Snowflake(211, 180, 27, new Color32(255, 238, 191, 255));
             c.Holly(332, 319, 0.5f);
-            c.ShapeOutline(new Color32(76, 43, 34, 255), 5);
             return c.Finish("Золотой рождественский колокольчик");
         }
 
@@ -407,9 +390,6 @@ namespace TheLastGift.Packing
             var c = new Canvas("Packing_ChristmasOrnament", 2, 2,
                 new[] { new Vector2Int(0, 0), new Vector2Int(1, 0),
                     new Vector2Int(0, 1), new Vector2Int(1, 1) });
-            c.Gradient(new Color32(204, 216, 187, 255), new Color32(241, 231, 194, 255));
-            c.SnowDots(24, 10, 4);
-
             c.Circle(192, 191, 141, new Color32(75, 42, 37, 255));
             c.Circle(192, 191, 132, new Color32(167, 44, 50, 255));
             c.Circle(192, 191, 119, new Color32(203, 62, 61, 255));
@@ -419,7 +399,6 @@ namespace TheLastGift.Packing
             c.Line(191, 370, 225, 397, 5, new Color32(127, 83, 45, 255));
             c.Snowflake(192, 186, 49, new Color32(255, 229, 156, 255));
             c.Holly(290, 112, 0.72f);
-            c.ShapeOutline(new Color32(77, 46, 35, 255), 5);
             return c.Finish("Новогодний ёлочный шар");
         }
 
@@ -428,9 +407,6 @@ namespace TheLastGift.Packing
             var c = new Canvas("Packing_RedGoldRibbonBar", 4, 1,
                 new[] { new Vector2Int(0, 0), new Vector2Int(1, 0),
                     new Vector2Int(2, 0), new Vector2Int(3, 0) });
-            c.Gradient(new Color32(155, 184, 143, 255), new Color32(222, 230, 194, 255));
-            c.SnowDots(30, 12, 5);
-
             c.RoundRect(18, 57, 750, 151, 34, new Color32(76, 42, 36, 255));
             c.RoundRect(25, 64, 743, 144, 30, new Color32(166, 39, 48, 255));
             c.RoundRect(43, 123, 725, 136, 6, new Color32(225, 88, 69, 255));
@@ -458,7 +434,6 @@ namespace TheLastGift.Packing
             c.Circle(399, 116, 20, new Color32(255, 219, 129, 255));
             c.Snowflake(210, 106, 14, new Color32(255, 236, 195, 255));
             c.Snowflake(590, 106, 14, new Color32(255, 236, 195, 255));
-            c.ShapeOutline(new Color32(76, 43, 34, 255), 5);
             return c.Finish("Красная лента с золотым бантом");
         }
 
@@ -483,6 +458,8 @@ namespace TheLastGift.Packing
                     if (cells[i].x >= 0 && cells[i].x < columns && cells[i].y >= 0 && cells[i].y < rows)
                         occupied[cells[i].y * columns + cells[i].x] = true;
 
+                // The canvas starts fully transparent. Only pixels painted by the
+                // gift illustration itself become visible; there are no cell-sized panels.
                 pixels = new Color32[width * height];
                 texture = new Texture2D(width, height, TextureFormat.RGBA32, false);
                 texture.name = name;
