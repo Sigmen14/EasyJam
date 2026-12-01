@@ -308,25 +308,8 @@ namespace TheLastGift.UI
 
         private void LeaveGameplayToMenu()
         {
-            if (packingMiniGameOpen)
-            {
-                if (canvas != null)
-                    canvas.enabled = true;
-                if (root != null)
-                    root.SetActive(true);
-                if (wrappingRoot != null)
-                    wrappingRoot.SetActive(false);
-
-                StartCoroutine(UnloadMiniGameBeforeReturningToMenu());
-                return;
-            }
-
-            FinishReturningToMainMenu();
-        }
-
-        private IEnumerator UnloadMiniGameBeforeReturningToMenu()
-        {
-            yield return UnloadPackingMiniGame();
+            // The 4x4 packing mini-game has been removed. Return directly
+            // from the remaining gameplay flow to the main menu.
             FinishReturningToMainMenu();
         }
 
