@@ -66,8 +66,6 @@ namespace TheLastGift.UI
         private float blinkAmount;
         private float blinkDirection;
         private float petCooldownUntil;
-        private float endingElapsed;
-        private float endingStartX;
         private bool initialized;
 
         private Vector2 bodyTargetPosition;
@@ -184,8 +182,8 @@ namespace TheLastGift.UI
         }
 
         /// <summary>
-        /// Adds the cat to the ending illustration. The current campaign has a warm ending;
-        /// the subdued branch is exposed here for a future bad-ending route.
+        /// Adds the cat to the ending illustration. In the bad ending, it stays beside the fireplace
+        /// and loops its existing grooming animation instead of walking away or fading out.
         /// </summary>
         public void SetEndingPresentation(bool goodEnding, Transform endingParent)
         {
@@ -207,8 +205,6 @@ namespace TheLastGift.UI
             rootRect.sizeDelta = new Vector2(230f, 176f);
             rootRect.anchoredPosition = Vector2.zero;
             rootRect.localScale = Vector3.one;
-            endingElapsed = 0f;
-            endingStartX = rootRect.anchorMin.x;
 
             if (goodEnding)
             {
@@ -216,7 +212,7 @@ namespace TheLastGift.UI
             }
             else
             {
-                SetPose(CatPose.Quiet, 0f, false);
+                SetPose(CatPose.Washing, 0f, false);
             }
         }
 
@@ -251,11 +247,9 @@ namespace TheLastGift.UI
             float delta = Mathf.Max(0f, Time.unscaledDeltaTime);
             clock += delta;
 
-            if (endingMode == EndingMode.Bad)
-                UpdateBadEnding(delta);
-            else if (endingMode == EndingMode.Good)
-                endingElapsed += delta;
-            else
+            // Ending poses are intentional and remain stable for the whole cinematic:
+            // the good-ending cat sleeps, while the bad-ending cat grooms by the fireplace.
+            if (endingMode == EndingMode.None)
                 UpdateIdleSchedule(delta);
 
             UpdateRig(delta);
@@ -289,20 +283,6 @@ namespace TheLastGift.UI
             // Very occasional soft purr; it is deliberately not a constant loop.
             if (roll > 0.91f && purrClip != null)
                 LastGiftAudioManager.PlaySfx(purrClip);
-        }
-
-        private void UpdateBadEnding(float delta)
-        {
-            endingElapsed += delta;
-            if (endingElapsed < 2.2f)
-                return;
-
-            float walk = Mathf.Clamp01((endingElapsed - 2.2f) / 5.2f);
-            Vector2 anchor = rootRect.anchorMin;
-            anchor.x = Mathf.Lerp(endingStartX, 0.985f, walk);
-            rootRect.anchorMin = anchor;
-            rootRect.anchorMax = anchor;
-            rootGroup.alpha = 1f - Mathf.SmoothStep(0f, 0.72f, walk);
         }
 
         private void SetPose(CatPose nextPose, float duration, bool isReaction)
