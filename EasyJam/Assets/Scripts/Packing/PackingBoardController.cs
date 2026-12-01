@@ -24,6 +24,9 @@ namespace TheLastGift.Packing
         [SerializeField] private Color boardBackgroundColor = new Color(0.08f, 0.23f, 0.14f, 1f);
 
         private readonly List<GiftPieceView> pieces = new List<GiftPieceView>();
+        // Visual-only cell sprites for the snapped placement silhouette. They have no colliders
+        // or input handlers, so they never interfere with picking up or rotating a gift.
+        private readonly List<SpriteRenderer> placementPreviewRenderers = new List<SpriteRenderer>();
         private readonly List<GameObject> boardVisuals = new List<GameObject>();
         private readonly List<GameObject> boardDecorationVisuals = new List<GameObject>();
         private readonly List<GameObject> christmasVisuals = new List<GameObject>();
@@ -854,6 +857,8 @@ namespace TheLastGift.Packing
 
         private void ClearBoard()
         {
+            ClearPlacementPreviewVisuals();
+
             foreach (var visual in boardVisuals)
                 if (visual != null) Destroy(visual);
             boardVisuals.Clear();
@@ -1354,6 +1359,7 @@ namespace TheLastGift.Packing
 
             piece.SetSortingOrder(pieces.IndexOf(piece) + 10);
             draggedPiece = null;
+            HidePlacementPreview();
             RefreshBoardColors();
             RefreshProgress();
         }
@@ -1374,10 +1380,108 @@ namespace TheLastGift.Packing
 
         private void UpdatePreview(Vector2 worldCenter)
         {
+            if (draggedPiece == null)
+            {
+                HidePlacementPreview();
+                return;
+            }
+
+            // Keep the preview on the exact same anchor and cell validation path as a real drop.
             previewAnchor = WorldToAnchor(worldCenter, draggedPiece);
             previewValid = CanPlace(draggedPiece, previewAnchor);
             draggedPiece.SetPreview(previewValid);
             RefreshBoardColors();
+            UpdatePlacementPreviewVisuals();
+        }
+
+        private void UpdatePlacementPreviewVisuals()
+        {
+            if (draggedPiece == null)
+            {
+                HidePlacementPreview();
+                return;
+            }
+
+            var cells = draggedPiece.GetRotatedCells();
+            if (!HasPreviewCellOnBoard(cells))
+            {
+                // Once every occupied cell has left the 4x4 area, hide the silhouette.
+                HidePlacementPreview();
+                return;
+            }
+
+            EnsurePlacementPreviewVisuals(cells.Length);
+
+            var bottomLeft = GetBoardBottomLeft();
+            var previewColor = previewValid
+                ? new Color(0.36f, 0.64f, 0.34f, 0.58f)
+                : new Color(0.72f, 0.25f, 0.23f, 0.60f);
+
+            for (var i = 0; i < placementPreviewRenderers.Count; i++)
+            {
+                var renderer = placementPreviewRenderers[i];
+                if (renderer == null) continue;
+
+                if (i >= cells.Length)
+                {
+                    renderer.enabled = false;
+                    continue;
+                }
+
+                var gridCell = previewAnchor + cells[i];
+                renderer.transform.position = new Vector3(
+                    bottomLeft.x + (gridCell.x + 0.5f) * cellSize,
+                    bottomLeft.y + (gridCell.y + 0.5f) * cellSize,
+                    -0.05f);
+                renderer.transform.localScale = Vector3.one * (cellSize * 0.96f);
+                renderer.color = previewColor;
+                renderer.enabled = true;
+            }
+        }
+
+        private bool HasPreviewCellOnBoard(Vector2Int[] cells)
+        {
+            foreach (var localCell in cells)
+            {
+                var gridCell = previewAnchor + localCell;
+                if (gridCell.x >= 0 && gridCell.y >= 0 &&
+                    gridCell.x < width && gridCell.y < height)
+                    return true;
+            }
+
+            return false;
+        }
+
+        private void EnsurePlacementPreviewVisuals(int requiredCount)
+        {
+            while (placementPreviewRenderers.Count < requiredCount)
+            {
+                var previewObject = new GameObject(
+                    $"PlacementPreviewCell_{placementPreviewRenderers.Count}");
+                previewObject.transform.SetParent(transform, false);
+
+                var renderer = previewObject.AddComponent<SpriteRenderer>();
+                renderer.sprite = cellSprite;
+                renderer.sortingOrder = 80;
+                renderer.enabled = false;
+                placementPreviewRenderers.Add(renderer);
+            }
+        }
+
+        private void HidePlacementPreview()
+        {
+            foreach (var renderer in placementPreviewRenderers)
+                if (renderer != null)
+                    renderer.enabled = false;
+        }
+
+        private void ClearPlacementPreviewVisuals()
+        {
+            HidePlacementPreview();
+            foreach (var renderer in placementPreviewRenderers)
+                if (renderer != null)
+                    Destroy(renderer.gameObject);
+            placementPreviewRenderers.Clear();
         }
 
         private Vector2Int WorldToAnchor(Vector2 center, GiftPieceView piece)
