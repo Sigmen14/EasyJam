@@ -58,7 +58,7 @@ namespace TheLastGift.Packing
                     : GiftIllustrationFactory.CreateFor(Definition);
 
             hasIllustration = giftSprite != null;
-            Rect sourceRect = hasIllustration ? giftSprite.rect : new Rect();
+            Rect sourceRect = hasIllustration ? giftSprite.textureRect : new Rect();
             float sliceWidth = hasIllustration ? sourceRect.width / width : 0f;
             float sliceHeight = hasIllustration ? sourceRect.height / height : 0f;
 
