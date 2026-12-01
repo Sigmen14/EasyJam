@@ -69,87 +69,148 @@ namespace TheLastGift.Packing
             var c = new Canvas("Packing_DemoBurgundyGift_T", 3, 2,
                 new[] { new Vector2Int(0, 0), new Vector2Int(1, 0),
                     new Vector2Int(2, 0), new Vector2Int(1, 1) });
-            c.RoundRect(20, 20, 556, 171, 25, new Color32(74, 40, 35, 255));
-            c.RoundRect(29, 29, 547, 162, 19, new Color32(164, 43, 49, 255));
-            c.Line(40, 57, 536, 57, 5, new Color32(238, 179, 82, 255));
-            c.Rect(277, 30, 299, 161, new Color32(244, 190, 91, 255));
-            c.Rect(29, 93, 547, 105, new Color32(242, 194, 104, 255));
 
-            c.RoundRect(245, 188, 331, 306, 18, new Color32(75, 41, 35, 255));
-            c.RoundRect(254, 197, 322, 298, 13, new Color32(181, 48, 53, 255));
-            c.Line(288, 205, 288, 294, 7, new Color32(249, 209, 126, 255));
-            c.Ellipse(217, 291, 288, 365, new Color32(76, 40, 35, 255));
-            c.Ellipse(224, 299, 284, 357, new Color32(193, 52, 54, 255));
-            c.Ellipse(288, 291, 359, 365, new Color32(76, 40, 35, 255));
-            c.Ellipse(292, 299, 352, 357, new Color32(193, 52, 54, 255));
-            c.Circle(288, 326, 19, new Color32(247, 198, 100, 255));
-            c.Star(288, 326, 12, 5, new Color32(255, 228, 151, 255),
-                new Color32(116, 69, 39, 255));
-            c.Snowflake(90, 117, 20, new Color32(255, 235, 194, 255));
-            c.Snowflake(490, 117, 20, new Color32(255, 235, 194, 255));
-            return c.Finish("Новогодний подарок с бантом — T");
-        }
+            // One continuous T-shaped present. The upright and the wide parcel overlap,
+            // so there is no visual gap between the two parts of the silhouette.
+            var outer = new[]
+            {
+                new Vector2Int(24, 26), new Vector2Int(552, 26),
+                new Vector2Int(552, 158), new Vector2Int(365, 158),
+                new Vector2Int(365, 358), new Vector2Int(211, 358),
+                new Vector2Int(211, 158), new Vector2Int(24, 158)
+            };
+            var inner = new[]
+            {
+                new Vector2Int(37, 39), new Vector2Int(539, 39),
+                new Vector2Int(539, 145), new Vector2Int(352, 145),
+                new Vector2Int(352, 343), new Vector2Int(224, 343),
+                new Vector2Int(224, 145), new Vector2Int(37, 145)
+            };
+            c.Polygon(outer, new Color32(67, 36, 31, 255), new Color32(67, 36, 31, 255), 9);
+            c.Polygon(inner, new Color32(164, 43, 49, 255), new Color32(126, 35, 40, 255), 3);
 
-        private static Sprite CreateDemoGoldenT()
+            // Satin wrapping bands continue uninterrupted through the neck and parcel.
+            c.RoundRect(272, 48, 304, 337, 8, new Color32(238, 178, 75, 255));
+            c.RoundRect(282, 48, 294, 337, 5, new Color32(255, 218, 132, 255));
+            c.RoundRect(39, 86, 537, 112, 8, new Color32(238, 178, 75, 255));
+            c.RoundRect(39, 94, 537, 103, 4, new Color32(255, 218, 132, 255));
+
+            // Large bow sits entirely on the upright stem and is visually tied to it.
+            c.Ellipse(209, 284, 292, 354, new Color32(76, 36, 34, 255));
+            c.Ellipse(218, 293, 286, 345, new Color32(204, 61, 62, 255));
+            c.Ellipse(284, 284, 367, 354, new Color32(76, 36, 34, 255));
+            c.Ellipse(291, 293, 359, 345, new Color32(190, 48, 54, 255));
+            c.Circle(288, 319, 22, new Color32(76, 39, 33, 255));
+            c.Circle(288, 319, 15, new Color32(245, 194, 91, 255));
+            c.Star(288, 319, 10, 4, new Color32(255, 232, 160, 255),
+                new Color32(120, 70, 37, 255));
+
+            // Fine paper sheen and small festive seals on the broad lower parcel.
+            c.Line(53, 49, 520, 49, 3, new Color32(236, 112, 91, 255));
+            c.Snowflake(93, 126, 17, new Color32(255, 229, 174, 255));
+            c.Snowflake(483, 126, 17, new Color32(255, 229, 174, 255));
+            c.Star(288, 66, 13, 6, new Color32(255, 224, 143, 255),
+                new Color32(121, 70, 38, 255));
+            return c.Finish("Цельный T-образный рождественский подарок");
+        }        private static Sprite CreateDemoGoldenT()
         {
             var c = new Canvas("Packing_DemoGoldenGarland_T", 3, 2,
                 new[] { new Vector2Int(0, 0), new Vector2Int(1, 0),
                     new Vector2Int(2, 0), new Vector2Int(1, 1) });
-            c.Line(40, 113, 536, 113, 38, new Color32(75, 42, 35, 255));
-            c.Line(42, 116, 534, 116, 27, new Color32(39, 105, 68, 255));
-            c.Line(44, 124, 532, 124, 4, new Color32(115, 159, 91, 255));
-            for (int x = 96; x <= 480; x += 192)
+
+            // The upper ornament is shifted slightly left of the background moon.
+            // Its medallion, hanging stem and evergreen garland are one connected object.
+            c.RoundRect(218, 136, 252, 242, 10, new Color32(73, 43, 32, 255));
+            c.RoundRect(226, 140, 244, 238, 7, new Color32(239, 181, 76, 255));
+
+            c.RoundRect(25, 87, 551, 158, 28, new Color32(67, 42, 32, 255));
+            c.RoundRect(34, 96, 542, 150, 22, new Color32(35, 100, 63, 255));
+            c.Line(49, 139, 527, 139, 4, new Color32(91, 151, 89, 255));
+            c.Line(47, 104, 529, 104, 3, new Color32(25, 75, 51, 255));
+
+            // Dense fir sprigs make the horizontal bar read as a single evergreen garland.
+            for (int x = 58; x <= 510; x += 38)
             {
-                c.Line(x, 111, x, 71, 7, new Color32(77, 43, 35, 255));
-                c.Circle(x, 62, 48, new Color32(76, 42, 35, 255));
-                c.Circle(x, 62, 40, x == 288
-                    ? new Color32(224, 163, 59, 255)
-                    : new Color32(177, 47, 50, 255));
-                c.ArcHighlight(x - 8, 69, 19, 22);
-                c.Circle(x, 108, 8, new Color32(246, 199, 105, 255));
+                c.Line(x, 116, x + 15, 145, 4, new Color32(26, 78, 51, 255));
+                c.Ellipse(x - 12, 125, x + 15, 146, new Color32(49, 132, 78, 255));
+                c.Ellipse(x + 5, 115, x + 31, 137, new Color32(63, 151, 84, 255));
             }
 
-            c.Line(288, 157, 288, 291, 16, new Color32(76, 43, 34, 255));
-            c.Line(288, 157, 288, 291, 9, new Color32(219, 168, 75, 255));
-            c.Star(288, 326, 60, 28, new Color32(249, 205, 111, 255),
-                new Color32(84, 48, 34, 255));
-            c.Star(288, 326, 33, 15, new Color32(255, 232, 162, 255),
-                new Color32(153, 99, 48, 255));
-            c.Snowflake(67, 173, 19, new Color32(255, 246, 221, 255));
-            c.Snowflake(510, 173, 19, new Color32(255, 246, 221, 255));
-            return c.Finish("Золотая новогодняя гирлянда — T");
-        }
+            // Three glass baubles hang from the same branch.
+            int[] ornamentXs = { 112, 288, 464 };
+            for (int i = 0; i < ornamentXs.Length; i++)
+            {
+                int x = ornamentXs[i];
+                Color32 fill = i == 1
+                    ? new Color32(235, 177, 71, 255)
+                    : new Color32(174, 45, 52, 255);
+                c.Line(x, 94, x, 75, 5, new Color32(77, 44, 33, 255));
+                c.Line(x, 96, x, 75, 3, new Color32(244, 195, 98, 255));
+                c.Circle(x, 48, 38, new Color32(70, 40, 34, 255));
+                c.Circle(x, 48, 31, fill);
+                c.ArcHighlight(x - 6, 57, 17, 15);
+                c.Circle(x - 9, 58, 4, new Color32(255, 230, 164, 255));
+            }
 
-        private static Sprite CreateDemoZigzagS()
+            // A large gold star in a dark green medallion replaces the lonely floating star.
+            c.Circle(235, 285, 83, new Color32(69, 39, 31, 255));
+            c.Circle(235, 285, 75, new Color32(28, 88, 58, 255));
+            c.Circle(235, 285, 65, new Color32(44, 119, 76, 255));
+            c.ArcHighlight(217, 302, 45, 48);
+            c.Star(235, 287, 56, 25, new Color32(247, 192, 81, 255),
+                new Color32(87, 49, 31, 255));
+            c.Star(235, 287, 35, 15, new Color32(255, 225, 133, 255),
+                new Color32(178, 115, 43, 255));
+            c.Circle(235, 287, 8, new Color32(255, 245, 199, 255));
+
+            // Holly leaves and small berries decorate both ends of the garland.
+            c.Holly(63, 154, 0.72f);
+            c.Holly(514, 154, 0.72f);
+            c.Snowflake(392, 178, 14, new Color32(255, 231, 175, 255));
+            return c.Finish("Золотая звезда над рождественской гирляндой T");
+        }        private static Sprite CreateDemoZigzagS()
         {
             var c = new Canvas("Packing_DemoPeppermintRibbon_S", 3, 2,
                 new[] { new Vector2Int(1, 0), new Vector2Int(2, 0),
                     new Vector2Int(0, 1), new Vector2Int(1, 1) });
-            c.Line(96, 286, 288, 286, 66, new Color32(76, 42, 35, 255));
-            c.Line(96, 286, 288, 286, 52, new Color32(174, 42, 48, 255));
-            c.Line(288, 286, 288, 98, 66, new Color32(76, 42, 35, 255));
-            c.Line(288, 286, 288, 98, 52, new Color32(174, 42, 48, 255));
-            c.Line(288, 98, 480, 98, 66, new Color32(76, 42, 35, 255));
-            c.Line(288, 98, 480, 98, 52, new Color32(174, 42, 48, 255));
 
-            c.Line(100, 310, 270, 310, 5, new Color32(246, 202, 112, 255));
-            c.Line(312, 271, 312, 117, 5, new Color32(246, 202, 112, 255));
-            c.Line(308, 74, 476, 74, 5, new Color32(246, 202, 112, 255));
-            for (int x = 154; x <= 250; x += 48)
-                c.Line(x, 262, x + 16, 310, 8, new Color32(255, 230, 188, 255));
-            for (int y = 151; y <= 247; y += 48)
-                c.Line(262, y, 314, y + 16, 8, new Color32(255, 230, 188, 255));
-            for (int x = 346; x <= 442; x += 48)
-                c.Line(x, 74, x + 16, 122, 8, new Color32(255, 230, 188, 255));
+            // A padded candy ribbon with rounded elbows and three clear material layers.
+            // The path follows the exact S footprint: upper-left, down through the centre,
+            // then out to the lower-right.
+            c.Line(96, 286, 288, 286, 88, new Color32(68, 35, 31, 255));
+            c.Line(288, 286, 288, 98, 88, new Color32(68, 35, 31, 255));
+            c.Line(288, 98, 480, 98, 88, new Color32(68, 35, 31, 255));
 
-            c.Circle(288, 286, 15, new Color32(244, 189, 91, 255));
-            c.Circle(288, 98, 15, new Color32(244, 189, 91, 255));
-            c.Snowflake(105, 350, 16, new Color32(255, 247, 224, 255));
-            c.Holly(482, 44, 0.55f);
-            return c.Finish("Мятная конфетная лента — S");
-        }
+            c.Line(96, 286, 288, 286, 76, new Color32(246, 218, 165, 255));
+            c.Line(288, 286, 288, 98, 76, new Color32(246, 218, 165, 255));
+            c.Line(288, 98, 480, 98, 76, new Color32(246, 218, 165, 255));
 
-        private static Sprite CreateTrainBar()
+            c.Line(96, 286, 288, 286, 61, new Color32(174, 42, 49, 255));
+            c.Line(288, 286, 288, 98, 61, new Color32(174, 42, 49, 255));
+            c.Line(288, 98, 480, 98, 61, new Color32(174, 42, 49, 255));
+
+            // Gold edging follows the outside of each run.
+            c.Line(104, 326, 265, 326, 4, new Color32(238, 183, 89, 255));
+            c.Line(328, 270, 328, 118, 4, new Color32(238, 183, 89, 255));
+            c.Line(312, 58, 471, 58, 4, new Color32(238, 183, 89, 255));
+
+            // Cream diagonal candy bands cross each straight section.
+            for (int x = 140; x <= 244; x += 52)
+                c.Line(x, 251, x + 17, 319, 12, new Color32(255, 236, 194, 255));
+            for (int y = 145; y <= 239; y += 47)
+                c.Line(255, y, 321, y + 17, 12, new Color32(255, 236, 194, 255));
+            for (int x = 340; x <= 444; x += 52)
+                c.Line(x, 63, x + 17, 131, 12, new Color32(255, 236, 194, 255));
+
+            // Gold end caps make both ends feel like a finished wrapped sweet.
+            c.Circle(96, 286, 13, new Color32(245, 192, 88, 255));
+            c.Circle(480, 98, 13, new Color32(245, 192, 88, 255));
+            c.Circle(288, 286, 11, new Color32(245, 192, 88, 255));
+            c.Circle(288, 98, 11, new Color32(245, 192, 88, 255));
+            c.Snowflake(82, 354, 15, new Color32(255, 241, 204, 255));
+            c.Holly(492, 48, 0.48f);
+            return c.Finish("Мятная рождественская конфетная лента S");
+        }        private static Sprite CreateTrainBar()
         {
             var c = new Canvas("Packing_ChristmasToyTrainBar", 4, 1,
                 new[] { new Vector2Int(0, 0), new Vector2Int(1, 0),
@@ -306,47 +367,61 @@ namespace TheLastGift.Packing
             var c = new Canvas("Packing_Stocking_L", 2, 3,
                 new[] { new Vector2Int(0, 0), new Vector2Int(1, 0),
                     new Vector2Int(0, 1), new Vector2Int(0, 2) });
-            // Knitted shaft and the toe that turns right across the bottom row.
-            c.RoundRect(48, 128, 205, 553, 34, new Color32(77, 35, 35, 255));
-            c.RoundRect(56, 136, 197, 548, 30, new Color32(174, 44, 52, 255));
-            c.RoundRect(112, 112, 366, 242, 48, new Color32(77, 35, 35, 255));
-            c.RoundRect(120, 120, 358, 234, 42, new Color32(184, 49, 54, 255));
-            c.Ellipse(300, 131, 361, 220, new Color32(210, 70, 66, 255));
 
-            // Cream knitted cuff.
-            c.RoundRect(45, 490, 208, 558, 17, new Color32(78, 43, 34, 255));
-            c.RoundRect(51, 496, 202, 552, 14, new Color32(250, 229, 191, 255));
-            c.Line(61, 510, 192, 510, 3, new Color32(221, 194, 148, 255));
-            c.Line(61, 527, 192, 527, 3, new Color32(221, 194, 148, 255));
-            c.Line(61, 543, 192, 543, 3, new Color32(221, 194, 148, 255));
-
-            // Small raised knit stitches run over the shaft and the foot, so the
-            // entire L-shaped silhouette reads as one knitted stocking, not four tiles.
-            for (int y = 260; y <= 448; y += 32)
+            // Draw the boot as one L-shaped polygon. This removes the dark seam where
+            // the old shaft and foot overlapped and removes the stray ivory toe patch.
+            var outer = new[]
             {
-                for (int x = 80; x <= 166; x += 20)
-                {
-                    c.Line(x, y, x + 4, y - 7, 3, new Color32(235, 126, 111, 255));
-                    c.Line(x + 4, y - 7, x + 9, y, 3, new Color32(124, 36, 43, 255));
-                }
-            }
-            for (int y = 151; y <= 194; y += 22)
+                new Vector2Int(43, 48), new Vector2Int(311, 48),
+                new Vector2Int(351, 78), new Vector2Int(360, 126),
+                new Vector2Int(338, 166), new Vector2Int(177, 166),
+                new Vector2Int(177, 500), new Vector2Int(154, 545),
+                new Vector2Int(86, 545), new Vector2Int(48, 511)
+            };
+            var inner = new[]
             {
-                for (int x = 172; x <= 306; x += 25)
-                {
-                    c.Line(x, y, x + 4, y - 6, 3, new Color32(239, 129, 111, 255));
-                    c.Line(x + 4, y - 6, x + 8, y, 3, new Color32(124, 36, 43, 255));
-                }
-            }
-            c.RoundRect(80, 126, 159, 214, 21, new Color32(145, 41, 46, 255));
-            c.RoundRect(294, 137, 362, 212, 18, new Color32(245, 222, 183, 255));
-            c.Snowflake(128, 336, 27, new Color32(255, 226, 164, 255));
-            c.Holly(142, 454, 0.65f);
-            c.Line(72, 228, 72, 462, 4, new Color32(237, 128, 105, 255));
-            return c.Finish("Рождественский чулок");
-        }
+                new Vector2Int(56, 62), new Vector2Int(305, 62),
+                new Vector2Int(344, 86), new Vector2Int(347, 122),
+                new Vector2Int(329, 151), new Vector2Int(161, 151),
+                new Vector2Int(161, 493), new Vector2Int(145, 530),
+                new Vector2Int(92, 530), new Vector2Int(62, 503)
+            };
+            c.Polygon(outer, new Color32(70, 34, 34, 255), new Color32(70, 34, 34, 255), 8);
+            c.Polygon(inner, new Color32(166, 42, 51, 255), new Color32(126, 34, 41, 255), 3);
 
-        private static Sprite CreateBell()
+            // A deep-red heel is painted into the bend instead of using a black arc.
+            c.Ellipse(118, 78, 221, 164, new Color32(145, 38, 46, 255));
+            c.Ellipse(130, 91, 207, 151, new Color32(176, 48, 53, 255));
+            c.Line(149, 90, 210, 90, 3, new Color32(224, 104, 91, 255));
+
+            // Soft cream cuff with knitted ribs at the top of the shaft.
+            c.RoundRect(55, 482, 170, 543, 17, new Color32(76, 39, 35, 255));
+            c.RoundRect(62, 489, 163, 537, 13, new Color32(246, 224, 186, 255));
+            for (int x = 78; x <= 150; x += 18)
+                c.Line(x, 494, x - 2, 532, 3, new Color32(220, 194, 151, 255));
+            c.Line(67, 500, 158, 500, 2, new Color32(255, 241, 211, 255));
+
+            // Knitted chevrons continue around the vertical leg and across the foot.
+            for (int y = 215; y <= 448; y += 34)
+            {
+                c.Line(77, y, 91, y + 10, 3, new Color32(230, 107, 94, 255));
+                c.Line(91, y + 10, 105, y, 3, new Color32(230, 107, 94, 255));
+                c.Line(115, y, 129, y + 10, 3, new Color32(123, 35, 43, 255));
+                c.Line(129, y + 10, 143, y, 3, new Color32(123, 35, 43, 255));
+            }
+            for (int x = 211; x <= 312; x += 30)
+            {
+                c.Line(x, 93, x + 10, 105, 3, new Color32(230, 107, 94, 255));
+                c.Line(x + 10, 105, x + 20, 93, 3, new Color32(123, 35, 43, 255));
+            }
+
+            // Gold snowflake and a tiny holly motif complete the knit pattern.
+            c.Snowflake(112, 338, 30, new Color32(255, 226, 166, 255));
+            c.Holly(126, 435, 0.52f);
+            c.Line(72, 184, 72, 463, 4, new Color32(235, 130, 108, 255));
+            c.Line(211, 72, 318, 72, 3, new Color32(225, 107, 92, 255));
+            return c.Finish("Цельный вязаный рождественский чулок L");
+        }        private static Sprite CreateBell()
         {
             var c = new Canvas("Packing_Bell_L_Mirrored", 2, 3,
                 new[] { new Vector2Int(0, 0), new Vector2Int(1, 0),
