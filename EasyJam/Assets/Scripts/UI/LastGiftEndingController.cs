@@ -219,7 +219,7 @@ namespace TheLastGift.UI
                 yield return WaitForCaption("Хозяин лавки", "Этот шарф для мамы Миши теперь готов. Пора помочь ему успеть к концу её ночной смены.");
 
             if (!skipRequested)
-                yield return WaitForCaption("Хозяин лавки", "Хозяин лавки бережно протягивает мальчику красиво упакованный шарф для мамы.");
+                yield return WaitForCaption("Рассказчик", "Хозяин лавки бережно протягивает мальчику красиво упакованный шарф для мамы.");
 
             if (!skipRequested)
             {
@@ -231,7 +231,7 @@ namespace TheLastGift.UI
             }
 
             if (!skipRequested)
-                yield return WaitForCaption("Миша", "«Спасибо! Мама будет очень рада», — тихо говорит мальчик.");
+                yield return WaitForCaption("Миша", "Спасибо! Мама будет очень рада.");
 
             if (!skipRequested)
             {
@@ -739,7 +739,7 @@ namespace TheLastGift.UI
         {
             yield return WaitForCaption("Рассказчик",
                 "Вечер 24 декабря. Лавка почти опустела. На витрине лежит незаконченный шарф, который хозяин обещал Мише к Рождеству.");
-            yield return WaitForCaption("Хозяин лавки",
+            yield return WaitForCaption("Рассказчик",
                 "Ошибки в упаковке и незаконченные заказы подорвали доверие к лавке. Теперь касса почти пуста.");
             yield return OwnerLooksAtRegister();
             yield return WaitForCaption("Рассказчик", BuildBadEndingRecapLine());
