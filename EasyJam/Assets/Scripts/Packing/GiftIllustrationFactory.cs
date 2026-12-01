@@ -299,9 +299,9 @@ namespace TheLastGift.Packing
             // replacing the previous pile of unrelated sweets.
             var t = CreateCanvas(Size, Size, "Gift_ChristmasSweets");
             var outline = new Color32(76, 47, 37, 255);
-            var cream = new Color32(255, 237, 204, 255);
-            var creamHighlight = new Color32(255, 250, 230, 255);
-            var red = new Color32(194, 46, 47, 255);
+            var cream = new Color32(194, 46, 47, 255);
+            var creamHighlight = new Color32(255, 255, 255, 255);
+            var red = new Color32(255, 255, 255, 255);
 
             SoftShadow(t, 96, 12, 48, 7);
 
