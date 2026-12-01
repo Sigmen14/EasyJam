@@ -300,35 +300,51 @@ namespace TheLastGift.Packing
 
         private static Sprite CreateSweets()
         {
+            // One clear, recognizable Christmas candy cane (J-shaped),
+            // replacing the previous pile of unrelated sweets.
             var t = CreateCanvas(Size, Size, "Gift_ChristmasSweets");
             var outline = new Color32(76, 47, 37, 255);
+            var cream = new Color32(255, 237, 204, 255);
+            var creamHighlight = new Color32(255, 250, 230, 255);
             var red = new Color32(194, 46, 47, 255);
-            var cream = new Color32(255, 235, 198, 255);
-            var gold = new Color32(241, 183, 79, 255);
-            var green = new Color32(45, 126, 76, 255);
 
-            SoftShadow(t, 96, 15, 66, 10);
-            Line(t, 58, 63, 58, 150, 21, outline);
-            Line(t, 58, 63, 58, 150, 15, cream);
-            Line(t, 58, 63, 58, 150, 7, red);
-            Line(t, 58, 130, 58, 145, 5, cream);
-            Line(t, 58, 101, 58, 113, 5, red);
-            Line(t, 58, 78, 58, 89, 5, cream);
+            SoftShadow(t, 96, 12, 48, 7);
 
-            Ellipse(t, 87, 57, 163, 126, outline);
-            Ellipse(t, 93, 63, 157, 120, red);
-            Triangle(t, 88, 91, 68, 110, 91, 115, gold, outline);
-            Triangle(t, 162, 91, 183, 110, 160, 115, gold, outline);
-            Line(t, 96, 88, 155, 88, 3, cream);
-            Line(t, 96, 99, 155, 99, 3, gold);
-            Star(t, 125, 92, 14, 6, cream, outline);
+            // Draw one continuous tube with a dark chocolate outline and
+            // a warm ivory centre. The rounded line joins keep the hook smooth.
+            Line(t, 72, 18, 72, 108, 16, outline);
+            Line(t, 72, 108, 72, 128, 16, outline);
+            Line(t, 72, 128, 82, 146, 16, outline);
+            Line(t, 82, 146, 100, 155, 16, outline);
+            Line(t, 100, 155, 122, 153, 16, outline);
+            Line(t, 122, 153, 139, 138, 16, outline);
+            Line(t, 139, 138, 146, 119, 16, outline);
+            Line(t, 146, 119, 145, 103, 16, outline);
 
-            Circle(t, 127, 34, 15, outline);
-            Circle(t, 127, 34, 11, green);
-            Circle(t, 28, 54, 15, outline);
-            Circle(t, 28, 54, 11, gold);
-            Circle(t, 157, 151, 14, outline);
-            Circle(t, 157, 151, 10, red);
+            Line(t, 72, 18, 72, 108, 12, cream);
+            Line(t, 72, 108, 72, 128, 12, cream);
+            Line(t, 72, 128, 82, 146, 12, cream);
+            Line(t, 82, 146, 100, 155, 12, cream);
+            Line(t, 100, 155, 122, 153, 12, cream);
+            Line(t, 122, 153, 139, 138, 12, cream);
+            Line(t, 139, 138, 146, 119, 12, cream);
+            Line(t, 146, 119, 145, 103, 12, cream);
+
+            // Diagonal red bands on the straight stem.
+            Line(t, 60, 25, 84, 37, 4, red);
+            Line(t, 60, 48, 84, 60, 4, red);
+            Line(t, 60, 71, 84, 83, 4, red);
+            Line(t, 60, 94, 84, 106, 4, red);
+
+            // Matching bands follow the bend instead of floating around it.
+            Line(t, 68, 142, 86, 132, 4, red);
+            Line(t, 86, 160, 96, 140, 4, red);
+            Line(t, 110, 143, 112, 165, 4, red);
+            Line(t, 123, 137, 138, 154, 4, red);
+            Line(t, 132, 125, 153, 132, 4, red);
+
+            // A restrained glossy edge gives the candy a rounded finish.
+            Line(t, 67, 31, 67, 97, 1, creamHighlight);
             return Finish(t, "Рождественские сладости");
         }
 
