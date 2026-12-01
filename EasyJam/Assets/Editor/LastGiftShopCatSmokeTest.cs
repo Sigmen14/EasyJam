@@ -64,7 +64,13 @@ namespace TheLastGift.UI
                 Assert(cat.CurrentAnimation == "Sleeping", "Good ending selects the sleeping animation.");
 
                 cat.SetEndingPresentation(false, canvas.transform);
-                Assert(cat.CurrentAnimation == "Quiet", "Bad ending API selects a calm animation.");
+                Assert(cat.CurrentAnimation == "Washing", "Bad ending keeps the cat grooming beside the fireplace.");
+                RectTransform badEndingRect = cat.GetComponent<RectTransform>();
+                CanvasGroup badEndingGroup = cat.GetComponent<CanvasGroup>();
+                Assert(Vector2.Distance(badEndingRect.anchorMin, new Vector2(0.86f, 0.15f)) < 0.001f,
+                    "Bad-ending cat remains at its fireplace position.");
+                Assert(Mathf.Approximately(badEndingGroup.alpha, 1f),
+                    "Bad-ending cat remains fully visible.");
 
                 cat.RestoreToShop(secondScreen.transform, "Настройки");
                 Assert(cat.CurrentAnimation == "Sitting", "Cat can be restored to the shop.");
