@@ -5,7 +5,6 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
-using UnityEngine.SceneManagement;
 using TheLastGift.Audio;
 using TheLastGift.Packing;
 
@@ -29,10 +28,7 @@ namespace TheLastGift.UI
         public Action SecretWishShown;
         public Func<bool, int, int> AwardSecretWishBonus;
 
-        private const string PackingMiniGameSceneName = "SampleScene";
-        private static LastGiftUIController activeInstance;
         private Camera shopCamera;
-        private bool packingMiniGameOpen;
         private GameObject wrappingRoot;
         private bool wrappingSubmitted;
         private GiftWrappingPaper selectedPaper;
@@ -225,7 +221,6 @@ namespace TheLastGift.UI
 
         private void Awake()
         {
-            activeInstance = this;
             LastGiftLocalization.LanguageChanged -= HandleLanguageChanged;
             LastGiftLocalization.LanguageChanged += HandleLanguageChanged;
             EnsureCamera();
@@ -267,8 +262,6 @@ namespace TheLastGift.UI
                     Destroy(customerPortraits[i]);
             }
 
-            if (activeInstance == this)
-                activeInstance = null;
         }
 
         // A Screen Space Overlay canvas can display without a camera, but the
@@ -882,9 +875,6 @@ namespace TheLastGift.UI
             BuildPackingArea();
             BuildGiftShelf();
 
-            ButtonAt("ГОЛОВОЛОМКА 4×4", gold, OpenPackingMiniGame,
-                new Vector2(0.045f, 0.215f), new Vector2(0.245f, 0.27f));
-
             FestivePanel(root.transform, "Подложка подсказки игроку",
                 new Vector2(0.275f, 0.172f), new Vector2(0.725f, 0.242f), cream);
             feedback = Label("Перетащи подарки с правой полки в коробку по центру.",
@@ -1458,94 +1448,6 @@ namespace TheLastGift.UI
                 case GiftWrappingCard.HappyHolidays: return "Радости и чудес!";
                 default: return "Счастливого Рождества!";
             }
-        }
-
-        private void OpenPackingMiniGame()
-        {
-            if (packingMiniGameOpen || canvas == null)
-                return;
-
-            packingMiniGameOpen = true;
-            canvas.enabled = false;
-            if (shopCamera != null)
-                shopCamera.enabled = false;
-
-            StartCoroutine(LoadPackingMiniGame());
-        }
-
-        private IEnumerator LoadPackingMiniGame()
-        {
-            AsyncOperation loadOperation;
-            try
-            {
-                loadOperation = SceneManager.LoadSceneAsync(
-                    PackingMiniGameSceneName, LoadSceneMode.Additive);
-            }
-            catch (Exception exception)
-            {
-                Debug.LogError("Не удалось открыть головоломку: " + exception.Message, this);
-                RestoreShopAfterMiniGame();
-                yield break;
-            }
-
-            if (loadOperation == null)
-            {
-                Debug.LogError("Сцена головоломки не найдена в Build Settings: " + PackingMiniGameSceneName, this);
-                RestoreShopAfterMiniGame();
-                yield break;
-            }
-
-            while (!loadOperation.isDone)
-                yield return null;
-
-            Scene miniGameScene = SceneManager.GetSceneByName(PackingMiniGameSceneName);
-            if (!miniGameScene.IsValid() || !miniGameScene.isLoaded)
-            {
-                Debug.LogError("Сцена головоломки не загрузилась: " + PackingMiniGameSceneName, this);
-                RestoreShopAfterMiniGame();
-                yield break;
-            }
-
-            SceneManager.SetActiveScene(miniGameScene);
-        }
-
-        public static void ReturnFromPackingMiniGame()
-        {
-            if (activeInstance == null || !activeInstance.packingMiniGameOpen)
-                return;
-
-            activeInstance.StartCoroutine(activeInstance.UnloadPackingMiniGame());
-        }
-
-        private IEnumerator UnloadPackingMiniGame()
-        {
-            Scene miniGameScene = SceneManager.GetSceneByName(PackingMiniGameSceneName);
-            if (miniGameScene.IsValid() && miniGameScene.isLoaded)
-            {
-                AsyncOperation unloadOperation = SceneManager.UnloadSceneAsync(miniGameScene);
-                if (unloadOperation != null)
-                {
-                    while (!unloadOperation.isDone)
-                        yield return null;
-                }
-            }
-
-            RestoreShopAfterMiniGame();
-        }
-
-        private void RestoreShopAfterMiniGame()
-        {
-            Scene shopScene = gameObject.scene;
-            if (shopScene.IsValid() && shopScene.isLoaded)
-                SceneManager.SetActiveScene(shopScene);
-
-            if (shopCamera != null)
-                shopCamera.enabled = true;
-            if (canvas != null)
-                canvas.enabled = true;
-
-            packingMiniGameOpen = false;
-            StartQueuedQualityCheckAfterPuzzle();
         }
 
         private void BuildCustomerPanel()

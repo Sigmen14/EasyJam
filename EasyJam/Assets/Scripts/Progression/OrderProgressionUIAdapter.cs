@@ -276,14 +276,6 @@ public sealed class OrderProgressionUIAdapter : MonoBehaviour
             return;
         }
 
-        // A successful 4x4 route already ran this check. Consume its result instead
-        // of asking the player to repeat the activity for the same order.
-        if (ui.TryConsumeQualityCheckBonus(out int savedQualityBonus))
-        {
-            CompleteOrderAfterQualityCheck(selection, savedQualityBonus);
-            return;
-        }
-
         ui.BeginQualityCheckFromWrapping(
             qualityBonus => CompleteOrderAfterQualityCheck(selection, qualityBonus));
     }
