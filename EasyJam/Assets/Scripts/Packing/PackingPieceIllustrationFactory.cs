@@ -18,6 +18,9 @@ namespace TheLastGift.Packing
         private static Sprite bell;
         private static Sprite ornament;
         private static Sprite ribbon;
+        private static Sprite demoBurgundyT;
+        private static Sprite demoGoldenT;
+        private static Sprite demoZigzagS;
 
         public static Sprite CreateFor(GiftDefinition definition)
         {
@@ -25,6 +28,15 @@ namespace TheLastGift.Packing
 
             string key = ((definition.name ?? string.Empty) + " " +
                 (definition.GiftName ?? string.Empty)).Trim().ToLowerInvariant();
+
+            if (key.Contains("бордовая т"))
+                return demoBurgundyT != null ? demoBurgundyT : (demoBurgundyT = CreateDemoBurgundyT());
+            if (key.Contains("золотая т"))
+                return demoGoldenT != null ? demoGoldenT : (demoGoldenT = CreateDemoGoldenT());
+            if (key.Contains("хвойная г"))
+                return stocking != null ? stocking : (stocking = CreateStocking());
+            if (key.Contains("ореховая s"))
+                return demoZigzagS != null ? demoZigzagS : (demoZigzagS = CreateDemoZigzagS());
 
             if (key.Contains("тяжёлый поезд") || key.Contains("heavybar"))
             {
@@ -608,6 +620,9 @@ namespace TheLastGift.Packing
             ReleaseSprite(ref bell);
             ReleaseSprite(ref ornament);
             ReleaseSprite(ref ribbon);
+            ReleaseSprite(ref demoBurgundyT);
+            ReleaseSprite(ref demoGoldenT);
+            ReleaseSprite(ref demoZigzagS);
         }
 
         private static void ReleaseSprite(ref Sprite sprite)
