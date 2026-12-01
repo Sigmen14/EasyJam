@@ -93,8 +93,10 @@ namespace TheLastGift.UI
         private Vector2 panelTargetPosition;
         private Vector2 promptTargetPosition;
         private string currentSpeaker;
+        private string currentPortraitSpeaker;
         private string pendingText = string.Empty;
         private string pendingSpeaker = string.Empty;
+        private string pendingPortraitSpeaker;
         private Coroutine typingRoutine;
         private Coroutine lineRoutine;
         private Coroutine entranceRoutine;
@@ -199,7 +201,7 @@ namespace TheLastGift.UI
             }
         }
 
-        public void Show(string speaker, string message)
+        public void Show(string speaker, string message, string portraitSpeaker = null)
         {
             if (!enabled || panel == null)
                 return;
@@ -214,8 +216,10 @@ namespace TheLastGift.UI
             IsVisible = true;
             IsTyping = true;
             currentSpeaker = speaker ?? string.Empty;
+            currentPortraitSpeaker = ResolvePortraitSpeaker(speaker, portraitSpeaker);
             pendingText = LastGiftLocalization.Tr(message ?? string.Empty);
             pendingSpeaker = speaker ?? string.Empty;
+            pendingPortraitSpeaker = currentPortraitSpeaker;
 
             panel.gameObject.SetActive(true);
             panel.anchoredPosition = panelTargetPosition + Vector2.down * Mathf.Max(92f, panel.rect.height * 0.46f);
@@ -229,7 +233,7 @@ namespace TheLastGift.UI
             bodyLabel.text = string.Empty;
             bodyGroup.alpha = 1f;
 
-            ApplyPortraitPalette(currentSpeaker);
+            ApplyPortraitPalette(currentPortraitSpeaker);
             SetCharacterFocus(currentSpeaker, true);
             if (portrait != null)
             {
@@ -249,11 +253,11 @@ namespace TheLastGift.UI
         /// Changes the current speaker and line without rebuilding the dialogue screen.
         /// The old line fades before the new text starts typing.
         /// </summary>
-        public void SetLine(string speaker, string message)
+        public void SetLine(string speaker, string message, string portraitSpeaker = null)
         {
             if (!IsVisible || panel == null)
             {
-                Show(speaker, message);
+                Show(speaker, message, portraitSpeaker);
                 return;
             }
 
@@ -261,19 +265,23 @@ namespace TheLastGift.UI
             StopRoutine(ref typingRoutine);
             SetActorsTalking(false);
 
+            string nextSpeaker = speaker ?? string.Empty;
+            string nextPortraitSpeaker = ResolvePortraitSpeaker(nextSpeaker, portraitSpeaker);
             bool speakerChanged = !string.Equals(
-                currentSpeaker,
-                speaker ?? string.Empty,
-                StringComparison.Ordinal);
-            if (speakerChanged)
+                currentSpeaker, nextSpeaker, StringComparison.Ordinal);
+            bool portraitChanged = !string.Equals(
+                currentPortraitSpeaker, nextPortraitSpeaker, StringComparison.Ordinal);
+            bool presentationChanged = speakerChanged || portraitChanged;
+            if (presentationChanged)
                 StopRoutine(ref revealRoutine);
 
             completeAfterTransition = false;
             pendingText = LastGiftLocalization.Tr(message ?? string.Empty);
-            pendingSpeaker = speaker ?? string.Empty;
-            ApplyPortraitPalette(speaker ?? string.Empty);
+            pendingSpeaker = nextSpeaker;
+            pendingPortraitSpeaker = nextPortraitSpeaker;
+            ApplyPortraitPalette(pendingPortraitSpeaker);
             IsTyping = true;
-            lineRoutine = StartCoroutine(SwapLine(speaker ?? string.Empty, speakerChanged));
+            lineRoutine = StartCoroutine(SwapLine(nextSpeaker, presentationChanged));
         }
 
         /// <summary>
@@ -291,8 +299,9 @@ namespace TheLastGift.UI
             StopRoutine(ref typingRoutine);
             completeAfterTransition = false;
             currentSpeaker = pendingSpeaker;
+            currentPortraitSpeaker = pendingPortraitSpeaker;
             speakerLabel.text = LastGiftLocalization.Tr(currentSpeaker).ToUpperInvariant();
-            ApplyPortraitPalette(currentSpeaker);
+            ApplyPortraitPalette(currentPortraitSpeaker);
             speakerGroup.alpha = 1f;
             bodyLabel.text = pendingText;
             bodyGroup.alpha = 1f;
@@ -413,8 +422,9 @@ namespace TheLastGift.UI
                     yield return Fade(portraitGroup, portraitGroup.alpha, 0f, fadeDuration);
 
                 currentSpeaker = speaker;
+                currentPortraitSpeaker = pendingPortraitSpeaker;
                 speakerLabel.text = LastGiftLocalization.Tr(currentSpeaker).ToUpperInvariant();
-                ApplyPortraitPalette(currentSpeaker);
+                ApplyPortraitPalette(currentPortraitSpeaker);
 
                 if (characterActingEnabled)
                 {
@@ -1158,6 +1168,13 @@ namespace TheLastGift.UI
             portraitNarratorMark.raycastTarget = false;
             narratorMarkObject.AddComponent<Outline>().effectColor = new Color(0f, 0f, 0f, 0.25f);
             narratorMarkObject.SetActive(false);
+        }
+
+        private static string ResolvePortraitSpeaker(string speaker, string portraitSpeaker)
+        {
+            return string.IsNullOrWhiteSpace(portraitSpeaker)
+                ? (speaker ?? string.Empty)
+                : portraitSpeaker;
         }
 
         private void ApplyPortraitPalette(string speaker)
