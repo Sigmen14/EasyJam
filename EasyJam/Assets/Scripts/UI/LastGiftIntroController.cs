@@ -34,6 +34,18 @@ namespace TheLastGift.UI
             "Но ему не хватает денег. Хозяин решает помочь."
         };
 
+        // The narrator remains the voice of every intro line, while the portrait
+        // follows the character shown by the current shot.
+        private static readonly string[] StoryPortraitSpeakers =
+        {
+            "Хозяин лавки",
+            "Хозяин лавки",
+            "Миша",
+            "Миша",
+            "Миша",
+            "Хозяин лавки"
+        };
+
         private static LastGiftIntroController activeIntro;
         private static LastGiftSnowFootprintTrailSettings pendingFootprintTrailSettings;
         private LastGiftSnowFootprintTrailSettings footprintTrailSettings;
@@ -1043,7 +1055,7 @@ namespace TheLastGift.UI
 
             LastGiftAudioManager.PlaySfx(LastGiftSoundEffect.DialogueAdvance);
             const string speaker = "Рассказчик";
-            dialogueAnimator.Show(speaker, StoryBeats[index]);
+            dialogueAnimator.Show(speaker, StoryBeats[index], StoryPortraitSpeakers[index]);
         }
 
         private void ContinueStory()
