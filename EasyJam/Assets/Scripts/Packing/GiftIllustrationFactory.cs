@@ -334,12 +334,13 @@ namespace TheLastGift.Packing
             // One diagonal stripe at the start of the bend.
             Line(t, 68, 142, 86, 132, 4, red);
 
-            // The final four stripes across the hook tip are horizontal.
-            // Their centres follow the curve while each band stays level.
-            Line(t, 134, 106, 158, 106, 3, red);
-            Line(t, 133, 116, 157, 116, 3, red);
-            Line(t, 130, 126, 154, 126, 3, red);
-            Line(t, 127, 136, 151, 136, 3, red);
+            // The last four stripes cross the nearly vertical end of the hook.
+            // Keep each stripe inside the ivory tube; their centres shift with
+            // the curve instead of forming a long horizontal ladder outside it.
+            Line(t, 139, 106, 151, 106, 3, red);
+            Line(t, 140, 116, 152, 116, 3, red);
+            Line(t, 137, 126, 149, 126, 3, red);
+            Line(t, 134, 136, 146, 136, 3, red);
 
             // A restrained glossy edge gives the candy a rounded finish.
             Line(t, 67, 31, 67, 97, 1, creamHighlight);
