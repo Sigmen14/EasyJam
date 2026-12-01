@@ -354,7 +354,8 @@ namespace TheLastGift.UI
                 new Vector2(0.5f, 0.5f),
                 100f);
             AddImage(interiorGroup, "Знакомый интерьер лавки", interiorSprite, Color.white, true);
-            LastGiftShopAtmosphere.AttachToScreen(interiorGroup);
+            // No entrance bell in either cinematic ending.
+            LastGiftShopAtmosphere.AttachToScreen(interiorGroup, false);
             // Preserve the animated shop cat in the illustrated finale, not on the hidden menu canvas.
             ui.SetShopCatEndingPresentation(true, interiorGroup);
 
