@@ -213,13 +213,13 @@ namespace TheLastGift.UI
             }
 
             if (!skipRequested)
-                yield return WaitForCaption("Рассказчик", "Вечер 24 декабря. Покупатели остались довольны, а лавка благополучно пережила праздничный день.");
+                yield return WaitForCaption("Рассказчик", "Вечер 24 декабря. Покупатели остались довольны, а лавка благополучно пережила праздничный день.", "Хозяин лавки");
 
             if (!skipRequested)
-                yield return WaitForCaption("Рассказчик", "Шарф для мамы Миши наконец готов. Осталось вручить подарок мальчику, чтобы он успел встретить маму после её ночной смены.");
+                yield return WaitForCaption("Рассказчик", "Шарф для мамы Миши наконец готов. Осталось вручить подарок мальчику, чтобы он успел встретить маму после её ночной смены.", "Миша");
 
             if (!skipRequested)
-                yield return WaitForCaption("Рассказчик", "Хозяин лавки бережно протягивает мальчику красиво упакованный шарф для мамы.");
+                yield return WaitForCaption("Рассказчик", "Хозяин лавки бережно протягивает мальчику красиво упакованный шарф для мамы.", "Хозяин лавки");
 
             if (!skipRequested)
             {
@@ -235,7 +235,7 @@ namespace TheLastGift.UI
 
             if (!skipRequested)
             {
-                yield return WaitForCaption("Рассказчик", "С подарком в руках он выходит в рождественскую ночь.");
+                yield return WaitForCaption("Рассказчик", "С подарком в руках он выходит в рождественскую ночь.", "Миша");
                 if (dialogueAnimator != null && dialogueAnimator.IsVisible)
                     yield return dialogueAnimator.HideAndWait(0.22f);
                 yield return CrossToStreet();
@@ -243,18 +243,18 @@ namespace TheLastGift.UI
 
             if (!skipRequested)
             {
-                yield return WaitForCaption("Рассказчик", "Он спешит встретить маму-медсестру после её ночной рождественской смены.");
+                yield return WaitForCaption("Рассказчик", "Он спешит встретить маму-медсестру после её ночной рождественской смены.", "Миша");
                 if (dialogueAnimator != null && dialogueAnimator.IsVisible)
                     yield return dialogueAnimator.HideAndWait(0.22f);
                 yield return WalkIntoNight();
                 if (!skipRequested)
                 {
-                    yield return WaitForCaption("Рассказчик", "У фонаря его ждёт мама, которая только что закончила рождественскую смену.");
+                    yield return WaitForCaption("Рассказчик", "У фонаря его ждёт мама, которая только что закончила рождественскую смену.", "Миша");
                     if (dialogueAnimator != null && dialogueAnimator.IsVisible)
                         yield return dialogueAnimator.HideAndWait(0.22f);
                     yield return MeetMotherAndHug();
                     yield return WaitForCaption("Мама", "Как же он мне идёт. Спасибо, мой родной!");
-                    yield return WaitForCaption("Рассказчик", "Мама крепко обнимает Мишу. Хозяин лавки смотрит на них издалека и улыбается.");
+                    yield return WaitForCaption("Рассказчик", "Мама крепко обнимает Мишу. Хозяин лавки смотрит на них издалека и улыбается.", "Миша");
                 }
             }
 
@@ -738,11 +738,11 @@ namespace TheLastGift.UI
         private IEnumerator PlayBadEndingSequence()
         {
             yield return WaitForCaption("Рассказчик",
-                "Вечер 24 декабря. Лавка почти опустела. На витрине лежит незаконченный шарф, который хозяин обещал Мише к Рождеству.");
+                "Вечер 24 декабря. Лавка почти опустела. На витрине лежит незаконченный шарф, который хозяин обещал Мише к Рождеству.", "Хозяин лавки");
             yield return WaitForCaption("Рассказчик",
-                "Ошибки в упаковке и незаконченные заказы подорвали доверие к лавке. Теперь касса почти пуста.");
+                "Ошибки в упаковке и незаконченные заказы подорвали доверие к лавке. Теперь касса почти пуста.", "Хозяин лавки");
             yield return OwnerLooksAtRegister();
-            yield return WaitForCaption("Рассказчик", BuildBadEndingRecapLine());
+            yield return WaitForCaption("Рассказчик", BuildBadEndingRecapLine(), "Хозяин лавки");
 
             yield return WalkMishaIntoShop();
             yield return WaitForCaption("Миша",
@@ -752,7 +752,7 @@ namespace TheLastGift.UI
                 "Миша, прости. Из-за ошибок с заказами и возвратов лавка потеряла выручку. Я не успел закончить твой шарф.");
             yield return MishaLooksAtScarf();
             yield return WaitForCaption("Рассказчик",
-                "На витрине остался только недовязанный шарф и клубок ниток рядом. До подарка, который можно вручить маме, ещё далеко.");
+                "На витрине остался только недовязанный шарф и клубок ниток рядом. До подарка, который можно вручить маме, ещё далеко.", "Миша");
             yield return WaitForCaption("Миша",
                 "Я так долго ждал этот шарф... Хотел, чтобы мама надела его после смены.");
             yield return WaitForCaption("Хозяин лавки",
@@ -764,18 +764,18 @@ namespace TheLastGift.UI
             if (shopBoy != null)
                 shopBoy.gameObject.SetActive(false);
             yield return WaitForCaption("Рассказчик",
-                "Миша уходит без подарка. Хозяин остаётся один в пустой лавке.");
+                "Миша уходит без подарка. Хозяин остаётся один в пустой лавке.", "Миша");
             yield return OwnerClosesShop();
             yield return WaitForCaption("Рассказчик",
-                "Хозяин гасит гирлянды, гасит свет и закрывает дверь в последний раз.");
+                "Хозяин гасит гирлянды, гасит свет и закрывает дверь в последний раз.", "Хозяин лавки");
             yield return CrossToStreet();
             yield return WaitForCaption("Рассказчик",
-                "На улице Миша останавливается и оглядывается на тёмное окно лавки.");
+                "На улице Миша останавливается и оглядывается на тёмное окно лавки.", "Миша");
             if (dialogueAnimator != null && dialogueAnimator.IsVisible)
                 yield return dialogueAnimator.HideAndWait(0.22f);
             yield return WalkAwayAlone();
             yield return WaitForCaption("Рассказчик",
-                "Подарок для мамы так и остался незавершённым. Лавка, потерявшая доверие покупателей, больше не откроется.");
+                "Подарок для мамы так и остался незавершённым. Лавка, потерявшая доверие покупателей, больше не откроется.", "Хозяин лавки");
         }
 
         private IEnumerator OwnerLooksAtRegister()
@@ -1687,7 +1687,7 @@ namespace TheLastGift.UI
                 captionText.text = LastGiftLocalization.Tr(message);
         }
 
-        private IEnumerator WaitForCaption(string speaker, string message)
+        private IEnumerator WaitForCaption(string speaker, string message, string portraitSpeaker = null)
         {
             if (skipRequested || finalCardShown)
                 yield break;
@@ -1697,9 +1697,9 @@ namespace TheLastGift.UI
             if (dialogueAnimator != null)
             {
                 if (dialogueAnimator.IsVisible)
-                    dialogueAnimator.SetLine(speaker, message);
+                    dialogueAnimator.SetLine(speaker, message, portraitSpeaker);
                 else
-                    dialogueAnimator.Show(speaker, message);
+                    dialogueAnimator.Show(speaker, message, portraitSpeaker);
             }
             else
             {
