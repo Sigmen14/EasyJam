@@ -26,7 +26,15 @@ namespace TheLastGift.Packing
 
         public static Sprite CreateFor(GiftDefinition definition)
         {
-            return definition == null ? null : CreateForName(definition.GiftName);
+            if (definition == null)
+                return null;
+
+            // Authored Sprite assets override the procedural fallback for this gift.
+            // This keeps the 4x4 board on its existing SpriteRenderer path.
+            if (definition.Sprite != null)
+                return definition.Sprite;
+
+            return CreateForName(definition.GiftName);
         }
 
         public static Sprite CreateForName(string displayName)

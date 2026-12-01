@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: FragileBar
   m_EditorClassIdentifier: 
   giftName: Хрупкий шар
-  sprite: {fileID: 0}
+  sprite: {fileID: 21300000, guid: f2a9ce8a46a64e41bcb9dd3580b20b51, type: 3}
   cells:
   - {x: 0, y: 0}
   - {x: 1, y: 0}
