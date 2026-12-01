@@ -12,6 +12,7 @@ namespace TheLastGift.Packing
     {
         private const int CellPixels = 192;
 
+        private static Sprite trainBar;
         private static Sprite snowGlobeBar;
         private static Sprite stocking;
         private static Sprite bell;
@@ -25,6 +26,14 @@ namespace TheLastGift.Packing
             string key = ((definition.name ?? string.Empty) + " " +
                 (definition.GiftName ?? string.Empty)).Trim().ToLowerInvariant();
 
+            if (key.Contains("тяжёлый поезд") || key.Contains("heavybar"))
+            {
+                // Prefer an authored 4:1 train render when one is assigned by the art PR.
+                if (definition.Sprite != null &&
+                    definition.Sprite.rect.width / Mathf.Max(1f, definition.Sprite.rect.height) >= 3f)
+                    return null;
+                return trainBar != null ? trainBar : (trainBar = CreateTrainBar());
+            }
             if (key.Contains("хрупкий шар") || key.Contains("fragilebar"))
                 return snowGlobeBar != null ? snowGlobeBar : (snowGlobeBar = CreateSnowGlobeBar());
             if (key.Contains("левая часть") || key.Contains("leftl"))
@@ -39,12 +48,70 @@ namespace TheLastGift.Packing
             return null;
         }
 
+        private static Sprite CreateTrainBar()
+        {
+            var c = new Canvas("Packing_ChristmasToyTrainBar", 4, 1,
+                new[] { new Vector2Int(0, 0), new Vector2Int(1, 0),
+                    new Vector2Int(2, 0), new Vector2Int(3, 0) });
+            c.Gradient(new Color32(205, 222, 201, 255), new Color32(241, 230, 196, 255));
+            c.SnowDots(17, 18, 5);
+
+            // Continuous wooden track and a connected locomotive with a gift carriage.
+            c.RoundRect(20, 20, 748, 49, 13, new Color32(76, 43, 35, 255));
+            c.RoundRect(28, 27, 740, 43, 8, new Color32(139, 87, 49, 255));
+            c.Line(39, 34, 729, 34, 3, new Color32(239, 190, 101, 255));
+
+            // Locomotive boiler and front lamp.
+            c.RoundRect(48, 65, 331, 131, 20, new Color32(71, 39, 34, 255));
+            c.RoundRect(56, 73, 323, 124, 17, new Color32(176, 43, 45, 255));
+            c.Circle(104, 102, 46, new Color32(75, 40, 35, 255));
+            c.Circle(104, 102, 38, new Color32(204, 62, 53, 255));
+            c.Circle(104, 102, 15, new Color32(244, 185, 82, 255));
+            c.Circle(104, 102, 8, new Color32(255, 224, 145, 255));
+            c.RoundRect(174, 100, 300, 168, 12, new Color32(72, 40, 34, 255));
+            c.RoundRect(182, 108, 292, 161, 9, new Color32(38, 83, 105, 255));
+            c.Line(237, 111, 237, 158, 4, new Color32(239, 185, 84, 255));
+            c.Line(185, 111, 290, 111, 3, new Color32(243, 196, 106, 255));
+            c.RoundRect(78, 143, 125, 174, 8, new Color32(71, 39, 34, 255));
+            c.RoundRect(87, 150, 116, 179, 7, new Color32(41, 42, 43, 255));
+            c.Circle(102, 182, 6, new Color32(247, 194, 92, 255));
+
+            // Gift carriage with a green body and a small wrapped parcel.
+            c.RoundRect(352, 72, 705, 137, 15, new Color32(72, 40, 34, 255));
+            c.RoundRect(360, 80, 697, 130, 12, new Color32(42, 106, 73, 255));
+            c.Line(365, 92, 692, 92, 3, new Color32(89, 151, 96, 255));
+            for (int x = 390; x <= 660; x += 54)
+                c.Line(x, 83, x, 127, 3, new Color32(223, 172, 78, 255));
+            c.RoundRect(474, 100, 578, 151, 9, new Color32(82, 43, 35, 255));
+            c.RoundRect(481, 107, 571, 145, 7, new Color32(190, 49, 50, 255));
+            c.Rect(520, 107, 532, 145, new Color32(245, 193, 87, 255));
+            c.Rect(481, 122, 571, 132, new Color32(245, 193, 87, 255));
+            c.Ellipse(494, 143, 532, 169, new Color32(192, 48, 51, 255));
+            c.Ellipse(524, 143, 562, 169, new Color32(192, 48, 51, 255));
+            c.Circle(528, 151, 8, new Color32(248, 203, 112, 255));
+
+            // Wheels and connecting rods unify the illustration from end to end.
+            for (int x = 105; x <= 670; x += 112)
+            {
+                c.Circle(x, 59, 24, new Color32(59, 39, 34, 255));
+                c.Circle(x, 59, 17, new Color32(179, 119, 58, 255));
+                c.Circle(x, 59, 8, new Color32(246, 206, 121, 255));
+            }
+            c.Line(104, 59, 216, 59, 5, new Color32(225, 179, 93, 255));
+            c.Line(216, 59, 328, 59, 5, new Color32(225, 179, 93, 255));
+            c.Line(438, 59, 550, 59, 5, new Color32(225, 179, 93, 255));
+            c.Snowflake(386, 160, 12, new Color32(255, 248, 225, 255));
+            c.Snowflake(640, 160, 12, new Color32(255, 248, 225, 255));
+            c.ShapeOutline(new Color32(76, 43, 34, 255), 5);
+            return c.Finish("Игрушечный новогодний поезд");
+        }
+
         private static Sprite CreateSnowGlobeBar()
         {
             var c = new Canvas("Packing_SnowGlobeBar", 4, 1,
                 new[] { new Vector2Int(0, 0), new Vector2Int(1, 0), new Vector2Int(2, 0), new Vector2Int(3, 0) });
             c.Gradient(new Color32(163, 201, 192, 255), new Color32(226, 240, 230, 255));
-            c.SnowDots(34, 14, 110);
+            c.SnowDots(34, 14, 5);
 
             // A long wooden display rail makes the four-cell silhouette read as one object.
             c.RoundRect(20, 22, 748, 77, 20, new Color32(78, 45, 34, 255));
@@ -103,7 +170,7 @@ namespace TheLastGift.Packing
                 new[] { new Vector2Int(0, 0), new Vector2Int(1, 0),
                     new Vector2Int(0, 1), new Vector2Int(0, 2) });
             c.Gradient(new Color32(105, 38, 43, 255), new Color32(173, 65, 61, 255));
-            c.SnowDots(22, 16, 80);
+            c.SnowDots(22, 16, 5);
 
             // Knitted shaft and the toe that turns right across the bottom row.
             c.RoundRect(48, 128, 205, 553, 34, new Color32(77, 35, 35, 255));
@@ -137,7 +204,7 @@ namespace TheLastGift.Packing
                 new[] { new Vector2Int(0, 0), new Vector2Int(1, 0),
                     new Vector2Int(1, 1), new Vector2Int(1, 2) });
             c.Gradient(new Color32(128, 155, 119, 255), new Color32(224, 221, 173, 255));
-            c.SnowDots(18, 15, 78);
+            c.SnowDots(18, 15, 5);
 
             // The loop and ribbon rise in the right column; the bell widens left along its base.
             c.RoundRect(286, 86, 363, 527, 35, new Color32(77, 45, 34, 255));
@@ -180,7 +247,7 @@ namespace TheLastGift.Packing
                 new[] { new Vector2Int(0, 0), new Vector2Int(1, 0),
                     new Vector2Int(0, 1), new Vector2Int(1, 1) });
             c.Gradient(new Color32(204, 216, 187, 255), new Color32(241, 231, 194, 255));
-            c.SnowDots(24, 10, 42);
+            c.SnowDots(24, 10, 4);
 
             c.Circle(192, 191, 141, new Color32(75, 42, 37, 255));
             c.Circle(192, 191, 132, new Color32(167, 44, 50, 255));
@@ -201,7 +268,7 @@ namespace TheLastGift.Packing
                 new[] { new Vector2Int(0, 0), new Vector2Int(1, 0),
                     new Vector2Int(2, 0), new Vector2Int(3, 0) });
             c.Gradient(new Color32(155, 184, 143, 255), new Color32(222, 230, 194, 255));
-            c.SnowDots(30, 12, 74);
+            c.SnowDots(30, 12, 5);
 
             c.RoundRect(18, 57, 750, 151, 34, new Color32(76, 42, 36, 255));
             c.RoundRect(25, 64, 743, 144, 30, new Color32(166, 39, 48, 255));
@@ -470,6 +537,7 @@ namespace TheLastGift.Packing
 
         public static void Release()
         {
+            ReleaseSprite(ref trainBar);
             ReleaseSprite(ref snowGlobeBar);
             ReleaseSprite(ref stocking);
             ReleaseSprite(ref bell);
