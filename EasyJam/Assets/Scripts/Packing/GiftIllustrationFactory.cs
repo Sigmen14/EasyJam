@@ -338,10 +338,10 @@ namespace TheLastGift.Packing
             // Each stripe is perpendicular to the local direction of the tube:
             // almost vertical on the top of the hook, then gradually turning
             // diagonal, and becoming nearly horizontal only at the very tip.
-            Line(t, 90, 147, 98, 159, 3, red);
-            Line(t, 107, 148, 117, 162, 3, red);
-            Line(t, 123, 143, 133, 153, 3, red);
-            Line(t, 133, 128, 147, 132, 3, red);
+            Line(t, 99, 148, 101, 162, 3, red);
+            Line(t, 119, 146, 125, 160, 3, red);
+            Line(t, 133, 134, 145, 142, 3, red);
+            Line(t, 139, 118, 153, 120, 3, red);
 
             // A restrained glossy edge gives the candy a rounded finish.
             Line(t, 67, 31, 67, 97, 1, creamHighlight);
