@@ -301,7 +301,7 @@ namespace TheLastGift.Packing
             var outline = new Color32(76, 47, 37, 255);
             var cream = new Color32(194, 46, 47, 255);
             var creamHighlight = new Color32(255, 255, 255, 255);
-            var red = new Color32(255, 255, 255, 255);
+            var whiteStripe = new Color32(255, 255, 255, 255);
 
             SoftShadow(t, 96, 12, 48, 7);
 
@@ -325,23 +325,19 @@ namespace TheLastGift.Packing
             Line(t, 139, 138, 146, 119, 12, cream);
             Line(t, 146, 119, 145, 103, 12, cream);
 
-            // Diagonal red bands on the straight stem.
-            Line(t, 60, 25, 84, 37, 4, red);
-            Line(t, 60, 48, 84, 60, 4, red);
-            Line(t, 60, 71, 84, 83, 4, red);
-            Line(t, 60, 94, 84, 106, 4, red);
+            // White diagonal bands across the full width of the straight stem.
+            // Endpoints meet the red tube edges without sticking outside.
+            Line(t, 66, 28, 78, 34, 4, whiteStripe);
+            Line(t, 66, 51, 78, 57, 4, red);
+            Line(t, 66, 74, 78, 80, 4, red);
+            Line(t, 66, 97, 78, 103, 4, red);
 
-            // One diagonal stripe at the start of the bend.
-            Line(t, 68, 142, 86, 132, 4, red);
-
-            // Four cross-stripes follow the bend of the cane.
-            // Each stripe is perpendicular to the local direction of the tube:
-            // almost vertical on the top of the hook, then gradually turning
-            // diagonal, and becoming nearly horizontal only at the very tip.
-            Line(t, 99, 148, 101, 162, 3, red);
-            Line(t, 119, 146, 125, 160, 3, red);
-            Line(t, 133, 134, 145, 142, 3, red);
-            Line(t, 139, 118, 153, 120, 3, red);
+            // White bands continue around the bend, crossing the tube edge to edge.
+            Line(t, 69, 141, 83, 133, 4, red);
+            Line(t, 94, 148, 104, 162, 4, red);
+            Line(t, 114, 146, 126, 160, 4, red);
+            Line(t, 132, 134, 146, 143, 4, red);
+            Line(t, 139, 118, 153, 120, 4, red);
 
             // A restrained glossy edge gives the candy a rounded finish.
             Line(t, 67, 31, 67, 97, 1, creamHighlight);
