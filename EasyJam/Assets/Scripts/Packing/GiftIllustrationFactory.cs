@@ -331,12 +331,15 @@ namespace TheLastGift.Packing
             Line(t, 60, 71, 84, 83, 4, red);
             Line(t, 60, 94, 84, 106, 4, red);
 
-            // Matching bands follow the bend instead of floating around it.
+            // One diagonal stripe at the start of the bend.
             Line(t, 68, 142, 86, 132, 4, red);
-            Line(t, 86, 160, 96, 140, 4, red);
-            Line(t, 110, 143, 112, 165, 4, red);
-            Line(t, 123, 137, 138, 154, 4, red);
-            Line(t, 132, 125, 153, 132, 4, red);
+
+            // The final four stripes across the hook tip are horizontal.
+            // Their centres follow the curve while each band stays level.
+            Line(t, 134, 106, 158, 106, 3, red);
+            Line(t, 133, 116, 157, 116, 3, red);
+            Line(t, 130, 126, 154, 126, 3, red);
+            Line(t, 127, 136, 151, 136, 3, red);
 
             // A restrained glossy edge gives the candy a rounded finish.
             Line(t, 67, 31, 67, 97, 1, creamHighlight);
