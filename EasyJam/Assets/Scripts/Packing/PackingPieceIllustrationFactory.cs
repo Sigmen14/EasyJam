@@ -62,6 +62,105 @@ namespace TheLastGift.Packing
             return null;
         }
 
+        // Demo puzzle pieces used by SampleScene. These names must be handled as well
+        // as the campaign GiftDefinition assets, otherwise the original tinted cells remain.
+        private static Sprite CreateDemoBurgundyT()
+        {
+            var c = new Canvas("Packing_DemoBurgundyGift_T", 3, 2,
+                new[] { new Vector2Int(0, 0), new Vector2Int(1, 0),
+                    new Vector2Int(2, 0), new Vector2Int(1, 1) });
+            c.Gradient(new Color32(192, 211, 187, 255), new Color32(238, 228, 198, 255));
+            c.SnowDots(41, 18, 5);
+
+            c.RoundRect(20, 20, 556, 171, 25, new Color32(74, 40, 35, 255));
+            c.RoundRect(29, 29, 547, 162, 19, new Color32(164, 43, 49, 255));
+            c.Line(40, 57, 536, 57, 5, new Color32(238, 179, 82, 255));
+            c.Rect(277, 30, 299, 161, new Color32(244, 190, 91, 255));
+            c.Rect(29, 93, 547, 105, new Color32(242, 194, 104, 255));
+
+            c.RoundRect(245, 188, 331, 306, 18, new Color32(75, 41, 35, 255));
+            c.RoundRect(254, 197, 322, 298, 13, new Color32(181, 48, 53, 255));
+            c.Line(288, 205, 288, 294, 7, new Color32(249, 209, 126, 255));
+            c.Ellipse(217, 291, 288, 365, new Color32(76, 40, 35, 255));
+            c.Ellipse(224, 299, 284, 357, new Color32(193, 52, 54, 255));
+            c.Ellipse(288, 291, 359, 365, new Color32(76, 40, 35, 255));
+            c.Ellipse(292, 299, 352, 357, new Color32(193, 52, 54, 255));
+            c.Circle(288, 326, 19, new Color32(247, 198, 100, 255));
+            c.Star(288, 326, 12, 5, new Color32(255, 228, 151, 255),
+                new Color32(116, 69, 39, 255));
+            c.Snowflake(90, 117, 20, new Color32(255, 235, 194, 255));
+            c.Snowflake(490, 117, 20, new Color32(255, 235, 194, 255));
+            c.ShapeOutline(new Color32(76, 43, 34, 255), 6);
+            return c.Finish("Новогодний подарок с бантом — T");
+        }
+
+        private static Sprite CreateDemoGoldenT()
+        {
+            var c = new Canvas("Packing_DemoGoldenGarland_T", 3, 2,
+                new[] { new Vector2Int(0, 0), new Vector2Int(1, 0),
+                    new Vector2Int(2, 0), new Vector2Int(1, 1) });
+            c.Gradient(new Color32(166, 196, 157, 255), new Color32(235, 230, 197, 255));
+            c.SnowDots(53, 18, 5);
+
+            c.Line(40, 113, 536, 113, 38, new Color32(75, 42, 35, 255));
+            c.Line(42, 116, 534, 116, 27, new Color32(39, 105, 68, 255));
+            c.Line(44, 124, 532, 124, 4, new Color32(115, 159, 91, 255));
+            for (int x = 96; x <= 480; x += 192)
+            {
+                c.Line(x, 111, x, 71, 7, new Color32(77, 43, 35, 255));
+                c.Circle(x, 62, 48, new Color32(76, 42, 35, 255));
+                c.Circle(x, 62, 40, x == 288
+                    ? new Color32(224, 163, 59, 255)
+                    : new Color32(177, 47, 50, 255));
+                c.ArcHighlight(x - 8, 69, 19, 22);
+                c.Circle(x, 108, 8, new Color32(246, 199, 105, 255));
+            }
+
+            c.Line(288, 157, 288, 291, 16, new Color32(76, 43, 34, 255));
+            c.Line(288, 157, 288, 291, 9, new Color32(219, 168, 75, 255));
+            c.Star(288, 326, 60, 28, new Color32(249, 205, 111, 255),
+                new Color32(84, 48, 34, 255));
+            c.Star(288, 326, 33, 15, new Color32(255, 232, 162, 255),
+                new Color32(153, 99, 48, 255));
+            c.Snowflake(67, 173, 19, new Color32(255, 246, 221, 255));
+            c.Snowflake(510, 173, 19, new Color32(255, 246, 221, 255));
+            c.ShapeOutline(new Color32(76, 43, 34, 255), 6);
+            return c.Finish("Золотая новогодняя гирлянда — T");
+        }
+
+        private static Sprite CreateDemoZigzagS()
+        {
+            var c = new Canvas("Packing_DemoPeppermintRibbon_S", 3, 2,
+                new[] { new Vector2Int(1, 0), new Vector2Int(2, 0),
+                    new Vector2Int(0, 1), new Vector2Int(1, 1) });
+            c.Gradient(new Color32(188, 211, 177, 255), new Color32(238, 230, 199, 255));
+            c.SnowDots(67, 16, 5);
+
+            c.Line(96, 286, 288, 286, 66, new Color32(76, 42, 35, 255));
+            c.Line(96, 286, 288, 286, 52, new Color32(174, 42, 48, 255));
+            c.Line(288, 286, 288, 98, 66, new Color32(76, 42, 35, 255));
+            c.Line(288, 286, 288, 98, 52, new Color32(174, 42, 48, 255));
+            c.Line(288, 98, 480, 98, 66, new Color32(76, 42, 35, 255));
+            c.Line(288, 98, 480, 98, 52, new Color32(174, 42, 48, 255));
+
+            c.Line(100, 310, 270, 310, 5, new Color32(246, 202, 112, 255));
+            c.Line(312, 271, 312, 117, 5, new Color32(246, 202, 112, 255));
+            c.Line(308, 74, 476, 74, 5, new Color32(246, 202, 112, 255));
+            for (int x = 154; x <= 250; x += 48)
+                c.Line(x, 262, x + 16, 310, 8, new Color32(255, 230, 188, 255));
+            for (int y = 151; y <= 247; y += 48)
+                c.Line(262, y, 314, y + 16, 8, new Color32(255, 230, 188, 255));
+            for (int x = 346; x <= 442; x += 48)
+                c.Line(x, 74, x + 16, 122, 8, new Color32(255, 230, 188, 255));
+
+            c.Circle(288, 286, 15, new Color32(244, 189, 91, 255));
+            c.Circle(288, 98, 15, new Color32(244, 189, 91, 255));
+            c.Snowflake(105, 350, 16, new Color32(255, 247, 224, 255));
+            c.Holly(482, 44, 0.55f);
+            c.ShapeOutline(new Color32(76, 43, 34, 255), 6);
+            return c.Finish("Мятная конфетная лента — S");
+        }
+
         private static Sprite CreateTrainBar()
         {
             var c = new Canvas("Packing_ChristmasToyTrainBar", 4, 1,
