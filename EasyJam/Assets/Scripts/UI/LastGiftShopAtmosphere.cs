@@ -467,8 +467,9 @@ namespace TheLastGift.UI
 
         private void BuildTreeOrnaments()
         {
+            // Keep ornaments on the left Christmas tree. The right tree sits behind
+            // the fireplace, so its baubles would look like colourful balls inside the hearth.
             AddTreeOrnaments(83, 105, 300, 225);
-            AddTreeOrnaments(876, 95, 250, 190);
         }
 
         private void AddTreeOrnaments(int centerX, int baseY, int height, int width)
