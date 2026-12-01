@@ -101,7 +101,7 @@ namespace TheLastGift.Packing
                     Vector2 spriteSize = slice.bounds.size;
                     child.transform.localScale = new Vector3(
                         cellSize / Mathf.Max(0.01f, spriteSize.x),
-                        cellSize * 1.01f / Mathf.Max(0.01f, spriteSize.y),
+                        cellSize / Mathf.Max(0.01f, spriteSize.y),
                         1f);
                 }
                 else
