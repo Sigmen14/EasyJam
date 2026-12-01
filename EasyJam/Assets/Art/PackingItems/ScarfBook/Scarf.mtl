@@ -1,0 +1,45 @@
+# Static wool materials for The Last Gift. Maps are authored alongside this file.
+newmtl Burgundy_Wool
+Ka 0.1764 0.0231 0.0315
+Kd 0.4200 0.0550 0.0750
+Ks 0.10 0.09 0.08
+Ns 22
+d 1.0
+illum 2
+map_Kd Scarf_Albedo.png
+map_Bump -bm 0.20 Scarf_Normal.png
+
+newmtl Wool_Folds
+Ka 0.2226 0.0357 0.0441
+Kd 0.5300 0.0850 0.1050
+Ks 0.10 0.09 0.08
+Ns 22
+d 1.0
+illum 2
+map_Kd Scarf_Albedo.png
+map_Bump -bm 0.20 Scarf_Normal.png
+
+newmtl Warm_Cream
+Ka 0.3948 0.3318 0.2478
+Kd 0.9400 0.7900 0.5900
+Ks 0.10 0.09 0.08
+Ns 22
+d 1.0
+illum 2
+
+newmtl Antique_Gold
+Ka 0.3318 0.2142 0.0882
+Kd 0.7900 0.5100 0.2100
+Ks 0.10 0.09 0.08
+Ns 22
+d 1.0
+illum 2
+Pm 0.120
+
+newmtl Fringe_Red
+Ka 0.2184 0.0315 0.0399
+Kd 0.5200 0.0750 0.0950
+Ks 0.10 0.09 0.08
+Ns 22
+d 1.0
+illum 2
