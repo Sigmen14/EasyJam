@@ -1210,14 +1210,15 @@ namespace TheLastGift.UI
                 && (normalized.Contains("рассказчик") || normalized.Contains("narrator")))
             {
                 int boyMention = FindFirstMention(messageText,
-                    "миша", "мальчик", "boy", "misha");
+                    "миш", "мальчик", "boy", "misha");
                 int shopkeeperMention = FindFirstMention(messageText,
-                    "хозяин", "продавец", "лавочник", "shopkeeper", "seller", "store owner");
+                    "хозяин", "продав", "лавочник", "shopkeeper", "seller", "store owner");
 
                 // These captions continue the established story focus on Misha,
                 // even when Russian naturally omits his name.
                 if (messageText.StartsWith("он ") || messageText.StartsWith("ему ")
-                    || messageText.StartsWith("его ") || messageText.Contains("его мама")
+                    || messageText.StartsWith("его ") || messageText.StartsWith("но ему ")
+                    || messageText.Contains("его мама") || messageText.Contains("его ждёт")
                     || messageText.Contains("с подарком в руках"))
                 {
                     boyMention = 0;
