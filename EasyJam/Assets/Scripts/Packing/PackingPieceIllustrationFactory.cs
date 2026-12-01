@@ -509,6 +509,20 @@ namespace TheLastGift.Packing
                 }
             }
 
+            public void Star(int cx, int cy, int outerRadius, int innerRadius, Color32 fill, Color32 outline)
+            {
+                var points = new Vector2Int[10];
+                for (int i = 0; i < points.Length; i++)
+                {
+                    float angle = (-90f + i * 36f) * Mathf.Deg2Rad;
+                    int radius = i % 2 == 0 ? outerRadius : innerRadius;
+                    points[i] = new Vector2Int(
+                        cx + Mathf.RoundToInt(Mathf.Cos(angle) * radius),
+                        cy + Mathf.RoundToInt(Mathf.Sin(angle) * radius));
+                }
+                Polygon(points, fill, outline, 2);
+            }
+
             public void Snowflake(int cx, int cy, int radius, Color32 color)
             {
                 Line(cx - radius, cy, cx + radius, cy, 2, color);
