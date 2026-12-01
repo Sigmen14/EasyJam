@@ -896,7 +896,7 @@ namespace TheLastGift.Packing
             for (var y = 0; y < pixels; y++)
             for (var x = 0; x < pixels; x++)
             {
-                var edge = Mathf.Min(x, y, pixels - 1 - x, pixels - 1 - y);
+                var edge = Mathf.Min(Mathf.Min(x, y), Mathf.Min(pixels - 1 - x, pixels - 1 - y));
                 var fiber = Mathf.Sin(x * 0.19f + y * 0.07f) * 1.4f +
                             Mathf.Sin(y * 0.31f - x * 0.035f) * 0.8f;
                 Color32 color;
@@ -967,7 +967,7 @@ namespace TheLastGift.Packing
             for (var y = 0; y < frameSize; y++)
             for (var x = 0; x < frameSize; x++)
             {
-                var edge = Mathf.Min(x, y, frameSize - 1 - x, frameSize - 1 - y);
+                var edge = Mathf.Min(Mathf.Min(x, y), Mathf.Min(frameSize - 1 - x, frameSize - 1 - y));
                 if (edge >= frameWidth)
                 {
                     framePixels[y * frameSize + x] = new Color32(0, 0, 0, 0);
@@ -1027,7 +1027,7 @@ namespace TheLastGift.Packing
             for (var y = 0; y < shadowSize; y++)
             for (var x = 0; x < shadowSize; x++)
             {
-                var edge = Mathf.Min(x, y, shadowSize - 1 - x, shadowSize - 1 - y);
+                var edge = Mathf.Min(Mathf.Min(x, y), Mathf.Min(shadowSize - 1 - x, shadowSize - 1 - y));
                 var fade = 1f - Mathf.Clamp01(edge / 25f);
                 var alpha = Mathf.RoundToInt(82f * fade * fade);
                 shadowPixels[y * shadowSize + x] = new Color32(35, 21, 14, (byte)alpha);
