@@ -120,8 +120,8 @@ namespace TheLastGift.Packing
 
             // The upper ornament is shifted slightly left of the background moon.
             // Its medallion, hanging stem and evergreen garland are one connected object.
-            c.RoundRect(218, 136, 252, 242, 10, new Color32(73, 43, 32, 255));
-            c.RoundRect(226, 140, 244, 238, 7, new Color32(239, 181, 76, 255));
+            c.RoundRect(271, 136, 305, 242, 10, new Color32(73, 43, 32, 255));
+            c.RoundRect(279, 140, 297, 238, 7, new Color32(239, 181, 76, 255));
 
             c.RoundRect(25, 87, 551, 158, 28, new Color32(67, 42, 32, 255));
             c.RoundRect(34, 96, 542, 150, 22, new Color32(35, 100, 63, 255));
@@ -153,15 +153,15 @@ namespace TheLastGift.Packing
             }
 
             // A large gold star in a dark green medallion replaces the lonely floating star.
-            c.Circle(235, 285, 83, new Color32(69, 39, 31, 255));
-            c.Circle(235, 285, 75, new Color32(28, 88, 58, 255));
-            c.Circle(235, 285, 65, new Color32(44, 119, 76, 255));
-            c.ArcHighlight(217, 302, 45, 48);
-            c.Star(235, 287, 56, 25, new Color32(247, 192, 81, 255),
+            c.Circle(288, 285, 83, new Color32(69, 39, 31, 255));
+            c.Circle(288, 285, 75, new Color32(28, 88, 58, 255));
+            c.Circle(288, 285, 65, new Color32(44, 119, 76, 255));
+            c.ArcHighlight(268, 302, 45, 48);
+            c.Star(288, 287, 56, 25, new Color32(247, 192, 81, 255),
                 new Color32(87, 49, 31, 255));
-            c.Star(235, 287, 35, 15, new Color32(255, 225, 133, 255),
+            c.Star(288, 287, 35, 15, new Color32(255, 225, 133, 255),
                 new Color32(178, 115, 43, 255));
-            c.Circle(235, 287, 8, new Color32(255, 245, 199, 255));
+            c.Circle(288, 287, 8, new Color32(255, 245, 199, 255));
 
             // Holly leaves and small berries decorate both ends of the garland.
             c.Holly(63, 154, 0.72f);
